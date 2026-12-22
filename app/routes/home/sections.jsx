@@ -8,9 +8,11 @@ import { Monogram } from '~/components/monogram';
 import { Reveal } from '~/components/reveal';
 import { Section } from '~/components/section';
 import { Text } from '~/components/text';
-import { formatMonth } from '~/utils/date';
+import { VisuallyHidden } from '~/components/visually-hidden';
+import { formatMonth, formatShortDate } from '~/utils/date';
 import { imageProps } from '~/lib/image';
 import { RichTitle } from '~/lib/rich-text';
+import { BRAND_ICONS } from './brand-icons';
 import { FeaturedProject } from './featured-project';
 import styles from './sections.module.css';
 
@@ -380,6 +382,7 @@ export function About({ site, tone, more, headingLevel }) {
               <Button
                 ghost
                 href={site.identity.resumeUrl}
+                download
                 icon="download"
                 data-track="resume_download"
               >
@@ -1004,6 +1007,165 @@ export function ClientShowcase({ site, tone, limit, more, headingLevel }) {
   );
 }
 
+/* ---------------------------------------------------------------- Certifications */
+
+const ISSUERS = {
+  Adobe: { label: 'Adobe / Magento', icon: null },
+  BigCommerce: { label: 'BigCommerce', icon: 'bigcommerce' },
+  Shopify: { label: 'Shopify', icon: 'shopify' },
+  Other: { label: 'Other', icon: null },
+};
+
+function IssuerMark({ issuer }) {
+  const icon = BRAND_ICONS[ISSUERS[issuer]?.icon];
+  return (
+    <span className={styles.issuerMark} aria-hidden>
+      {icon ? (
+        <svg viewBox="0 0 24 24">
+          <path d={icon.path} fill="currentColor" />
+        </svg>
+      ) : (
+        <Icon icon="award" size={20} />
+      )}
+    </span>
+  );
+}
+
+/** Every certification, grouped by issuer, each with its dates and a verify link when there is one. */
+export function Certifications({ site, tone, headingLevel }) {
+  const certs = site.certifications ?? [];
+  if (!certs.length) return null;
+  const Sub = headingLevel === 1 ? 'h2' : 'h3';
+  const Item = headingLevel === 1 ? 'h3' : 'h4';
+  const groups = [...new Set(certs.map(cert => cert.issuer))].map(issuer => ({
+    issuer,
+    certs: certs.filter(cert => cert.issuer === issuer),
+  }));
+
+  return (
+    <Section
+      as="section"
+      tone={tone}
+      data-lead={headingLevel === 1 || undefined}
+      id="certifications"
+      className={styles.section}
+      aria-labelledby="certifications-title"
+    >
+      <SectionHeader
+        id="certifications-title"
+        headingLevel={headingLevel}
+        eyebrow="Certifications"
+        title={site.sections.certsTitle}
+        intro={site.sections.certsIntro}
+      />
+      <ul className={styles.clientStats} aria-label="Certifications at a glance">
+        <li>
+          <strong>{certs.length}</strong> certifications
+        </li>
+        {groups.map(group => (
+          <li key={group.issuer}>
+            <strong>{group.certs.length}</strong> {ISSUERS[group.issuer]?.label ?? group.issuer}
+          </li>
+        ))}
+      </ul>
+      <div className={styles.certGroups}>
+        {groups.map(group => (
+          <Reveal key={group.issuer} className={styles.certGroup}>
+            <Sub className={styles.certGroupTitle}>
+              <IssuerMark issuer={group.issuer} />
+              {ISSUERS[group.issuer]?.label ?? group.issuer}
+              <span className={styles.certGroupCount}>{group.certs.length}</span>
+            </Sub>
+            <ul className={styles.certCards}>
+              {group.certs.map(cert => (
+                <li key={cert.title} className={styles.certCard}>
+                  <Item className={styles.certCardTitle}>{cert.title}</Item>
+                  {(cert.issued || cert.expires) && (
+                    <p className={styles.certDates}>
+                      {cert.issued && `Earned ${formatMonth(cert.issued)}`}
+                      {cert.issued && cert.expires && ' · '}
+                      {cert.expires && `valid to ${formatMonth(cert.expires)}`}
+                    </p>
+                  )}
+                  {cert.url && (
+                    <a
+                      className={styles.cardLink}
+                      href={cert.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-track="credential_verify"
+                    >
+                      Verify credential <Icon icon="external" size={16} />
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+/* ---------------------------------------------------------------- LinkedIn */
+
+/** Recent LinkedIn posts as cards that open the post on LinkedIn (no embeds: nothing third-party loads). */
+export function LinkedInPosts({ site, tone, limit }) {
+  const posts = site.linkedinPosts ?? [];
+  if (!posts.length) return null;
+  const shown = limit ? posts.slice(0, limit) : posts;
+  const profile = site.social?.find(item => /linkedin/i.test(item.label))?.url;
+
+  return (
+    <Section
+      as="section"
+      tone={tone}
+      id="linkedin"
+      className={styles.section}
+      aria-labelledby="linkedin-title"
+    >
+      <SectionHeader
+        id="linkedin-title"
+        eyebrow="On LinkedIn"
+        title={site.sections.linkedinTitle}
+        intro={site.sections.linkedinIntro}
+      />
+      <div className={`${styles.moreGrid} ${styles.linkedinGrid}`}>
+        {shown.map((post, index) => (
+          <Reveal as="article" key={post.url} delay={index * 4} className={styles.moreCard}>
+            <p className={styles.moreMeta}>
+              <Icon icon="linkedin" size={16} className={styles.linkedinMark} />{' '}
+              {post.date && <time dateTime={post.date}>{formatShortDate(post.date)}</time>}
+              {post.tags?.length > 0 && ` · ${post.tags.slice(0, 2).join(' · ')}`}
+            </p>
+            <h3 className={styles.moreTitle}>{post.title}</h3>
+            <p className={styles.moreSummary}>{post.excerpt}</p>
+            <a
+              className={styles.cardLink}
+              href={post.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track="linkedin_post"
+            >
+              Read on LinkedIn
+              <VisuallyHidden>: {post.title}</VisuallyHidden>
+              <Icon icon="external" size={16} />
+            </a>
+          </Reveal>
+        ))}
+      </div>
+      {profile && (
+        <div className={styles.center}>
+          <Button ghost href={profile} icon="linkedin" data-track="linkedin_follow">
+            Follow on LinkedIn
+          </Button>
+        </div>
+      )}
+    </Section>
+  );
+}
+
 /* Which sections have something to show; SectionStack uses these to keep tones alternating. */
 Services.hasContent = site => Boolean(site.services?.length);
 AiSolutions.hasContent = site => Boolean(site.aiSolutions?.length);
@@ -1015,6 +1177,8 @@ Faq.hasContent = site => Boolean(site.faqs?.length);
 LatestPosts.hasContent = site => Boolean(site.posts?.length);
 Labs.hasContent = site => Boolean(site.labs?.length);
 ClientShowcase.hasContent = site => Boolean(site.clients?.length);
+Certifications.hasContent = site => Boolean(site.certifications?.length);
+LinkedInPosts.hasContent = site => Boolean(site.linkedinPosts?.length);
 
 /**
  * Renders page sections in order, skipping empty ones, with alternating flat tones

@@ -8,6 +8,7 @@ export default [
   route('work', 'routes/work/route.jsx'),
   route('labs', 'routes/labs/route.jsx'),
   route('about', 'routes/about/route.jsx'),
+  route('certifications', 'routes/certifications/route.jsx'),
   route('insights', 'routes/articles/route.jsx'),
   route('insights/:slug', 'routes/article/route.jsx'),
   route('articles', 'routes/insights-redirect.js', { id: 'articles-redirect' }),

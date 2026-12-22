@@ -1402,3 +1402,110 @@
   border-left: 2px solid var(--brand);
   color: var(--textTitle);
 }
+
+/* ------------------------------------------------------------------ Certifications page */
+
+.certGroups {
+  display: grid;
+  gap: clamp(40px, 5vw, 72px);
+}
+
+.certGroupTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--spaceM);
+  margin: 0 0 var(--spaceL);
+  font-size: var(--fontSizeH5);
+  font-weight: var(--fontWeightMedium);
+  letter-spacing: -0.02em;
+  color: var(--textTitle);
+}
+
+.issuerMark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radiusM);
+  background: var(--surfaceStrong);
+  font-size: 14px;
+  font-weight: var(--fontWeightBold);
+  color: var(--textTitle);
+  box-shadow: var(--shadowGlow);
+
+  & svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.certGroupCount {
+  margin-inline-start: auto;
+  font-size: var(--fontSizeBodyS);
+  color: var(--textLight);
+}
+
+.certCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spaceM);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (--mediaTablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (--mediaMobile) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.certCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spaceS);
+  min-height: 132px;
+  padding: var(--spaceL);
+  border: 1px solid var(--border);
+  border-radius: var(--radiusL);
+  background: color-mix(in oklab, var(--backgroundLight) 40%, transparent);
+  transition: border-color var(--durationM) ease;
+
+  &:hover {
+    border-color: var(--borderStrong);
+  }
+
+  & .certDates {
+    margin: 0;
+  }
+
+  & .cardLink {
+    margin-inline-start: 0;
+    margin-top: auto;
+  }
+}
+
+.certCardTitle {
+  margin: 0;
+  font-size: var(--fontSizeBodyM);
+  font-weight: var(--fontWeightMedium);
+  line-height: 1.4;
+  color: var(--textTitle);
+  text-wrap: balance;
+}
+
+/* ------------------------------------------------------------------ LinkedIn */
+
+.linkedinGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @media (--mediaMobile) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.linkedinMark {
+  vertical-align: -3px;
+}

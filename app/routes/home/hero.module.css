@@ -132,6 +132,10 @@
   line-height: 1.45;
   text-transform: uppercase;
 
+  & p {
+    margin: 0;
+  }
+
   & em {
     font-family: var(--serifFontStack);
     font-size: 20px;
@@ -177,6 +181,69 @@
   & span {
     display: inline-block;
   }
+}
+
+/* Résumé download under the statement: an outlined pill that fills on hover. */
+.resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 10px 16px 10px 14px;
+  border: 1px solid color-mix(in oklab, var(--text) 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--background) 55%, transparent);
+  backdrop-filter: blur(10px);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  text-transform: none;
+  box-shadow: var(--shadowGlow);
+  transition:
+    background 0.3s var(--ease),
+    color 0.3s var(--ease),
+    border-color 0.3s var(--ease);
+
+  & svg {
+    width: 16px;
+    height: 16px;
+    transition: translate 0.3s var(--ease);
+  }
+
+  &:hover {
+    background: var(--text);
+    color: var(--background);
+    border-color: var(--text);
+  }
+
+  &:hover svg {
+    translate: 0 2px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+
+  &[data-place='statement'] {
+    display: none;
+  }
+
+  &[data-place='card'] {
+    position: absolute;
+    z-index: 4;
+    right: var(--pad);
+    bottom: calc(5vh + 116px);
+  }
+}
+
+.resumeMeta {
+  padding-left: 8px;
+  border-left: 1px solid currentColor;
+  font-size: 11px;
+  opacity: 0.6;
 }
 
 /* ---------- floating cards ---------- */
@@ -514,6 +581,11 @@
     bottom: auto;
     width: 260px;
   }
+
+  .resume[data-place='card'] {
+    top: calc(var(--top) + 130px);
+    bottom: auto;
+  }
 }
 
 @media (max-width: 696px) {
@@ -527,6 +599,14 @@
 
   .talk {
     display: none;
+  }
+
+  .resume[data-place='card'] {
+    display: none;
+  }
+
+  .resume[data-place='statement'] {
+    display: inline-flex;
   }
 
   .statement {

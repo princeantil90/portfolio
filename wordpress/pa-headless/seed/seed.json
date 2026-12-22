@@ -10,7 +10,7 @@
     "email": "antil.prince@gmail.com",
     "phone": "+91 78140 70058",
     "whatsapp": "917814070058",
-    "resume_url": "",
+    "resume_url": "/prince-antil-resume.pdf",
     "hero_story": "14+ | Years in eCommerce | Building stores since 2011 | \n3× | Adobe Certified Expert | Adobe Commerce & Magento 2 | \n4× | BigCommerce Certified | Stencil, Catalyst & B2B Edition | bigcommerce\nClaude | Claude & agentic AI engineer | Claude Code, Agent SDK & MCP | claude, mcp\nMERN | MERN full-stack developer | MongoDB · Express · React · Node | mongodb, express, react, nodejs\nShopify | Shopify & Shopify Plus builds | Themes, apps & migrations | shopify\nHyvä | Hyvä & Core Web Vitals performance | 55% faster load times | ",
     "hero_eyebrow": "14+ years · 3x Adobe Certified Expert · 4x BigCommerce Certified",
     "hero_title": "eCommerce, *reimagined with AI*.",
@@ -40,7 +40,6 @@
     "cta_title": "Have a store that should be *doing more*?",
     "cta_body": "Tell me what you’re building. You’ll get a clear, honest plan within two business days.",
     "nav": "Projects | /work\nServices | /services\nAI | /ai\nAbout | /about\nInsights | /insights\nContact | /contact",
-    "footer_text": "Built for speed on the edge. Content managed in WordPress.",
     "not_found_title": "This page went out of stock",
     "not_found_body": "The page you’re looking for doesn’t exist or has moved.",
     "company_name": "SharpMonks",
@@ -123,7 +122,10 @@
     "page_insights_intro": "Practical notes on eCommerce engineering, performance and AI agents, written for store owners and the teams who build for them.",
     "page_insights_seo_title": "Insights: eCommerce & AI Blog",
     "page_insights_seo_description": "Practical articles on Magento, BigCommerce and Shopify engineering, store performance, migrations and AI agents for eCommerce teams and store owners.",
-    "page_insights_more": "All insights"
+    "page_insights_more": "All insights",
+    "certs_intro": "Twelve years of certifications across Adobe Commerce, Magento, BigCommerce and Shopify, kept current as the platforms change.",
+    "linkedin_title": "Notes from *my LinkedIn*",
+    "linkedin_intro": "Short, practical reads on what is changing in Adobe Commerce, BigCommerce and agentic commerce, and what it means for your store."
   },
   "settings_files": {
     "avatar": {
@@ -477,7 +479,9 @@
     {
       "title": "Adobe Certified Professional – Adobe Commerce Developer",
       "meta": {
-        "issuer": "Adobe"
+        "issuer": "Adobe",
+        "issued": "2022-07",
+        "credential_url": "https://www.credly.com/go/ZIpiyGOs"
       },
       "menu_order": 3
     },
@@ -708,6 +712,21 @@
   ],
   "pa_client": [
     {
+      "title": "NIKARCH",
+      "menu_order": 0,
+      "screenshot_file": "clients/nikarch-2880.webp",
+      "meta": {
+        "url": "https://nikarch.in/",
+        "industry": "Architecture & interior design",
+        "summary": "Architecture, interiors and renovation studio in Mohali, with a property desk and Vastu consultations.",
+        "work": "Designed, built and launched the site end to end on Next.js and Sanity; 100 Lighthouse performance on mobile.",
+        "platform": "Next.js + Sanity",
+        "market": "India",
+        "accent": "#2b2118",
+        "featured": "1"
+      }
+    },
+    {
       "title": "Cloud 10 Beauty",
       "menu_order": 1,
       "screenshot_file": "clients/cloud10beauty-2880.webp",
@@ -855,6 +874,48 @@
         "market": "Sweden · Nordics",
         "accent": "#f26a21",
         "featured": ""
+      }
+    }
+  ],
+  "pa_linkedin_post": [
+    {
+      "title": "Adobe Commerce changes how security fixes ship in January 2027",
+      "menu_order": 1,
+      "meta": {
+        "url": "https://www.linkedin.com/feed/update/urn:li:activity:7538233450873585664/",
+        "posted": "2026-12-14",
+        "excerpt": "Monthly cumulative -pN releases through Composer replace isolated patch files. That means a lock file change, a deploy and a regression pass every month. Time your next upgrade end to end: that number is your monthly cost from now on.",
+        "tags": "Adobe Commerce, Magento 2, Security"
+      }
+    },
+    {
+      "title": "BigCommerce merchants can now take orders inside Google AI Mode and Gemini",
+      "menu_order": 2,
+      "meta": {
+        "url": "https://www.linkedin.com/feed/update/urn:li:activity:7537104605386547200/",
+        "posted": "2026-12-11",
+        "excerpt": "Where BigCommerce, Shopify, Adobe Commerce and Magento Open Source stand on agentic checkout. My read for 2027: don't replatform for it. An agent can only sell what your catalog describes well.",
+        "tags": "Agentic commerce, BigCommerce, Shopify"
+      }
+    },
+    {
+      "title": "If your coding agent got worse at BigCommerce this week, check the plumbing",
+      "menu_order": 3,
+      "meta": {
+        "url": "https://www.linkedin.com/feed/update/urn:li:activity:7536776200241913856/",
+        "posted": "2026-12-10",
+        "excerpt": "The BigCommerce docs MCP server moved and the old URL doesn't redirect. In an AI-native workflow, MCP endpoints and spec URLs are dependencies, and they deserve the same care as composer.json.",
+        "tags": "MCP, AI engineering, BigCommerce"
+      }
+    },
+    {
+      "title": "Execution is becoming cheap. Judgment is becoming priceless.",
+      "menu_order": 4,
+      "meta": {
+        "url": "https://www.linkedin.com/feed/update/urn:li:activity:7531920998367920128/",
+        "posted": "2026-11-27",
+        "excerpt": "AI will take the predictable work. The edge moves to asking better questions, knowing what good looks like and deciding what not to do. Combine that with AI and you don't get slightly more productive.",
+        "tags": "AI, Leadership"
       }
     }
   ]

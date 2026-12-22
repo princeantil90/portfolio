@@ -47,6 +47,7 @@ final class PA_Serialize {
 			'labs'     => array( 'labs_title', 'labs_intro', 'All labs projects' ),
 			'about'    => array( 'about_heading', 'headline', 'More about me' ),
 			'insights' => array( 'blog_title', 'blog_intro', 'All insights' ),
+			'certifications' => array( 'certs_title', 'certs_intro', 'All certifications' ),
 		);
 		$out = array();
 		foreach ( $fallback as $name => list( $title_key, $intro_key, $more ) ) {
@@ -112,6 +113,27 @@ final class PA_Serialize {
 			'image'       => self::image( $meta['og_image'] ?? 0 ) ?? self::image( get_post_thumbnail_id( $post_id ) ),
 			'noindex'     => ! empty( $meta['noindex'] ),
 		);
+	}
+
+	/** LinkedIn post cards, newest first; posts without a URL are skipped. */
+	private static function linkedin_posts(): array {
+		$posts = array();
+		foreach ( self::query( 'pa_linkedin_post' ) as $p ) {
+			$m   = PA_Post_Types::meta( $p->ID, 'pa_linkedin_post' );
+			$url = esc_url_raw( (string) $m['url'] );
+			if ( ! $url ) {
+				continue;
+			}
+			$posts[] = array(
+				'title'   => self::text( get_the_title( $p ) ),
+				'url'     => $url,
+				'date'    => preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $m['posted'] ) ? (string) $m['posted'] : '',
+				'excerpt' => self::text( $m['excerpt'] ),
+				'tags'    => self::csv( $m['tags'] ),
+			);
+		}
+		usort( $posts, static fn( $a, $b ) => strcmp( $b['date'], $a['date'] ) );
+		return $posts;
 	}
 
 	public static function query( string $post_type, array $args = array() ): array {
@@ -290,13 +312,15 @@ final class PA_Serialize {
 					'processTitle'      => $s['process_title'] ?? '',
 					'experienceTitle'   => $s['experience_title'] ?? '',
 					'certsTitle'        => $s['certs_title'] ?? '',
+					'certsIntro'        => $s['certs_intro'] ?? '',
+					'linkedinTitle'     => $s['linkedin_title'] ?? '',
+					'linkedinIntro'     => $s['linkedin_intro'] ?? '',
 					'testimonialsTitle' => $s['testimonials_title'] ?? '',
 					'faqTitle'          => $s['faq_title'] ?? '',
 					'blogTitle'         => $s['blog_title'] ?? '',
 					'blogIntro'         => $s['blog_intro'] ?? '',
 					'ctaTitle'          => $s['cta_title'] ?? '',
 					'ctaBody'           => $s['cta_body'] ?? '',
-					'footerText'        => $s['footer_text'] ?? '',
 					'notFoundTitle'     => $s['not_found_title'] ?? '',
 					'notFoundBody'      => $s['not_found_body'] ?? '',
 				)
@@ -471,6 +495,7 @@ final class PA_Serialize {
 				},
 				self::query( 'pa_testimonial' )
 			),
+			'linkedinPosts' => self::linkedin_posts(),
 			'faqs'         => array_map(
 				static fn( WP_Post $p ) => array(
 					'question' => self::text( get_the_title( $p ) ),

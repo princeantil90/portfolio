@@ -98,7 +98,7 @@ test('mobile menu opens, traps focus and closes with Escape', async ({
 test('client showcase links open the live stores safely', async ({ page }) => {
   await page.goto('/work');
   const links = page.locator('#clients a[target="_blank"]');
-  await expect(links).toHaveCount(10);
+  await expect(links).toHaveCount(11);
   for (const rel of await links.evaluateAll(els => els.map(e => e.rel)))
     expect(rel).toContain('noopener');
 });
@@ -378,8 +378,8 @@ test('homepage is a short highlights page linking to the detail pages', async ({
     text: document.querySelector('main').innerText.length,
     links: [...document.querySelectorAll('main a')].map(a => a.getAttribute('href')),
   }));
-  // The 18 December order: banner, services, AI, work, clients, labs, process, about, closing call.
-  expect(result.sections).toBeLessThanOrEqual(9);
+  // Banner, services, AI, work, clients, labs, LinkedIn posts, process, about, closing call.
+  expect(result.sections).toBeLessThanOrEqual(10);
   // Before the redesign the homepage had 20,629 characters of text.
   expect(result.text).toBeLessThan(20629 * 0.6);
   for (const href of ['/services', '/work', '/ai', '/labs', '/about']) expect(result.links).toContain(href);

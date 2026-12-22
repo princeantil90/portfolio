@@ -6,9 +6,12 @@ import { forwardRef } from 'react';
 import { classes } from '~/utils/style';
 import styles from './button.module.css';
 
-// Anything with a scheme (https:, mailto:, tel:) or a pure in-page hash is a plain anchor.
+// Anything with a scheme (https:, mailto:, tel:), a pure in-page hash or a file (/cv.pdf) is a plain anchor.
 function isExternalLink(href) {
-  return typeof href === 'string' && (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('#'));
+  return (
+    typeof href === 'string' &&
+    (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('#') || /\.[a-z0-9]{2,5}$/i.test(href))
+  );
 }
 
 function isOffsite(href) {

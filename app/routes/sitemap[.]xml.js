@@ -8,11 +8,12 @@ export async function loader({ request, context }) {
   const latest = list => list.map(item => item.modified).filter(Boolean).sort().pop();
 
   // Dedicated pages own these paths; a CMS page with the same slug is never served, so never listed.
-  const dedicated = ['/services', '/ai', '/work', '/labs', '/about', '/contact', '/insights'];
+  const dedicated = ['/services', '/ai', '/work', '/labs', '/about', '/certifications', '/contact', '/insights'];
 
   const urls = [
     { loc: '/', lastmod: site.generatedAt, priority: '1.0' },
     ...dedicated.slice(0, 5).map(loc => ({ loc, priority: '0.9' })),
+    { loc: '/certifications', priority: '0.7' },
     { loc: '/contact', priority: '0.9' },
     { loc: '/ai-readiness', priority: '0.8' },
     { loc: '/insights', lastmod: latest(sitemap.posts ?? []), priority: '0.8' },

@@ -4,7 +4,7 @@ import { breadcrumbSchema, buildMeta, graph, serializeJsonLd, siteFromMatches } 
 import { SectionStack } from './sections';
 
 /**
- * Shared pieces for the dedicated pages (/services, /ai, /work, /labs, /about).
+ * Shared pieces for the dedicated pages (/services, /ai, /work, /labs, /about, /certifications).
  * Loaders stay in each route file so server-only CMS code never reaches the client bundle.
  */
 
@@ -36,6 +36,7 @@ const COPY_KEYS = {
   ai: ['aiTitle', 'aiIntro'],
   work: ['projectsTitle', 'projectsIntro'],
   labs: ['labsTitle', 'labsIntro'],
+  certifications: ['certsTitle', 'certsIntro'],
 };
 
 /** The site with the page's own title and intro in place of the homepage section copy. */

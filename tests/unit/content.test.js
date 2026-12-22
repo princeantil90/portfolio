@@ -53,7 +53,7 @@ describe('seed content', () => {
     ]) {
       expect(site[key], key).toBeTruthy();
     }
-    expect(site.clients).toHaveLength(10);
+    expect(site.clients).toHaveLength(11);
     expect(site.labs.length).toBeGreaterThanOrEqual(5);
     expect(
       site.clients.every(

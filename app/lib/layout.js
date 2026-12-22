@@ -25,7 +25,6 @@ export function pickLayout(site) {
     local: { gbpUrl: site.local.gbpUrl, reviewUrl: site.local.reviewUrl },
     tracking: site.tracking,
     sections: {
-      footerText: site.sections.footerText,
       notFoundTitle: site.sections.notFoundTitle,
       notFoundBody: site.sections.notFoundBody,
     },

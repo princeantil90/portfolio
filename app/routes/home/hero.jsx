@@ -27,6 +27,31 @@ const Arrow = () => (
   </svg>
 );
 
+/** Résumé download. Two copies: beside the contact card on wide screens, under the statement on phones; CSS shows one. */
+function Resume({ href, place }) {
+  return (
+    <a
+      className={styles.resume}
+      data-place={place}
+      href={href}
+      download
+      data-track="resume_download_hero"
+    >
+      <svg aria-hidden viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="square"
+          d="M12 4v11m-5-5 5 5 5-5M5 20h14"
+        />
+      </svg>
+      Download résumé
+      <span className={styles.resumeMeta}>PDF</span>
+    </a>
+  );
+}
+
 /** Rotates through a few client storefronts; holds still for people who prefer less motion. */
 function LatestProject({ clients }) {
   const [index, setIndex] = useState(0);
@@ -134,10 +159,15 @@ export function Hero({ id, site }) {
         ))}
       </div>
 
-      {hero.subtitle && (
-        <p className={styles.statement}>
-          <RichTitle text={hero.subtitle} />
-        </p>
+      {(hero.subtitle || identity.resumeUrl) && (
+        <div className={styles.statement}>
+          {hero.subtitle && (
+            <p>
+              <RichTitle text={hero.subtitle} />
+            </p>
+          )}
+          {identity.resumeUrl && <Resume href={identity.resumeUrl} place="statement" />}
+        </div>
       )}
 
       <HeroStats items={usps.stats} />
@@ -163,6 +193,8 @@ export function Hero({ id, site }) {
       </div>
 
       <LatestProject clients={showcase} />
+
+      {identity.resumeUrl && <Resume href={identity.resumeUrl} place="card" />}
 
       <RouterLink
         to="/contact"

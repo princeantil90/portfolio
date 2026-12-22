@@ -107,6 +107,7 @@ const PAGE_MORE = {
   labs: 'All labs projects',
   about: 'More about me',
   insights: 'All insights',
+  certifications: 'All certifications',
 };
 
 /**
@@ -121,6 +122,7 @@ export function pagesFrom(s) {
     labs: [s.labs_title, s.labs_intro],
     about: [s.about_heading, s.headline],
     insights: [s.blog_title, s.blog_intro],
+    certifications: [s.certs_title, s.certs_intro],
   };
   return Object.fromEntries(
     Object.entries(fallback).map(([name, [title, intro]]) => {
@@ -190,13 +192,15 @@ export function seedToSite(seed) {
       processTitle: s.process_title,
       experienceTitle: s.experience_title,
       certsTitle: s.certs_title,
+      certsIntro: s.certs_intro,
+      linkedinTitle: s.linkedin_title,
+      linkedinIntro: s.linkedin_intro,
       testimonialsTitle: s.testimonials_title,
       faqTitle: s.faq_title,
       blogTitle: s.blog_title,
       blogIntro: s.blog_intro,
       ctaTitle: s.cta_title,
       ctaBody: s.cta_body,
-      footerText: s.footer_text,
       notFoundTitle: s.not_found_title,
       notFoundBody: s.not_found_body,
     },
@@ -338,6 +342,16 @@ export function seedToSite(seed) {
       url: m.credential_url || '',
       badge: null,
     })),
+    linkedinPosts: list('pa_linkedin_post')
+      .map(({ title, meta: m = {} }) => ({
+        title,
+        url: m.url || '',
+        date: m.posted || '',
+        excerpt: m.excerpt || '',
+        tags: csv(m.tags),
+      }))
+      .filter(post => post.url)
+      .sort((x, y) => y.date.localeCompare(x.date)),
     testimonials: list('pa_testimonial').map(({ title, content, meta: m = {} }) => ({
       quote: strip(content),
       author: m.author || title,

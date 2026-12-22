@@ -9,7 +9,7 @@ export const Footer = ({ className, site: siteProp }) => {
   const root = useRouteLoaderData('root');
   const site = siteProp ?? root?.site;
   if (!site) return null;
-  const { identity, nav = [], social = [], company, local, sections } = site;
+  const { identity, nav = [], social = [], company, local } = site;
 
   return (
     <footer className={classes(styles.footer, className)}>
@@ -42,6 +42,9 @@ export const Footer = ({ className, site: siteProp }) => {
           ))}
           <RouterLink to="/ai-readiness" className={styles.link}>
             AI readiness check
+          </RouterLink>
+          <RouterLink to="/certifications" className={styles.link}>
+            Certifications
           </RouterLink>
         </nav>
 
@@ -103,7 +106,6 @@ export const Footer = ({ className, site: siteProp }) => {
         <span suppressHydrationWarning>
           © {new Date().getFullYear()} {identity.name}. All rights reserved.
         </span>
-        {sections?.footerText && <span>{sections.footerText}</span>}
         <RouterLink to="/privacy" className={styles.legal}>
           Privacy
         </RouterLink>
