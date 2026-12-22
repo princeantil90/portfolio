@@ -1,0 +1,98 @@
+@layer components {
+  .button {
+    position: fixed;
+    z-index: var(--zIndex3);
+    right: calc(var(--spaceL) + env(safe-area-inset-right));
+    bottom: calc(var(--spaceL) + env(safe-area-inset-bottom));
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--backgroundLight) 75%, transparent);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    box-shadow: var(--shadowGlow);
+    color: var(--textTitle);
+    cursor: pointer;
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.85);
+    pointer-events: none;
+    transition: opacity var(--durationM) ease, transform var(--durationM) var(--bezierSpring);
+
+    &[data-visible='true'] {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+
+    &:hover .arrow,
+    &:focus-visible .arrow {
+      transform: translateY(-3px);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    @media (--mediaMobile) {
+      right: calc(var(--spaceM) + env(safe-area-inset-right));
+      bottom: calc(88px + env(safe-area-inset-bottom));
+      width: 46px;
+      height: 46px;
+    }
+  }
+
+  .ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    rotate: -90deg;
+    fill: none;
+    stroke-width: 2;
+  }
+
+  .track {
+    stroke: var(--borderStrong);
+  }
+
+  .progress {
+    stroke: url(#scroll-rainbow);
+    stroke-width: 2.5;
+    filter: drop-shadow(0 0 4px color-mix(in oklab, var(--rainbow3) 60%, transparent));
+    stroke-linecap: round;
+    stroke-dasharray: 138.3;
+    stroke-dashoffset: 0;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation: fill linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  @keyframes fill {
+    from {
+      stroke-dashoffset: 138.3;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .arrow {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform var(--durationS) var(--bezierSpring);
+  }
+}

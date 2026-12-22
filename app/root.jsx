@@ -4,160 +4,164 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  data,
+  isRouteErrorResponse,
   useFetcher,
-  useLoaderData,
   useNavigation,
   useRouteError,
-} from '@remix-run/react';
-import { createCookieSessionStorage, json } from '@remix-run/cloudflare';
-import { ThemeProvider, themeStyles } from '~/components/theme-provider';
-import GothamBook from '~/assets/fonts/gotham-book.woff2';
-import GothamMedium from '~/assets/fonts/gotham-medium.woff2';
+  useRouteLoaderData,
+} from 'react-router';
 import { useEffect } from 'react';
-import { Error } from '~/layouts/error';
+import { ThemeProvider, themeStyles } from '~/components/theme-provider';
+import { fontPreloads } from '~/components/theme-provider/theme-provider';
+import { Error as ErrorLayout } from '~/layouts/error';
 import { VisuallyHidden } from '~/components/visually-hidden';
 import { Navbar } from '~/layouts/navbar';
 import { Progress } from '~/components/progress';
-import config from '~/config.json';
+import { Analytics, captureAttribution } from '~/components/analytics';
+import { MobileCta } from '~/components/mobile-cta';
+import { getSite } from '~/lib/cms.server';
+import { pickLayout } from '~/lib/layout';
+import { useNonce } from '~/lib/nonce';
+import { readTheme } from '~/lib/theme.server';
+import { ScrollTop } from '~/components/scroll-top';
+import { needsConsent } from '~/lib/consent';
 import styles from './root.module.css';
-import './reset.module.css';
-import './global.module.css';
+import './reset.css';
+import './global.css';
 
 export const links = () => [
-  {
+  ...fontPreloads.map(href => ({
     rel: 'preload',
-    href: GothamMedium,
+    href,
     as: 'font',
     type: 'font/woff2',
     crossOrigin: '',
-  },
-  {
-    rel: 'preload',
-    href: GothamBook,
-    as: 'font',
-    type: 'font/woff2',
-    crossOrigin: '',
-  },
-  { rel: 'manifest', href: '/manifest.json' },
-  { rel: 'icon', href: '/favicon.ico' },
+  })),
+  { rel: 'manifest', href: '/manifest.webmanifest' },
   { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
-  { rel: 'shortcut_icon', href: '/shortcut.png', type: 'image/png', sizes: '64x64' },
-  { rel: 'apple-touch-icon', href: '/icon-256.png', sizes: '256x256' },
-  { rel: 'author', href: '/humans.txt', type: 'text/plain' },
+  { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+  { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
 ];
 
-export const loader = async ({ request, context }) => {
-  const { url } = request;
-  const { pathname } = new URL(url);
-  const pathnameSliced = pathname.endsWith('/') ? pathname.slice(0, -1) : url;
-  const canonicalUrl = `${config.url}${pathnameSliced}`;
+export async function loader({ request, context }) {
+  const env = context.cloudflare.env;
+  const site = await getSite(env);
+  const country = request.cf?.country || request.headers.get('CF-IPCountry') || '';
 
-  const { getSession, commitSession } = createCookieSessionStorage({
-    cookie: {
-      name: '__session',
-      httpOnly: true,
-      maxAge: 604_800,
-      path: '/',
-      sameSite: 'lax',
-      secrets: [context.cloudflare.env.SESSION_SECRET || ' '],
-      secure: true,
-    },
-  });
-
-  const session = await getSession(request.headers.get('Cookie'));
-  const theme = session.get('theme') || 'dark';
-
-  return json(
-    { canonicalUrl, theme },
+  return data(
     {
-      headers: {
-        'Set-Cookie': await commitSession(session),
-      },
-    }
+      site: pickLayout(site),
+      theme: readTheme(request),
+      consentRequired: needsConsent(country),
+      turnstileSiteKey: env.TURNSTILE_SITE_KEY || '',
+    },
+    { headers: { 'Cache-Control': 'private, no-cache' } }
   );
-};
+}
 
-export default function App() {
-  let { canonicalUrl, theme } = useLoaderData();
-  const fetcher = useFetcher();
-  const { state } = useNavigation();
+// The layout data rarely changes between navigations; avoid refetching it on every link click.
+export function shouldRevalidate({ formAction, defaultShouldRevalidate }) {
+  if (formAction === '/api/set-theme') return false;
+  return formAction ? defaultShouldRevalidate : false;
+}
 
-  if (fetcher.formData?.has('theme')) {
-    theme = fetcher.formData.get('theme');
-  }
+const THEME_COLORS = { dark: '#0A0A0A', light: '#FFFFFF' };
 
-  function toggleTheme(newTheme) {
-    fetcher.submit(
-      { theme: newTheme ? newTheme : theme === 'dark' ? 'light' : 'dark' },
-      { action: '/api/set-theme', method: 'post' }
-    );
-  }
+export function Layout({ children }) {
+  const rootData = useRouteLoaderData('root');
+  const nonce = useNonce();
+  const fetcher = useFetcher({ key: 'theme' });
+  let theme = rootData?.theme ?? 'system';
+  // The choice being saved, or the one just saved: root data isn't reloaded after a theme change.
+  const chosenTheme = fetcher.formData?.get('theme') ?? fetcher.data?.theme;
+  if (chosenTheme) theme = chosenTheme;
 
-  useEffect(() => {
-    console.info(
-      `${config.ascii}\n`,
-      `Taking a peek huh? Check out the source code: ${config.repo}\n\n`
-    );
-  }, []);
+  const site = rootData?.site;
 
   return (
-    <html lang="en">
+    <html lang="en" dir="ltr">
       <head>
         <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        {/* Theme color doesn't support oklch so I'm hard coding these hexes for now */}
-        <meta name="theme-color" content={theme === 'dark' ? '#111' : '#F2F2F2'} />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="format-detection" content="telephone=no" />
+        {theme === 'system' ? (
+          <>
+            <meta name="theme-color" media="(prefers-color-scheme: dark)" content={THEME_COLORS.dark} />
+            <meta name="theme-color" media="(prefers-color-scheme: light)" content={THEME_COLORS.light} />
+          </>
+        ) : (
+          <meta name="theme-color" content={THEME_COLORS[theme]} />
+        )}
         <meta
           name="color-scheme"
-          content={theme === 'light' ? 'light dark' : 'dark light'}
+          content={theme === 'light' ? 'light' : theme === 'dark' ? 'dark' : 'dark light'}
         />
+        {site?.seo?.googleVerification && (
+          <meta name="google-site-verification" content={site.seo.googleVerification} />
+        )}
+        {site?.seo?.bingVerification && (
+          <meta name="msvalidate.01" content={site.seo.bingVerification} />
+        )}
+        <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="Insights" />
         <style dangerouslySetInnerHTML={{ __html: themeStyles }} />
         <Meta />
-        <Links />
-        <link rel="canonical" href={canonicalUrl} />
+        <Links nonce={nonce} />
       </head>
       <body data-theme={theme}>
-        <ThemeProvider theme={theme} toggleTheme={toggleTheme}>
-          <Progress />
-          <VisuallyHidden showOnFocus as="a" className={styles.skip} href="#main-content">
-            Skip to main content
-          </VisuallyHidden>
-          <Navbar />
-          <main
-            id="main-content"
-            className={styles.container}
-            tabIndex={-1}
-            data-loading={state === 'loading'}
-          >
-            <Outlet />
-          </main>
-        </ThemeProvider>
-        <ScrollRestoration />
-        <Scripts />
+        {children}
+        <ScrollRestoration nonce={nonce} />
+        <Scripts nonce={nonce} />
       </body>
     </html>
   );
 }
 
-export function ErrorBoundary() {
-  const error = useRouteError();
+export default function App() {
+  const { site, theme, consentRequired } = useRouteLoaderData('root');
+  const fetcher = useFetcher({ key: 'theme' });
+  const { state } = useNavigation();
+  const currentTheme = fetcher.formData?.get('theme') ?? fetcher.data?.theme ?? theme;
+
+  function toggleTheme(resolvedTheme) {
+    const next = resolvedTheme === 'dark' ? 'light' : 'dark';
+    fetcher.submit({ theme: next }, { action: '/api/set-theme', method: 'post' });
+  }
+
+  useEffect(() => {
+    captureAttribution();
+  }, []);
 
   return (
-    <html lang="en">
-      <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#111" />
-        <meta name="color-scheme" content="dark light" />
-        <style dangerouslySetInnerHTML={{ __html: themeStyles }} />
-        <Meta />
-        <Links />
-      </head>
-      <body data-theme="dark">
-        <Error error={error} />
-        <ScrollRestoration />
-        <Scripts />
-      </body>
-    </html>
+    <ThemeProvider theme={currentTheme} toggleTheme={toggleTheme}>
+      <Progress />
+      <VisuallyHidden showOnFocus as="a" className={styles.skip} href="#main-content">
+        Skip to main content
+      </VisuallyHidden>
+      <Navbar site={site} />
+      <main
+        id="main-content"
+        className={styles.container}
+        tabIndex={-1}
+        data-loading={state === 'loading'}
+      >
+        <Outlet />
+      </main>
+      <MobileCta site={site} />
+      <ScrollTop />
+      <Analytics tracking={site.tracking} consentRequired={consentRequired} />
+    </ThemeProvider>
+  );
+}
+
+export function ErrorBoundary() {
+  const error = useRouteError();
+  const rootData = useRouteLoaderData('root');
+  if (!isRouteErrorResponse(error)) console.error(error);
+
+  return (
+    <ThemeProvider theme={rootData?.theme ?? 'system'}>
+      <ErrorLayout error={error} site={rootData?.site} />
+    </ThemeProvider>
   );
 }

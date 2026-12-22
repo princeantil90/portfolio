@@ -1,19 +1,19 @@
 import { forwardRef } from 'react';
-import { Link as RouterLink } from '@remix-run/react';
+import { Link as RouterLink } from 'react-router';
 import { classes } from '~/utils/style';
 import styles from './link.module.css';
 
 // File extensions that can be linked to
-const VALID_EXT = ['txt', 'png', 'jpg'];
+const VALID_EXT = ['txt', 'png', 'jpg', 'pdf', 'xml'];
 
 function isAnchor(href) {
   const isValidExtension = VALID_EXT.includes(href?.split('.').pop());
-  return href?.includes('://') || href?.[0] === '#' || isValidExtension;
+  return /^[a-z][a-z0-9+.-]*:/i.test(href || '') || href?.[0] === '#' || isValidExtension;
 }
 
 export const Link = forwardRef(
   ({ rel, target, children, secondary, className, href, ...rest }, ref) => {
-    const isExternal = href?.includes('://');
+    const isExternal = /^https?:\/\//i.test(href || '');
     const relValue = rel || (isExternal ? 'noreferrer noopener' : undefined);
     const targetValue = target || (isExternal ? '_blank' : undefined);
 
@@ -36,7 +36,7 @@ export const Link = forwardRef(
     }
 
     return (
-      <RouterLink unstable_viewTransition prefetch="intent" {...linkProps} to={href}>
+      <RouterLink viewTransition prefetch="intent" {...linkProps} to={href}>
         {children}
       </RouterLink>
     );

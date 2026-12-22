@@ -1,242 +1,367 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { Form, useActionData, useLoaderData, useNavigation, useRouteLoaderData } from 'react-router';
+import { getAttribution, track } from '~/components/analytics';
 import { Button } from '~/components/button';
-import { DecoderText } from '~/components/decoder-text';
-import { Divider } from '~/components/divider';
 import { Footer } from '~/components/footer';
 import { Heading } from '~/components/heading';
 import { Icon } from '~/components/icon';
-import { Input } from '~/components/input';
 import { Section } from '~/components/section';
 import { Text } from '~/components/text';
-import { tokens } from '~/components/theme-provider/theme';
-import { Transition } from '~/components/transition';
-import { useFormInput } from '~/hooks';
-import { useRef } from 'react';
-import { cssProps, msToNum, numToMs } from '~/utils/style';
-import { baseMeta } from '~/utils/meta';
-import { Form, useActionData, useNavigation } from '@remix-run/react';
-import { json } from '@remix-run/cloudflare';
-import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
+import { LIMITS, MIN_MESSAGE, validateLead } from '~/lib/lead-validation';
+import { Turnstile } from './turnstile';
 import styles from './contact.module.css';
 
-export const meta = () => {
-  return baseMeta({
-    title: 'Contact',
-    description:
-      'Send me a message if you’re interested in discussing a project or if you just want to say hi',
-  });
-};
-
-const MAX_EMAIL_LENGTH = 512;
-const MAX_MESSAGE_LENGTH = 4096;
-const EMAIL_PATTERN = /(.+)@(.+){2,}\.(.+){2,}/;
-
-export async function action({ context, request }) {
-  const ses = new SESClient({
-    region: 'us-east-1',
-    credentials: {
-      accessKeyId: context.cloudflare.env.AWS_ACCESS_KEY_ID,
-      secretAccessKey: context.cloudflare.env.AWS_SECRET_ACCESS_KEY,
-    },
-  });
-
-  const formData = await request.formData();
-  const isBot = String(formData.get('name'));
-  const email = String(formData.get('email'));
-  const message = String(formData.get('message'));
-  const errors = {};
-
-  // Return without sending if a bot trips the honeypot
-  if (isBot) return json({ success: true });
-
-  // Handle input validation on the server
-  if (!email || !EMAIL_PATTERN.test(email)) {
-    errors.email = 'Please enter a valid email address.';
-  }
-
-  if (!message) {
-    errors.message = 'Please enter a message.';
-  }
-
-  if (email.length > MAX_EMAIL_LENGTH) {
-    errors.email = `Email address must be shorter than ${MAX_EMAIL_LENGTH} characters.`;
-  }
-
-  if (message.length > MAX_MESSAGE_LENGTH) {
-    errors.message = `Message must be shorter than ${MAX_MESSAGE_LENGTH} characters.`;
-  }
-
-  if (Object.keys(errors).length > 0) {
-    return json({ errors });
-  }
-
-  // Send email via Amazon SES
-  await ses.send(
-    new SendEmailCommand({
-      Destination: {
-        ToAddresses: [context.cloudflare.env.EMAIL],
-      },
-      Message: {
-        Body: {
-          Text: {
-            Data: `From: ${email}\n\n${message}`,
-          },
-        },
-        Subject: {
-          Data: `Portfolio message from ${email}`,
-        },
-      },
-      Source: `Portfolio <${context.cloudflare.env.FROM_EMAIL}>`,
-      ReplyToAddresses: [email],
-    })
+function Field({ label, error, hint, children, id, optional }) {
+  return (
+    <div className={styles.field} data-error={Boolean(error)}>
+      <label className={styles.label} htmlFor={id}>
+        {label}
+        {optional && <span className={styles.optional}>Optional</span>}
+      </label>
+      {children}
+      {hint && !error && <p className={styles.hint}>{hint}</p>}
+      {error && (
+        <p className={styles.error} id={`${id}-error`} role="alert">
+          <Icon icon="error" size={16} /> {error}
+        </p>
+      )}
+    </div>
   );
-
-  return json({ success: true });
 }
 
-export const Contact = () => {
-  const errorRef = useRef();
-  const email = useFormInput('');
-  const message = useFormInput('');
-  const initDelay = tokens.base.durationS;
+function ChoiceGroup({ legend, name, options, type = 'radio', defaultValue = [], error }) {
+  const id = useId();
+  return (
+    <fieldset className={styles.fieldset} data-error={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}>
+      <legend className={styles.label}>{legend}</legend>
+      <div className={styles.choices}>
+        {options.map(option => (
+          <label key={option} className={styles.choice}>
+            <input
+              type={type}
+              name={name}
+              value={option}
+              defaultChecked={defaultValue.includes(option)}
+            />
+            <span>{option}</span>
+          </label>
+        ))}
+      </div>
+      {error && (
+        <p className={styles.error} id={`${id}-error`} role="alert">
+          <Icon icon="error" size={16} /> {error}
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
+export function Contact() {
+  const { leads, identity, token, prefill } = useLoaderData();
+  const root = useRouteLoaderData('root');
   const actionData = useActionData();
-  const { state } = useNavigation();
-  const sending = state === 'submitting';
+  const navigation = useNavigation();
+  const formRef = useRef();
+  const [clientErrors, setClientErrors] = useState({});
+  const [utm, setUtm] = useState('{}');
+  const [source, setSource] = useState('');
+  const sending = navigation.state === 'submitting' && navigation.formAction?.startsWith('/contact');
+  const errors = { ...(actionData?.errors ?? {}), ...clientErrors };
+  const success = actionData?.ok === true;
+  const id = useId();
+
+  const preselectedType = leads.projectTypes.find(type =>
+    prefill.type ? type.toLowerCase().includes(prefill.type.toLowerCase().split(' ')[0]) : false
+  );
+
+  useEffect(() => {
+    setUtm(JSON.stringify(getAttribution()));
+    setSource(document.referrer ? new URL(document.referrer).pathname : '');
+  }, []);
+
+  useEffect(() => {
+    if (success) {
+      track('generate_lead', { form: 'contact' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [success]);
+
+  useEffect(() => {
+    if (actionData?.errors) {
+      const first = formRef.current?.querySelector('[data-error="true"] input, [data-error="true"] textarea, [data-error="true"] select');
+      first?.focus();
+    }
+  }, [actionData]);
+
+  const handleSubmit = event => {
+    const formData = new FormData(event.currentTarget);
+    const { errors: found } = validateLead(
+      {
+        name: formData.get('name'),
+        email: formData.get('email'),
+        website: formData.get('website'),
+        message: formData.get('message'),
+        consent: formData.get('consent'),
+      },
+      {}
+    );
+    setClientErrors(found);
+    if (Object.keys(found).length) {
+      event.preventDefault();
+      const firstKey = Object.keys(found)[0];
+      formRef.current?.querySelector(`[name="${firstKey}"]`)?.focus();
+    }
+  };
 
   return (
-    <Section className={styles.contact}>
-      <Transition unmount in={!actionData?.success} timeout={1600}>
-        {({ status, nodeRef }) => (
-          <Form
-            unstable_viewTransition
-            className={styles.form}
-            method="post"
-            ref={nodeRef}
-          >
-            <Heading
-              className={styles.title}
-              data-status={status}
-              level={3}
-              as="h1"
-              style={getDelay(tokens.base.durationXS, initDelay, 0.3)}
-            >
-              <DecoderText text="Say hello" start={status !== 'exited'} delay={300} />
-            </Heading>
-            <Divider
-              className={styles.divider}
-              data-status={status}
-              style={getDelay(tokens.base.durationXS, initDelay, 0.4)}
-            />
-            {/* Hidden honeypot field to identify bots */}
-            <Input
-              className={styles.botkiller}
-              label="Name"
-              name="name"
-              maxLength={MAX_EMAIL_LENGTH}
-            />
-            <Input
-              required
-              className={styles.input}
-              data-status={status}
-              style={getDelay(tokens.base.durationXS, initDelay)}
-              autoComplete="email"
-              label="Your email"
-              type="email"
-              name="email"
-              maxLength={MAX_EMAIL_LENGTH}
-              {...email}
-            />
-            <Input
-              required
-              multiline
-              className={styles.input}
-              data-status={status}
-              style={getDelay(tokens.base.durationS, initDelay)}
-              autoComplete="off"
-              label="Message"
-              name="message"
-              maxLength={MAX_MESSAGE_LENGTH}
-              {...message}
-            />
-            <Transition
-              unmount
-              in={!sending && actionData?.errors}
-              timeout={msToNum(tokens.base.durationM)}
-            >
-              {({ status: errorStatus, nodeRef }) => (
-                <div
-                  className={styles.formError}
-                  ref={nodeRef}
-                  data-status={errorStatus}
-                  style={cssProps({
-                    height: errorStatus ? errorRef.current?.offsetHeight : 0,
-                  })}
-                >
-                  <div className={styles.formErrorContent} ref={errorRef}>
-                    <div className={styles.formErrorMessage}>
-                      <Icon className={styles.formErrorIcon} icon="error" />
-                      {actionData?.errors?.email}
-                      {actionData?.errors?.message}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </Transition>
-            <Button
-              className={styles.button}
-              data-status={status}
-              data-sending={sending}
-              style={getDelay(tokens.base.durationM, initDelay)}
-              disabled={sending}
-              loading={sending}
-              loadingText="Sending..."
-              icon="send"
-              type="submit"
-            >
-              Send message
-            </Button>
-          </Form>
-        )}
-      </Transition>
-      <Transition unmount in={actionData?.success}>
-        {({ status, nodeRef }) => (
-          <div className={styles.complete} aria-live="polite" ref={nodeRef}>
-            <Heading
-              level={3}
-              as="h3"
-              className={styles.completeTitle}
-              data-status={status}
-            >
-              Message Sent
-            </Heading>
-            <Text
-              size="l"
-              as="p"
-              className={styles.completeText}
-              data-status={status}
-              style={getDelay(tokens.base.durationXS)}
-            >
-              I’ll get back to you within a couple days, sit tight
-            </Text>
-            <Button
-              secondary
-              iconHoverShift
-              className={styles.completeButton}
-              data-status={status}
-              style={getDelay(tokens.base.durationM)}
-              href="/"
-              icon="chevron-right"
-            >
-              Back to homepage
-            </Button>
-          </div>
-        )}
-      </Transition>
-      <Footer className={styles.footer} />
-    </Section>
-  );
-};
+    <>
+      <Section className={styles.contact}>
+        <div className={styles.aside}>
+          <p className={styles.eyebrow}>Start a project</p>
+          <Heading level={1} as="h1" className={styles.title}>
+            {leads.title}
+          </Heading>
+          <Text as="p" size="l" className={styles.intro}>
+            {leads.intro}
+          </Text>
 
-function getDelay(delayMs, offset = numToMs(0), multiplier = 1) {
-  const numDelay = msToNum(delayMs) * multiplier;
-  return cssProps({ delay: numToMs((msToNum(offset) + numDelay).toFixed(0)) });
+          <ul className={styles.promises}>
+            {leads.responseTime && (
+              <li>
+                <Icon icon="clock" /> {leads.responseTime}
+              </li>
+            )}
+            <li>
+              <Icon icon="shield" /> Your details stay private and are never shared
+            </li>
+            <li>
+              <Icon icon="award" /> Certified on Adobe Commerce & BigCommerce
+            </li>
+          </ul>
+
+          <div className={styles.channels}>
+            {leads.bookingUrl && (
+              <a className={styles.channel} href={leads.bookingUrl} target="_blank" rel="noopener noreferrer" data-track="booking_click">
+                <Icon icon="calendar" />
+                <span>
+                  <strong>Book a call</strong>
+                  <small>Pick a time that suits you</small>
+                </span>
+              </a>
+            )}
+            {identity.whatsapp && (
+              <a
+                className={styles.channel}
+                href={`https://wa.me/${identity.whatsapp}?text=${encodeURIComponent('Hi Prince, I would like to discuss a project.')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Icon icon="whatsapp" />
+                <span>
+                  <strong>WhatsApp</strong>
+                  <small>Fastest for quick questions</small>
+                </span>
+              </a>
+            )}
+            {identity.email && (
+              <a className={styles.channel} href={`mailto:${identity.email}`}>
+                <Icon icon="mail" />
+                <span>
+                  <strong>Email</strong>
+                  <small>{identity.email}</small>
+                </span>
+              </a>
+            )}
+          </div>
+        </div>
+
+        <div className={styles.card}>
+          {success ? (
+            <div className={styles.success} role="status" aria-live="polite">
+              <span className={styles.successIcon}>
+                <Icon icon="check" size={32} />
+              </span>
+              <Heading level={3} as="h2">
+                {leads.successTitle}
+              </Heading>
+              <Text as="p" size="l" className={styles.intro}>
+                {leads.successBody}
+              </Text>
+              <div className={styles.successActions}>
+                {leads.bookingUrl && (
+                  <Button href={leads.bookingUrl} icon="calendar" data-track="booking_click_after_lead">
+                    Book a call now
+                  </Button>
+                )}
+                <Button ghost href="/#work">
+                  Browse case studies
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Form method="post" className={styles.form} ref={formRef} onSubmit={handleSubmit} noValidate>
+              {/* Honeypot: hidden from people and assistive tech, irresistible to bots. */}
+              <div className={styles.trap} aria-hidden="true">
+                <label htmlFor={`${id}-fax`}>Fax</label>
+                <input id={`${id}-fax`} type="text" name="fax" tabIndex={-1} autoComplete="off" />
+              </div>
+              <input type="hidden" name="t" value={token} />
+              <input type="hidden" name="utm" value={utm} />
+              <input type="hidden" name="source" value={source} />
+              <input type="hidden" name="quiz" value={prefill.quiz} />
+
+              <div className={styles.row}>
+                <Field label="Your name" id={`${id}-name`} error={errors.name}>
+                  <input
+                    className={styles.input}
+                    id={`${id}-name`}
+                    name="name"
+                    autoComplete="name"
+                    required
+                    maxLength={LIMITS.name}
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? `${id}-name-error` : undefined}
+                  />
+                </Field>
+                <Field label="Work email" id={`${id}-email`} error={errors.email}>
+                  <input
+                    className={styles.input}
+                    id={`${id}-email`}
+                    name="email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    required
+                    maxLength={LIMITS.email}
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? `${id}-email-error` : undefined}
+                  />
+                </Field>
+              </div>
+
+              <div className={styles.row}>
+                <Field label="Company" id={`${id}-company`} optional>
+                  <input
+                    className={styles.input}
+                    id={`${id}-company`}
+                    name="company"
+                    autoComplete="organization"
+                    maxLength={LIMITS.company}
+                  />
+                </Field>
+                <Field label="Store URL" id={`${id}-website`} error={errors.website} optional>
+                  <input
+                    className={styles.input}
+                    id={`${id}-website`}
+                    name="website"
+                    inputMode="url"
+                    autoComplete="url"
+                    placeholder="yourstore.com"
+                    maxLength={LIMITS.website}
+                    aria-invalid={Boolean(errors.website)}
+                  />
+                </Field>
+              </div>
+
+              {leads.projectTypes.length > 0 && (
+                <ChoiceGroup
+                  legend="What do you need?"
+                  name="projectTypes"
+                  type="checkbox"
+                  options={leads.projectTypes}
+                  defaultValue={preselectedType ? [preselectedType] : []}
+                />
+              )}
+
+              <div className={styles.row}>
+                {leads.platforms.length > 0 && (
+                  <Field label="Platform" id={`${id}-platform`} optional>
+                    <select className={styles.input} id={`${id}-platform`} name="platform" defaultValue="">
+                      <option value="">Select a platform</option>
+                      {leads.platforms.map(p => (
+                        <option key={p} value={p}>
+                          {p}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                )}
+                {leads.timelines.length > 0 && (
+                  <Field label="Timeline" id={`${id}-timeline`} optional>
+                    <select className={styles.input} id={`${id}-timeline`} name="timeline" defaultValue="">
+                      <option value="">Select a timeline</option>
+                      {leads.timelines.map(t => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                )}
+              </div>
+
+              {leads.budgets.length > 0 && <ChoiceGroup legend="Budget" name="budget" options={leads.budgets} />}
+
+              <Field
+                label="Tell me about your project"
+                id={`${id}-message`}
+                error={errors.message}
+                hint={`Goals, current pain points, links. At least ${MIN_MESSAGE} characters.`}
+              >
+                <textarea
+                  className={styles.input}
+                  id={`${id}-message`}
+                  name="message"
+                  rows={6}
+                  required
+                  maxLength={LIMITS.message}
+                  defaultValue={prefill.quiz ? `My AI readiness result: ${prefill.quiz}\n\n` : ''}
+                  aria-invalid={Boolean(errors.message)}
+                  aria-describedby={errors.message ? `${id}-message-error` : undefined}
+                />
+              </Field>
+
+              <div className={styles.consent} data-error={Boolean(errors.consent)}>
+                <label className={styles.checkbox}>
+                  <input type="checkbox" name="consent" value="on" required aria-invalid={Boolean(errors.consent)} />
+                  <span>
+                    I agree to be contacted about my enquiry. See the{' '}
+                    <a href="/privacy" target="_blank" rel="noopener">
+                      privacy policy
+                    </a>
+                    .
+                  </span>
+                </label>
+                {errors.consent && (
+                  <p className={styles.error} role="alert">
+                    <Icon icon="error" size={16} /> {errors.consent}
+                  </p>
+                )}
+              </div>
+
+              <Turnstile siteKey={root?.turnstileSiteKey} />
+
+              {actionData?.formError && (
+                <p className={styles.formError} role="alert">
+                  <Icon icon="error" /> {actionData.formError}
+                </p>
+              )}
+
+              <Button
+                className={styles.submit}
+                type="submit"
+                disabled={sending}
+                loading={sending}
+                loadingText="Sending…"
+                iconEnd="send"
+              >
+                Send project details
+              </Button>
+            </Form>
+          )}
+        </div>
+      </Section>
+      <Footer />
+    </>
+  );
 }

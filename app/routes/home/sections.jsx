@@ -1,0 +1,1033 @@
+import { Link as RouterLink } from 'react-router';
+import { Button } from '~/components/button';
+import { Heading } from '~/components/heading';
+import { Icon } from '~/components/icon';
+import { PostCard } from '~/components/post-card';
+import { Image } from '~/components/image';
+import { Monogram } from '~/components/monogram';
+import { Reveal } from '~/components/reveal';
+import { Section } from '~/components/section';
+import { Text } from '~/components/text';
+import { formatMonth } from '~/utils/date';
+import { imageProps } from '~/lib/image';
+import { RichTitle } from '~/lib/rich-text';
+import { FeaturedProject } from './featured-project';
+import styles from './sections.module.css';
+
+export function SectionHeader({
+  id,
+  eyebrow,
+  title,
+  intro,
+  align = 'start',
+  headingLevel = 2,
+  children,
+}) {
+  return (
+    <Reveal className={styles.header} data-align={align}>
+      {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
+      <Heading
+        level={2}
+        as={headingLevel === 1 ? 'h1' : 'h2'}
+        id={id}
+        className={styles.title}
+      >
+        <RichTitle text={title} />
+      </Heading>
+      {intro && (
+        <Text as="p" size="l" className={styles.intro}>
+          {intro}
+        </Text>
+      )}
+      {children}
+    </Reveal>
+  );
+}
+
+/** "See more" link shown under a section in teaser mode. */
+function More({ more }) {
+  if (!more?.href) return null;
+  return (
+    <div className={styles.center}>
+      <Button secondary href={more.href} iconEnd="arrow-right" iconHoverShift>
+        {more.label}
+      </Button>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- Services */
+
+export function Services({ site, tone, limit, more, headingLevel }) {
+  // As the page lead (title is the h1), inner headings move up a level so none is skipped.
+  const Sub = headingLevel === 1 ? 'h2' : 'h3';
+  if (!site.services?.length) return null;
+  const services = limit ? site.services.slice(0, limit) : site.services;
+  return (
+    <Section
+      as="section"
+      tone={tone}
+      data-lead={headingLevel === 1 || undefined}
+      id="services"
+      className={styles.section}
+      aria-labelledby="services-title"
+    >
+      <SectionHeader
+        id="services-title"
+        headingLevel={headingLevel}
+        eyebrow="Services"
+        title={site.sections.servicesTitle}
+        intro={site.sections.servicesIntro}
+      />
+      <div className={styles.serviceGrid} data-teaser={Boolean(limit) || undefined}>
+        {services.map((service, index) => (
+          <Reveal
+            as="article"
+            key={service.title}
+            className={styles.card}
+            delay={(index % 3) * 4}
+          >
+            <span className={styles.cardIcon}>
+              <Icon icon={service.icon} />
+            </span>
+            <Heading level={4} as={Sub} className={styles.cardTitle}>
+              {service.title}
+            </Heading>
+            <Text as="p" className={styles.cardText}>
+              {service.summary}
+            </Text>
+            {!limit && service.deliverables?.length > 0 && (
+              <ul className={styles.checks}>
+                {service.deliverables.map(item => (
+                  <li key={item}>
+                    <Icon icon="check" size={18} /> {item}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className={styles.cardFooter}>
+              {service.priceFrom && (
+                <span className={styles.price}>{service.priceFrom}</span>
+              )}
+              <RouterLink
+                to={`/contact?type=${encodeURIComponent(service.title)}`}
+                className={styles.cardLink}
+                data-track="cta_service"
+              >
+                {service.cta || 'Discuss this'} <Icon icon="arrow-right" size={18} />
+              </RouterLink>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+      <More more={more} />
+    </Section>
+  );
+}
+
+/* ---------------------------------------------------------------- AI */
+
+export function AiSolutions({ site, tone, limit, more, headingLevel }) {
+  // As the page lead (title is the h1), inner headings move up a level so none is skipped.
+  const Sub = headingLevel === 1 ? 'h2' : 'h3';
+  if (!site.aiSolutions?.length) return null;
+  const solutions = limit ? site.aiSolutions.slice(0, limit) : site.aiSolutions;
+  return (
+    <Section
+      as="section"
+      id="ai"
+      tone={tone}
+      data-lead={headingLevel === 1 || undefined}
+      className={styles.section}
+      aria-labelledby="ai-title"
+    >
+      <SectionHeader
+        id="ai-title"
+        headingLevel={headingLevel}
+        eyebrow="AI for eCommerce · built with Claude"
+        title={site.sections.aiTitle}
+        intro={site.sections.aiIntro}
+      >
+        <div className={styles.headerActions}>
+          <Button href="/ai-readiness" icon="sparkle" data-track="cta_ai_quiz">
+            Take the 60-second AI readiness check
+          </Button>
+          <Button
+            ghost
+            href="/contact?type=AI%20agents%20%26%20automation"
+            data-track="cta_ai_contact"
+          >
+            Talk about an AI project
+          </Button>
+        </div>
+      </SectionHeader>
+
+      <div className={styles.aiGrid}>
+        {solutions.map((solution, index) => (
+          <Reveal
+            as="article"
+            key={solution.title}
+            className={styles.aiCard}
+            delay={(index % 2) * 4}
+          >
+            <div className={styles.aiCardHead}>
+              <span className={styles.cardIcon} data-accent>
+                <Icon icon={solution.icon} />
+              </span>
+              <div>
+                <Heading level={4} as={Sub} className={styles.cardTitle}>
+                  {solution.title}
+                </Heading>
+                {solution.platforms?.length > 0 && (
+                  <p className={styles.platforms}>{solution.platforms.join(' · ')}</p>
+                )}
+              </div>
+            </div>
+            <Text as="p" className={styles.cardText}>
+              {solution.summary}
+            </Text>
+
+            {!limit && solution.steps?.length > 0 && (
+              <ol className={styles.flow} aria-label="How the agent works">
+                {solution.steps.map((step, stepIndex) => (
+                  <li key={step} style={{ '--step': stepIndex }}>
+                    <span className={styles.flowDot} aria-hidden />
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            )}
+
+            {solution.outcomes?.length > 0 && (
+              <ul className={styles.outcomes}>
+                {solution.outcomes.map(outcome => (
+                  <li key={outcome}>{outcome}</li>
+                ))}
+              </ul>
+            )}
+          </Reveal>
+        ))}
+      </div>
+      <More more={more} />
+    </Section>
+  );
+}
+
+/* ---------------------------------------------------------------- Work */
+
+export function Work({ site, tone, more, headingLevel }) {
+  // As the page lead (title is the h1), inner headings move up a level so none is skipped.
+  const Sub = headingLevel === 1 ? 'h2' : 'h3';
+  const projects = site.projects ?? [];
+  if (!projects.length) return null;
+  const featured = projects.filter(p => p.featured);
+  const lead = featured.length ? featured : projects.slice(0, 3);
+  const rest = projects.filter(p => !lead.includes(p));
+
+  return (
+    <Section
+      as="section"
+      tone={tone}
+      data-lead={headingLevel === 1 || undefined}
+      id="work"
+      className={styles.section}
+      aria-labelledby="work-title"
+    >
+      <SectionHeader
+        id="work-title"
+        headingLevel={headingLevel}
+        eyebrow="Case studies"
+        title={site.sections.projectsTitle}
+        intro={site.sections.projectsIntro}
+      />
+      <div className={styles.featuredList}>
+        {lead.map((project, index) => (
+          <FeaturedProject
+            key={project.slug}
+            project={project}
+            index={index}
+            headingAs={Sub}
+          />
+        ))}
+      </div>
+      {rest.length > 0 && (
+        <div className={styles.moreGrid}>
+          {rest.map((project, index) => (
+            <Reveal key={project.slug} delay={(index % 3) * 4}>
+              <RouterLink
+                to={`/projects/${project.slug}`}
+                prefetch="intent"
+                className={styles.moreCard}
+              >
+                <span className={styles.moreMeta}>
+                  {project.platform}
+                  {project.year && ` · ${project.year}`}
+                </span>
+                <span className={styles.moreTitle}>{project.title}</span>
+                <span className={styles.moreSummary}>{project.summary}</span>
+                <span className={styles.cardLink}>
+                  Read case study <Icon icon="arrow-right" size={18} />
+                </span>
+              </RouterLink>
+            </Reveal>
+          ))}
+        </div>
+      )}
+      <More more={more} />
+    </Section>
+  );
+}
+
+/* ---------------------------------------------------------------- Process */
+
+export function Process({ site, tone }) {
+  if (!site.process?.length) return null;
+  return (
+    <Section
+      as="section"
+      tone={tone}
+      id="process"
+      className={styles.section}
+      aria-labelledby="process-title"
+    >
+      <SectionHeader
+        id="process-title"
+        eyebrow="Process"
+        title={site.sections.processTitle}
+      />
+      <ol className={styles.process}>
+        {site.process.map((step, index) => (
+          <Reveal
+            as="li"
+            key={step.title}
+            className={styles.processStep}
+            delay={index * 3}
+          >
+            <span className={styles.processIndex}>
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <Heading level={5} as="h3" className={styles.processTitle}>
+              {step.title}
+            </Heading>
+            <Text as="p" size="s" className={styles.cardText}>
+              {step.body}
+            </Text>
+          </Reveal>
+        ))}
+      </ol>
+    </Section>
+  );
+}
+
+/* ---------------------------------------------------------------- About */
+
+export function About({ site, tone, more, headingLevel }) {
+  // As the page lead (title is the h1), inner headings move up a level so none is skipped.
+  const Sub = headingLevel === 1 ? 'h2' : 'h3';
+  const SubSub = headingLevel === 1 ? 'h3' : 'h4';
+  const avatar = imageProps(site.identity.avatar, '(max-width: 1040px) 90vw, 480px');
+  const exp = site.experience ?? [];
+  const certs = site.certifications ?? [];
+
+  return (
+    <Section
+      as="section"
+      tone={tone}
+      data-lead={headingLevel === 1 || undefined}
+      id="about"
+      className={styles.section}
+      aria-labelledby="about-title"
+    >
+      <div className={styles.about}>
+        <Reveal className={styles.aboutMedia}>
+          {avatar ? (
+            <Image className={styles.avatar} reveal cover {...avatar} />
+          ) : (
+            <div className={styles.avatarFallback} aria-hidden>
+              <Monogram className={styles.avatarMark} />
+            </div>
+          )}
+          <div className={styles.aboutCard}>
+            <span className={styles.aboutCardName}>{site.identity.name}</span>
+            <span className={styles.aboutCardMeta}>
+              <Icon icon="map-pin" size={16} /> {site.identity.location}
+            </span>
+          </div>
+        </Reveal>
+
+        <div className={styles.aboutBody}>
+          <SectionHeader
+            id="about-title"
+            eyebrow="About"
+            title={site.about.heading}
+            headingLevel={headingLevel}
+          />
+          <Reveal
+            className={styles.prose}
+            // Sanitised in WordPress with wp_kses_post before it leaves the CMS.
+            dangerouslySetInnerHTML={{ __html: site.about.body }}
+          />
+          <Reveal className={styles.aboutActions}>
+            <Button
+              href="/contact"
+              iconEnd="arrow-right"
+              iconHoverShift
+              data-track="cta_about"
+            >
+              Work with me
+            </Button>
+            {site.identity.resumeUrl && (
+              <Button
+                ghost
+                href={site.identity.resumeUrl}
+                icon="download"
+                data-track="resume_download"
+              >
+                Download résumé
+              </Button>
+            )}
+          </Reveal>
+        </div>
+      </div>
+
+      {/* On the homepage (with a link to /about) only the bio shows; the full page has the rest. */}
+      {more ? (
+        <More more={more} />
+      ) : (
+        <>
+          {site.skills?.length > 0 && (
+            <div className={styles.skills}>
+              {site.skills.map(group => (
+                <Reveal key={group.group} className={styles.skillGroup}>
+                  <Sub className={styles.skillTitle}>{group.group}</Sub>
+                  <ul className={styles.chips}>
+                    {group.items.map(item => (
+                      <li key={item} className={styles.chip}>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </Reveal>
+              ))}
+            </div>
+          )}
+
+          <div className={styles.resume}>
+            {exp.length > 0 && (
+              <div>
+                <Heading level={4} as={Sub} className={styles.subheading}>
+                  {site.sections.experienceTitle}
+                </Heading>
+                <ol className={styles.timeline}>
+                  {exp.map(job => (
+                    <Reveal
+                      as="li"
+                      key={`${job.company}-${job.start}`}
+                      className={styles.timelineItem}
+                    >
+                      <span className={styles.timelineDot} aria-hidden />
+                      <p className={styles.timelineDates}>
+                        {formatMonth(job.start)} –{' '}
+                        {job.end ? formatMonth(job.end) : 'Present'}
+                        {job.type && <span className={styles.tag}>{job.type}</span>}
+                      </p>
+                      <SubSub className={styles.timelineRole}>{job.title}</SubSub>
+                      <p className={styles.timelineCompany}>
+                        {job.companyUrl ? (
+                          <a
+                            href={job.companyUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {job.company}
+                          </a>
+                        ) : (
+                          job.company
+                        )}
+                        {job.location && ` · ${job.location}`}
+                      </p>
+                      {job.highlights?.length > 0 && (
+                        <ul className={styles.timelineHighlights}>
+                          {job.highlights.map(item => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </Reveal>
+                  ))}
+                </ol>
+              </div>
+            )}
+            {certs.length > 0 && (
+              <div>
+                <Heading level={4} as={Sub} className={styles.subheading}>
+                  {site.sections.certsTitle}
+                </Heading>
+                <ul className={styles.certs}>
+                  {certs.map(cert => (
+                    <Reveal as="li" key={cert.title} className={styles.cert}>
+                      <span className={styles.certIssuer} data-issuer={cert.issuer}>
+                        {cert.issuer}
+                      </span>
+                      <span className={styles.certTitle}>
+                        {cert.url ? (
+                          <a href={cert.url} target="_blank" rel="noopener noreferrer">
+                            {cert.title}
+                          </a>
+                        ) : (
+                          cert.title
+                        )}
+                      </span>
+                      {(cert.issued || cert.expires) && (
+                        <span className={styles.certDates}>
+                          {cert.issued && formatMonth(cert.issued)}
+                          {cert.expires && ` · valid to ${formatMonth(cert.expires)}`}
+                        </span>
+                      )}
+                    </Reveal>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </Section>
+  );
+}
+
+/* ---------------------------------------------------------------- Company */
+
+export function Company({ site, tone }) {
+  const company = site.company;
+  if (!company?.name) return null;
+  const url = company.url
+    ? `${company.url}${company.url.includes('?') ? '&' : '?'}utm_source=princeantil&utm_medium=portfolio&utm_campaign=founder_section`
+    : null;
+
+  return (
+    <Section
+      as="section"
+      tone={tone}
+      id="company"
+      className={styles.section}
+      aria-labelledby="company-title"
+    >
+      <Reveal className={styles.company}>
+        <div className={styles.companyGlow} aria-hidden />
+        <div className={styles.companyText}>
+          <p className={styles.eyebrow}>
+            Founder{company.founded && ` · since ${company.founded}`}
+          </p>
+          <Heading level={3} as="h2" id="company-title" className={styles.companyTitle}>
+            {company.name}
+            {company.tagline && (
+              <span className={styles.companyTagline}>{company.tagline}</span>
+            )}
+          </Heading>
+          <Text as="p" size="l" className={styles.cardText}>
+            {company.body}
+          </Text>
+          <div className={styles.headerActions}>
+            <Button href="/contact?type=Team%20project" data-track="cta_company_contact">
+              Plan a team project
+            </Button>
+            {url && (
+              <Button ghost href={url} iconEnd="external" data-track="click_sharpmonks">
+                {company.cta || `Visit ${company.name}`}
+              </Button>
+            )}
+          </div>
+        </div>
+        {company.services?.length > 0 && (
+          <ul className={styles.companyList}>
+            {company.services.map(item => (
+              <li key={item}>
+                <Icon icon="check" size={18} /> {item}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Reveal>
+    </Section>
+  );
+}
+
+/* ---------------------------------------------------------------- Testimonials */
+
+export function Testimonials({ site, tone, limit, more }) {
+  const items = site.testimonials ?? [];
+  if (!items.length) return null;
+  const shown = limit ? items.slice(0, limit) : items;
+  return (
+    <Section
+      as="section"
+      tone={tone}
+      id="testimonials"
+      className={styles.section}
+      aria-labelledby="testimonials-title"
+    >
+      <SectionHeader
+        id="testimonials-title"
+        eyebrow="Testimonials"
+        title={site.sections.testimonialsTitle}
+      />
+      <div className={styles.quotes}>
+        {shown.map((item, index) => (
+          <Reveal
+            as="figure"
+            key={`${item.author}-${index}`}
+            className={styles.quote}
+            delay={(index % 3) * 4}
+          >
+            {item.rating > 0 && (
+              <div className={styles.stars} aria-label={`${item.rating} out of 5 stars`}>
+                {Array.from({ length: item.rating }, (_, i) => (
+                  <Icon key={i} icon="star" size={16} />
+                ))}
+              </div>
+            )}
+            <blockquote className={styles.quoteText}>“{item.quote}”</blockquote>
+            <figcaption className={styles.quoteAuthor}>
+              <strong>{item.author}</strong>
+              {item.role && <span>{item.role}</span>}
+            </figcaption>
+          </Reveal>
+        ))}
+      </div>
+      {site.local?.reviewUrl && (
+        <p className={styles.reviewLink}>
+          <a
+            href={site.local.reviewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="click_google_review"
+          >
+            Worked together? Leave a Google review <Icon icon="external" size={16} />
+          </a>
+        </p>
+      )}
+      <More more={more} />
+    </Section>
+  );
+}
+
+/* ---------------------------------------------------------------- FAQ */
+
+export function Faq({ site, tone }) {
+  const faqs = site.faqs ?? [];
+  if (!faqs.length) return null;
+  return (
+    <Section
+      as="section"
+      tone={tone}
+      id="faq"
+      className={styles.section}
+      aria-labelledby="faq-title"
+    >
+      <div className={styles.faqLayout}>
+        <SectionHeader id="faq-title" eyebrow="FAQ" title={site.sections.faqTitle}>
+          <Text as="p" className={styles.intro}>
+            Something else on your mind?{' '}
+            <RouterLink to="/contact" className={styles.inlineLink}>
+              Ask me directly
+            </RouterLink>
+            .
+          </Text>
+        </SectionHeader>
+        <div className={styles.faqList}>
+          {faqs.map(faq => (
+            <details key={faq.question} className={styles.faq} name="faq">
+              <summary className={styles.faqQuestion}>
+                {faq.question}
+                <Icon icon="plus" className={styles.faqIcon} />
+              </summary>
+              <Text as="p" className={styles.faqAnswer}>
+                {faq.answer}
+              </Text>
+            </details>
+          ))}
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+/* ---------------------------------------------------------------- Blog */
+
+export function LatestPosts({ site, tone, limit, more }) {
+  const posts = site.posts ?? [];
+  if (!posts.length) return null;
+  const shown = limit ? posts.slice(0, limit) : posts;
+  return (
+    <Section
+      as="section"
+      tone={tone}
+      id="insights"
+      className={styles.section}
+      aria-labelledby="insights-title"
+    >
+      <SectionHeader
+        id="insights-title"
+        eyebrow="Insights"
+        title={site.sections.blogTitle}
+        intro={site.sections.blogIntro}
+      />
+      <div className={styles.moreGrid}>
+        {shown.map((post, index) => (
+          <Reveal key={post.slug} delay={index * 4}>
+            <PostCard post={post} />
+          </Reveal>
+        ))}
+      </div>
+      <div className={styles.center}>
+        <Button ghost href="/insights" iconEnd="arrow-right" iconHoverShift>
+          All insights
+        </Button>
+      </div>
+      <More more={more} />
+    </Section>
+  );
+}
+
+/* ---------------------------------------------------------------- Final CTA */
+
+export function FinalCta({ site, tone }) {
+  const { identity, leads, sections } = site;
+  return (
+    <Section
+      as="section"
+      tone={tone}
+      id="cta"
+      className={styles.section}
+      aria-labelledby="cta-title"
+    >
+      <Reveal className={styles.cta}>
+        <div className={styles.ctaGlow} aria-hidden />
+        <Heading
+          level={2}
+          as="h2"
+          id="cta-title"
+          className={styles.ctaTitle}
+          align="center"
+        >
+          <RichTitle text={sections.ctaTitle} />
+        </Heading>
+        <Text as="p" size="l" align="center" className={styles.ctaText}>
+          {sections.ctaBody}
+        </Text>
+        <div className={styles.ctaActions}>
+          <Button
+            href="/contact"
+            iconEnd="arrow-right"
+            iconHoverShift
+            data-track="cta_final"
+          >
+            Start a project
+          </Button>
+          {leads.bookingUrl && (
+            <Button
+              ghost
+              href={leads.bookingUrl}
+              icon="calendar"
+              data-track="booking_click"
+            >
+              Book a call
+            </Button>
+          )}
+          {identity.whatsapp && (
+            <Button
+              ghost
+              href={`https://wa.me/${identity.whatsapp}`}
+              icon="whatsapp"
+              data-track="contact_whatsapp"
+            >
+              WhatsApp
+            </Button>
+          )}
+        </div>
+        {leads.responseTime && (
+          <p className={styles.ctaNote}>
+            <Icon icon="clock" size={16} /> {leads.responseTime}
+          </p>
+        )}
+      </Reveal>
+    </Section>
+  );
+}
+
+/* ---------------------------------------------------------------- Labs */
+
+const LAB_STATUS = {
+  live: 'Live',
+  beta: 'Beta',
+  building: 'In development',
+  concept: 'Concept',
+};
+
+export function Labs({ site, tone, limit, more, headingLevel }) {
+  // As the page lead (title is the h1), inner headings move up a level so none is skipped.
+  const Sub = headingLevel === 1 ? 'h2' : 'h3';
+  const labs = (site.labs ?? []).slice(0, limit ?? undefined);
+  if (!labs.length) return null;
+  return (
+    <Section
+      as="section"
+      tone={tone}
+      data-lead={headingLevel === 1 || undefined}
+      id="labs"
+      className={styles.section}
+      aria-labelledby="labs-title"
+    >
+      <SectionHeader
+        id="labs-title"
+        headingLevel={headingLevel}
+        eyebrow="Labs · open source & products"
+        title={site.sections.labsTitle}
+        intro={site.sections.labsIntro}
+      />
+      <div className={styles.labsGrid}>
+        {labs.map((lab, index) => (
+          <Reveal
+            as="article"
+            key={lab.title}
+            className={styles.lab}
+            delay={(index % 3) * 4}
+          >
+            <div className={styles.labTop}>
+              <span className={styles.cardIcon} data-accent>
+                <Icon icon={lab.icon} />
+              </span>
+              <span className={styles.labStatus} data-status={lab.status}>
+                {LAB_STATUS[lab.status] ?? lab.status}
+              </span>
+            </div>
+            {lab.kind && <p className={styles.moreMeta}>{lab.kind}</p>}
+            <Heading level={4} as={Sub} className={styles.cardTitle}>
+              {lab.title}
+            </Heading>
+            {lab.tagline && <p className={styles.labTagline}>{lab.tagline}</p>}
+            <Text as="p" size="s" className={styles.cardText}>
+              {lab.summary}
+            </Text>
+            {lab.features?.length > 0 && (
+              <ul className={styles.checks}>
+                {lab.features.slice(0, 4).map(feature => (
+                  <li key={feature}>
+                    <Icon icon="check" size={18} /> {feature}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {lab.stack?.length > 0 && (
+              <ul className={styles.labStack} aria-label="Tech stack">
+                {lab.stack.map(item => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
+            <div className={styles.cardFooter}>
+              {lab.repoUrl && (
+                <a
+                  className={styles.cardLink}
+                  href={lab.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-track="lab_repo"
+                >
+                  <Icon icon="github" size={18} /> Source
+                </a>
+              )}
+              {lab.demoUrl && (
+                <a
+                  className={styles.cardLink}
+                  href={lab.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-track="lab_demo"
+                >
+                  Live demo <Icon icon="external" size={16} />
+                </a>
+              )}
+              {!lab.repoUrl && !lab.demoUrl && (
+                <RouterLink
+                  className={styles.cardLink}
+                  to={`/contact?type=${encodeURIComponent(lab.title)}`}
+                  data-track="lab_interest"
+                >
+                  Want this for your store? <Icon icon="arrow-right" size={18} />
+                </RouterLink>
+              )}
+            </div>
+          </Reveal>
+        ))}
+      </div>
+      <More more={more} />
+    </Section>
+  );
+}
+
+/* ---------------------------------------------------------------- Client showcase */
+
+const hostOf = url => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+};
+
+function ClientCard({ client, size, index }) {
+  const host = hostOf(client.url);
+  const shot = imageProps(
+    client.screenshot,
+    size === 'large'
+      ? '(max-width: 696px) 92vw, (max-width: 1280px) 50vw, 680px'
+      : '(max-width: 696px) 92vw, (max-width: 1280px) 45vw, 340px'
+  );
+  return (
+    <article
+      className={styles.client}
+      data-size={size}
+      style={client.accent ? { '--brand': client.accent } : undefined}
+    >
+      {/* The whole card is clickable through the "Visit live store" link stretched over it,
+          so the link's spoken name stays short and matches what is on screen. */}
+      <div className={styles.clientLink}>
+        <div className={styles.browser}>
+          <div className={styles.browserBar} aria-hidden>
+            <span className={styles.browserDots}>
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className={styles.browserUrl}>{host}</span>
+          </div>
+          <div className={styles.browserView}>
+            {shot ? (
+              <Image
+                {...shot}
+                alt={shot.alt || `${client.name} storefront`}
+                loading={index < 2 ? 'eager' : 'lazy'}
+              />
+            ) : (
+              <span className={styles.browserFallback}>{client.name}</span>
+            )}
+          </div>
+        </div>
+        <div className={styles.clientBody}>
+          <div className={styles.clientHead}>
+            <h3 className={styles.clientName}>{client.name}</h3>
+            {client.platform && (
+              <span className={styles.platformBadge}>{client.platform}</span>
+            )}
+          </div>
+          <p className={styles.clientMeta}>
+            {[client.industry, client.market].filter(Boolean).join(' · ')}
+          </p>
+          {size === 'large' && client.summary && (
+            <p className={styles.clientSummary}>{client.summary}</p>
+          )}
+          {client.work && <p className={styles.clientWork}>{client.work}</p>}
+          <a
+            className={`${styles.cardLink} ${styles.stretched}`}
+            href={client.url}
+            target="_blank"
+            rel="noopener"
+            data-track="client_showcase_click"
+            aria-label={`Visit live store: ${client.name} (opens in a new tab)`}
+          >
+            Visit live store <Icon icon="external" size={16} />
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function ClientShowcase({ site, tone, limit, more, headingLevel }) {
+  const clients = site.clients ?? [];
+  if (!clients.length) return null;
+  const all = [...clients.filter(c => c.featured), ...clients.filter(c => !c.featured)];
+  const ordered = limit ? all.slice(0, limit) : all;
+  const platforms = [...new Set(clients.map(c => c.platform).filter(Boolean))];
+  const markets = new Set(
+    clients.flatMap(c => (c.market || '').split('·')[0].trim()).filter(Boolean)
+  );
+
+  return (
+    <Section
+      as="section"
+      tone={tone}
+      id="clients"
+      className={styles.section}
+      aria-labelledby="clients-title"
+    >
+      <SectionHeader
+        id="clients-title"
+        headingLevel={headingLevel}
+        eyebrow="Client showcase · live stores"
+        title={site.sections.clientsTitle}
+        intro={site.sections.clientsIntro}
+      />
+      {!limit && (
+        <ul className={styles.clientStats} aria-label="Showcase at a glance">
+          <li>
+            <strong>{clients.length}</strong> live stores
+          </li>
+          <li>
+            <strong>{markets.size}</strong> countries
+          </li>
+          <li>
+            <strong>{platforms.length}</strong> platforms: {platforms.join(', ')}
+          </li>
+        </ul>
+      )}
+      <div className={styles.clientGrid} data-teaser={Boolean(limit) || undefined}>
+        {ordered.map((client, index) => (
+          <Reveal
+            key={client.url || client.name}
+            delay={(index % 4) * 3}
+            className={styles.clientCell}
+            data-size={index < 4 ? 'large' : 'small'}
+          >
+            <ClientCard
+              client={client}
+              index={index}
+              size={index < 4 ? 'large' : 'small'}
+            />
+          </Reveal>
+        ))}
+      </div>
+      <More more={more} />
+    </Section>
+  );
+}
+
+/* Which sections have something to show; SectionStack uses these to keep tones alternating. */
+Services.hasContent = site => Boolean(site.services?.length);
+AiSolutions.hasContent = site => Boolean(site.aiSolutions?.length);
+Work.hasContent = site => Boolean(site.projects?.length);
+Process.hasContent = site => Boolean(site.process?.length);
+Company.hasContent = site => Boolean(site.company?.name);
+Testimonials.hasContent = site => Boolean(site.testimonials?.length);
+Faq.hasContent = site => Boolean(site.faqs?.length);
+LatestPosts.hasContent = site => Boolean(site.posts?.length);
+Labs.hasContent = site => Boolean(site.labs?.length);
+ClientShowcase.hasContent = site => Boolean(site.clients?.length);
+
+/**
+ * Renders page sections in order, skipping empty ones, with alternating flat tones
+ * (first rendered section "raised"). Each item: [Component, props?].
+ */
+export function SectionStack({ site, items }) {
+  const visible = items.filter(([Component]) => Component.hasContent?.(site) ?? true);
+  return visible.map(([Component, props = {}], index) => (
+    <Component
+      key={index}
+      site={site}
+      tone={index % 2 === 0 ? 'raised' : 'base'}
+      {...props}
+    />
+  ));
+}

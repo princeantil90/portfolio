@@ -19,10 +19,6 @@
     "width": 24,
     "height": 24
   },
-  "figma": {
-    "width": 24,
-    "height": 24
-  },
   "copy": {
     "width": 24,
     "height": 24
@@ -55,7 +51,135 @@
     "width": 24,
     "height": 24
   },
-  "bluesky": {
+  "cart": {
+    "width": 24,
+    "height": 24
+  },
+  "bolt": {
+    "width": 24,
+    "height": 24
+  },
+  "layers": {
+    "width": 24,
+    "height": 24
+  },
+  "code": {
+    "width": 24,
+    "height": 24
+  },
+  "sparkle": {
+    "width": 24,
+    "height": 24
+  },
+  "robot": {
+    "width": 24,
+    "height": 24
+  },
+  "chat": {
+    "width": 24,
+    "height": 24
+  },
+  "search": {
+    "width": 24,
+    "height": 24
+  },
+  "chart": {
+    "width": 24,
+    "height": 24
+  },
+  "shield": {
+    "width": 24,
+    "height": 24
+  },
+  "cube": {
+    "width": 24,
+    "height": 24
+  },
+  "rocket": {
+    "width": 24,
+    "height": 24
+  },
+  "workflow": {
+    "width": 24,
+    "height": 24
+  },
+  "image": {
+    "width": 24,
+    "height": 24
+  },
+  "globe": {
+    "width": 24,
+    "height": 24
+  },
+  "mail": {
+    "width": 24,
+    "height": 24
+  },
+  "phone": {
+    "width": 24,
+    "height": 24
+  },
+  "calendar": {
+    "width": 24,
+    "height": 24
+  },
+  "download": {
+    "width": 24,
+    "height": 24
+  },
+  "map-pin": {
+    "width": 24,
+    "height": 24
+  },
+  "external": {
+    "width": 24,
+    "height": 24
+  },
+  "star": {
+    "width": 24,
+    "height": 24
+  },
+  "plus": {
+    "width": 24,
+    "height": 24
+  },
+  "clock": {
+    "width": 24,
+    "height": 24
+  },
+  "award": {
+    "width": 24,
+    "height": 24
+  },
+  "linkedin": {
+    "width": 24,
+    "height": 24
+  },
+  "x": {
+    "width": 24,
+    "height": 24
+  },
+  "whatsapp": {
+    "width": 24,
+    "height": 24
+  },
+  "youtube": {
+    "width": 24,
+    "height": 24
+  },
+  "instagram": {
+    "width": 24,
+    "height": 24
+  },
+  "rss": {
+    "width": 24,
+    "height": 24
+  },
+  "list": {
+    "width": 24,
+    "height": 24
+  },
+  "share": {
     "width": 24,
     "height": 24
   }

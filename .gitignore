@@ -8,4 +8,16 @@ node_modules
 .dev.vars
 
 public/draco
-storybook-static
+.dev.vars*
+!.dev.vars.example
+test-results
+playwright-report
+
+# Local QA scratch
+.playwright-mcp/
+.*.tmp.mjs
+.superpowers/
+
+# Generated route types and editor settings
+.react-router/
+.idea/

@@ -1,0 +1,43 @@
+@layer components {
+  .banner {
+    position: fixed;
+    z-index: var(--zIndex5);
+    inset-inline: var(--spaceM);
+    bottom: calc(var(--spaceM) + env(safe-area-inset-bottom));
+    margin-inline: auto;
+    max-width: 640px;
+    display: flex;
+    align-items: center;
+    gap: var(--spaceL);
+    padding: var(--spaceM) var(--spaceL);
+    border: 1px solid var(--borderStrong);
+    border-radius: var(--radiusL);
+    background: var(--surface);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: var(--shadowGlow);
+    animation: fade-in var(--durationM) var(--bezierFastoutSlowin);
+
+    @media (--mediaMobile) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--spaceM);
+    }
+  }
+
+  .text a {
+    color: var(--accentText);
+  }
+
+  .actions {
+    display: flex;
+    gap: var(--spaceS);
+    flex-shrink: 0;
+
+    @media (--mediaMobile) {
+      & > * {
+        flex: 1;
+      }
+    }
+  }
+}

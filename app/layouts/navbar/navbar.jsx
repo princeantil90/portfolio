@@ -1,223 +1,222 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link as RouterLink, useLocation } from 'react-router';
+import { Button } from '~/components/button';
 import { Icon } from '~/components/icon';
-import { Monogram } from '~/components/monogram';
-import { useTheme } from '~/components/theme-provider';
 import { tokens } from '~/components/theme-provider/theme';
 import { Transition } from '~/components/transition';
-import { useScrollToHash, useWindowSize } from '~/hooks';
-import { Link as RouterLink, useLocation } from '@remix-run/react';
-import { useEffect, useRef, useState } from 'react';
-import { cssProps, media, msToNum, numToMs } from '~/utils/style';
+import { VisuallyHidden } from '~/components/visually-hidden';
+import { useScrollToHash } from '~/hooks';
+import { cssProps, msToNum, numToMs } from '~/utils/style';
 import { NavToggle } from './nav-toggle';
 import { ThemeToggle } from './theme-toggle';
-import { navLinks, socialLinks } from './nav-data';
-import config from '~/config.json';
+import { socialIcon } from './nav-data';
 import styles from './navbar.module.css';
 
-export const Navbar = () => {
-  const [current, setCurrent] = useState();
+export const Navbar = ({ site }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [target, setTarget] = useState();
-  const { theme } = useTheme();
   const location = useLocation();
-  const windowSize = useWindowSize();
-  const headerRef = useRef();
-  const isMobile = windowSize.width <= media.mobile || windowSize.height <= 696;
   const scrollToHash = useScrollToHash();
+  const menuRef = useRef();
+  const navLinks = useMemo(() => site?.nav ?? [], [site?.nav]);
+  const name = site?.identity?.name ?? '';
+  // Small counts beside a few links, e.g. "Projects (10)". Decorative: the link text stays plain.
+  const counts = site?.counts ?? {};
+
+  // Derived from the URL, so the server-rendered menu already marks the current page.
+  const current = `${location.pathname}${location.hash}`;
 
   useEffect(() => {
-    // Prevent ssr mismatch by storing this in state
-    setCurrent(`${location.pathname}${location.hash}`);
-  }, [location]);
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-  // Handle smooth scroll nav items
+  // Smooth scroll to in-page sections on the homepage.
   useEffect(() => {
     if (!target || location.pathname !== '/') return;
-    setCurrent(`${location.pathname}${target}`);
     scrollToHash(target, () => setTarget(null));
   }, [location.pathname, scrollToHash, target]);
 
-  // Handle swapping the theme when intersecting with inverse themed elements
+  // Mobile menu: lock page scroll, close on Escape, keep focus inside.
   useEffect(() => {
-    const navItems = document.querySelectorAll('[data-navbar-item]');
-    const inverseTheme = theme === 'dark' ? 'light' : 'dark';
-    const { innerHeight } = window;
+    if (!menuOpen) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
 
-    let inverseMeasurements = [];
-    let navItemMeasurements = [];
-
-    const isOverlap = (rect1, rect2, scrollY) => {
-      return !(rect1.bottom - scrollY < rect2.top || rect1.top - scrollY > rect2.bottom);
-    };
-
-    const resetNavTheme = () => {
-      for (const measurement of navItemMeasurements) {
-        measurement.element.dataset.theme = '';
-      }
-    };
-
-    const handleInversion = () => {
-      const invertedElements = document.querySelectorAll(
-        `[data-theme='${inverseTheme}'][data-invert]`
-      );
-
-      if (!invertedElements) return;
-
-      inverseMeasurements = Array.from(invertedElements).map(item => ({
-        element: item,
-        top: item.offsetTop,
-        bottom: item.offsetTop + item.offsetHeight,
-      }));
-
-      const { scrollY } = window;
-
-      resetNavTheme();
-
-      for (const inverseMeasurement of inverseMeasurements) {
-        if (
-          inverseMeasurement.top - scrollY > innerHeight ||
-          inverseMeasurement.bottom - scrollY < 0
-        ) {
-          continue;
-        }
-
-        for (const measurement of navItemMeasurements) {
-          if (isOverlap(inverseMeasurement, measurement, scrollY)) {
-            measurement.element.dataset.theme = inverseTheme;
-          } else {
-            measurement.element.dataset.theme = '';
-          }
+    const onKey = event => {
+      if (event.key === 'Escape') setMenuOpen(false);
+      if (event.key === 'Tab' && menuRef.current) {
+        const focusable = menuRef.current.querySelectorAll('a, button');
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
         }
       }
     };
-
-    // Currently only the light theme has dark full-width elements
-    if (theme === 'light') {
-      navItemMeasurements = Array.from(navItems).map(item => {
-        const rect = item.getBoundingClientRect();
-
-        return {
-          element: item,
-          top: rect.top,
-          bottom: rect.bottom,
-        };
-      });
-
-      document.addEventListener('scroll', handleInversion);
-      handleInversion();
-    }
-
+    document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('scroll', handleInversion);
-      resetNavTheme();
+      document.body.style.overflow = overflow;
+      document.removeEventListener('keydown', onKey);
     };
-  }, [theme, windowSize, location.key]);
+  }, [menuOpen]);
 
-  // Check if a nav item should be active
+  // Close the menu on navigation.
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
   const getCurrent = (url = '') => {
-    const nonTrailing = current?.endsWith('/') ? current?.slice(0, -1) : current;
-
-    if (url === nonTrailing) {
+    const value =
+      current?.endsWith('/') && current.length > 1 ? current.slice(0, -1) : current;
+    if (url === value) return 'page';
+    if (url.length > 1 && !url.includes('#') && value?.startsWith(`${url}/`))
       return 'page';
-    }
-
-    return '';
+    return undefined;
   };
 
-  // Store the current hash to scroll to
   const handleNavItemClick = event => {
     const hash = event.currentTarget.href.split('#')[1];
     setTarget(null);
-
     if (hash && location.pathname === '/') {
       setTarget(`#${hash}`);
       event.preventDefault();
     }
-  };
-
-  const handleMobileNavClick = event => {
-    handleNavItemClick(event);
     if (menuOpen) setMenuOpen(false);
   };
 
   return (
-    <header className={styles.navbar} ref={headerRef}>
-      <RouterLink
-        unstable_viewTransition
-        prefetch="intent"
-        to={location.pathname === '/' ? '/#intro' : '/'}
-        data-navbar-item
-        className={styles.logo}
-        aria-label={`${config.name}, ${config.role}`}
-        onClick={handleMobileNavClick}
-      >
-        <Monogram highlight />
-      </RouterLink>
-      <NavToggle onClick={() => setMenuOpen(!menuOpen)} menuOpen={menuOpen} />
-      <nav className={styles.nav}>
-        <div className={styles.navList}>
-          {navLinks.map(({ label, pathname }) => (
+    <header className={styles.navbar} data-scrolled={scrolled} data-open={menuOpen}>
+      <div className={styles.inner}>
+        <RouterLink
+          viewTransition
+          prefetch="intent"
+          to={location.pathname === '/' ? '/#intro' : '/'}
+          className={styles.logo}
+          onClick={handleNavItemClick}
+        >
+          <span className={styles.seal} data-seal aria-hidden>
+            pa
+          </span>
+          <span className={styles.wordmark}>
+            {name}
+            <sup aria-hidden>®</sup>
+          </span>
+          <VisuallyHidden>, home</VisuallyHidden>
+        </RouterLink>
+
+        <nav className={styles.nav} aria-label="Main">
+          {navLinks.map(({ label, href }) => (
             <RouterLink
-              unstable_viewTransition
+              viewTransition
               prefetch="intent"
-              to={pathname}
+              to={href}
               key={label}
-              data-navbar-item
               className={styles.navLink}
-              aria-current={getCurrent(pathname)}
+              aria-current={getCurrent(href)}
               onClick={handleNavItemClick}
             >
               {label}
+              {counts[href] > 0 && (
+                <sup className={styles.count} aria-hidden>
+                  ({String(counts[href]).padStart(2, '0')})
+                </sup>
+              )}
             </RouterLink>
           ))}
+        </nav>
+
+        <div className={styles.actions}>
+          <ThemeToggle />
+          <RouterLink
+            viewTransition
+            prefetch="intent"
+            to="/contact"
+            className={styles.cta}
+            data-track="cta_nav"
+          >
+            <span className={styles.ctaLabel}>Let&apos;s talk shop</span>
+            <span className={styles.ctaIcon} aria-hidden>
+              <svg viewBox="0 0 24 24">
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="square"
+                  d="M7 17 17 7M8 7h9v9"
+                />
+              </svg>
+            </span>
+          </RouterLink>
+          <NavToggle onClick={() => setMenuOpen(!menuOpen)} menuOpen={menuOpen} />
         </div>
-        <NavbarIcons desktop />
-      </nav>
+      </div>
+
       <Transition unmount in={menuOpen} timeout={msToNum(tokens.base.durationL)}>
         {({ visible, nodeRef }) => (
-          <nav className={styles.mobileNav} data-visible={visible} ref={nodeRef}>
-            {navLinks.map(({ label, pathname }, index) => (
-              <RouterLink
-                unstable_viewTransition
-                prefetch="intent"
-                to={pathname}
-                key={label}
-                className={styles.mobileNavLink}
-                data-visible={visible}
-                aria-current={getCurrent(pathname)}
-                onClick={handleMobileNavClick}
-                style={cssProps({
-                  transitionDelay: numToMs(
-                    Number(msToNum(tokens.base.durationS)) + index * 50
-                  ),
-                })}
+          <div
+            className={styles.mobileNav}
+            data-visible={visible}
+            ref={node => {
+              nodeRef.current = node;
+              menuRef.current = node;
+            }}
+            id="mobile-menu"
+          >
+            <nav aria-label="Mobile">
+              {navLinks.map(({ label, href }, index) => (
+                <RouterLink
+                  viewTransition
+                  prefetch="intent"
+                  to={href}
+                  key={label}
+                  className={styles.mobileNavLink}
+                  data-visible={visible}
+                  aria-current={getCurrent(href)}
+                  onClick={handleNavItemClick}
+                  style={cssProps({
+                    transitionDelay: numToMs(
+                      Number(msToNum(tokens.base.durationS)) + index * 45
+                    ),
+                  })}
+                >
+                  {label}
+                </RouterLink>
+              ))}
+            </nav>
+            <div className={styles.mobileFooter} data-visible={visible}>
+              <Button
+                href="/contact"
+                className={styles.mobileCta}
+                data-track="cta_mobile_menu"
               >
-                {label}
-              </RouterLink>
-            ))}
-            <NavbarIcons />
-            <ThemeToggle isMobile />
-          </nav>
+                Let&apos;s talk shop
+              </Button>
+              <div className={styles.socials}>
+                {(site?.social ?? []).map(({ label, url }) => (
+                  <a
+                    key={label}
+                    className={styles.socialLink}
+                    aria-label={label}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Icon icon={socialIcon(label)} />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
         )}
       </Transition>
-      {!isMobile && <ThemeToggle data-navbar-item />}
     </header>
   );
 };
-
-const NavbarIcons = ({ desktop }) => (
-  <div className={styles.navIcons}>
-    {socialLinks.map(({ label, url, icon }) => (
-      <a
-        key={label}
-        data-navbar-item={desktop || undefined}
-        className={styles.navIconLink}
-        aria-label={label}
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <Icon className={styles.navIcon} icon={icon} />
-      </a>
-    ))}
-  </div>
-);

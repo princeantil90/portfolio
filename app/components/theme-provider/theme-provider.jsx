@@ -1,18 +1,34 @@
-import GothamBoldItalic from '~/assets/fonts/gotham-bold-italic.woff2';
-import GothamBold from '~/assets/fonts/gotham-bold.woff2';
-import GothamBookItalic from '~/assets/fonts/gotham-book-italic.woff2';
-import GothamBook from '~/assets/fonts/gotham-book.woff2';
-import GothamMediumItalic from '~/assets/fonts/gotham-medium-italic.woff2';
-import GothamMedium from '~/assets/fonts/gotham-medium.woff2';
-import IPAGothic from '~/assets/fonts/ipa-gothic.woff2';
-import { createContext, useContext } from 'react';
+import InterLatin from '~/assets/fonts/inter-latin.woff2';
+import InterLatinExt from '~/assets/fonts/inter-latin-ext.woff2';
+import InstrumentSerifItalic from '~/assets/fonts/instrument-serif-italic.woff2';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { classes, media } from '~/utils/style';
 import { themes, tokens } from './theme';
 
 export const ThemeContext = createContext({});
 
+/**
+ * Resolve 'system' to the visitor's OS preference. On the server (and the first client render,
+ * to keep hydration identical) 'system' resolves to 'dark'; CSS handles the actual colours
+ * via prefers-color-scheme so there is never a flash of the wrong theme.
+ */
+function useResolvedTheme(preference) {
+  const [systemTheme, setSystemTheme] = useState('dark');
+
+  useEffect(() => {
+    if (preference !== 'system') return;
+    const query = window.matchMedia('(prefers-color-scheme: light)');
+    const update = () => setSystemTheme(query.matches ? 'light' : 'dark');
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, [preference]);
+
+  return preference === 'system' ? systemTheme : preference;
+}
+
 export const ThemeProvider = ({
-  theme = 'dark',
+  theme: preference = 'system',
   children,
   className,
   as: Component = 'div',
@@ -21,12 +37,19 @@ export const ThemeProvider = ({
 }) => {
   const parentTheme = useTheme();
   const isRootProvider = !parentTheme.theme;
+  const theme = useResolvedTheme(preference);
+
+  // Mirror the resolved theme onto <body> after hydration so theme-specific selectors match.
+  useEffect(() => {
+    if (isRootProvider) document.body.dataset.theme = theme;
+  }, [isRootProvider, theme]);
 
   return (
     <ThemeContext.Provider
       value={{
         theme,
-        toggleTheme: toggleTheme || parentTheme.toggleTheme,
+        preference,
+        toggleTheme: toggleTheme ? () => toggleTheme(theme) : parentTheme.toggleTheme,
       }}
     >
       {isRootProvider && children}
@@ -113,63 +136,65 @@ const tokenStyles = squish(`
   [data-theme='light'] {
     ${createThemeProperties(themes.light)}
   }
+
+  [data-theme='system'] {
+    ${createThemeProperties(themes.dark)}
+    color-scheme: dark;
+  }
+
+  @media (prefers-color-scheme: light) {
+    [data-theme='system'] {
+      ${createThemeProperties(themes.light)}
+      color-scheme: light;
+    }
+  }
+
+  [data-theme='dark'] { color-scheme: dark; }
+  [data-theme='light'] { color-scheme: light; }
 `);
 
+const latinRange =
+  'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+const latinExtRange =
+  'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF';
+
+// Inter is a variable font (weight 100–900, optical size 14–32) so one file covers every weight and size.
+// Metric-matched fallback keeps layout shift at zero while the font loads.
 const fontStyles = squish(`
   @font-face {
-    font-family: Gotham;
-    font-weight: 400;
-    src: url(${GothamBook}) format('woff2');
-    font-display: block;
+    font-family: Inter;
+    font-weight: 100 900;
     font-style: normal;
-  }
-
-  @font-face {
-    font-family: Gotham;
-    font-weight: 400;
-    src: url(${GothamBookItalic}) format('woff2');
-    font-display: block;
-    font-style: italic;
-  }
-
-  @font-face {
-    font-family: Gotham;
-    font-weight: 500;
-    src: url(${GothamMedium}) format('woff2');
-    font-display: block;
-    font-style: normal;
-  }
-
-  @font-face {
-    font-family: Gotham;
-    font-weight: 500;
-    src: url(${GothamMediumItalic}) format('woff2');
-    font-display: block;
-    font-style: italic;
-  }
-
-  @font-face {
-    font-family: Gotham;
-    font-weight: 700;
-    src: url(${GothamBold}) format('woff2');
-    font-display: block;
-    font-style: normal;
-  }
-
-  @font-face {
-    font-family: Gotham;
-    font-weight: 700;
-    src: url(${GothamBoldItalic}) format('woff2');
-    font-display: block;
-    font-style: italic;
-  }
-
-  @font-face {
-    font-family: IPA Gothic;
-    font-weight: 400;
-    src: url(${IPAGothic}) format('woff2');
     font-display: swap;
+    src: url(${InterLatin}) format('woff2');
+    unicode-range: ${latinRange};
+  }
+
+  @font-face {
+    font-family: Inter;
+    font-weight: 100 900;
     font-style: normal;
+    font-display: swap;
+    src: url(${InterLatinExt}) format('woff2');
+    unicode-range: ${latinExtRange};
+  }
+
+  @font-face {
+    font-family: 'Instrument Serif';
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+    src: url(${InstrumentSerifItalic}) format('woff2');
+    unicode-range: ${latinRange};
+  }
+
+  @font-face {
+    font-family: 'Inter Fallback';
+    src: local('Arial');
+    size-adjust: 107.12%;
+    ascent-override: 90.44%;
+    descent-override: 22.52%;
+    line-gap-override: 0%;
   }
 `);
 
@@ -181,3 +206,5 @@ export const themeStyles = squish(`
     ${fontStyles}
   }
 `);
+
+export const fontPreloads = [InterLatin, InstrumentSerifItalic];

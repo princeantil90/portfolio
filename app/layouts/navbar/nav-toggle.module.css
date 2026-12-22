@@ -3,13 +3,10 @@
     --offset: var(--spaceXS);
     --inset: calc(var(--spaceOuter) - var(--offset));
 
-    position: fixed;
-    top: var(--inset);
-    right: var(--inset);
-    z-index: var(--zIndex4);
+    position: relative;
     display: none;
 
-    @media (--mediaMobile), (--mediaMobileLS) {
+    @media (--mediaTablet) {
       display: flex;
     }
   }

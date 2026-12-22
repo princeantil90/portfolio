@@ -1,31 +1,41 @@
 @layer components {
   .monogram {
-    fill: var(--textTitle);
-    transition: fill var(--durationL) ease;
+    --size: 36px;
+    display: block;
+    flex-shrink: 0;
+    width: var(--size);
+    height: var(--size);
+    color: var(--accentText);
+    overflow: visible;
   }
 
-  .highlight {
-    fill: var(--accent);
-    opacity: 0;
-    transform: scale3d(1, 0, 1);
-    transform-origin: top;
-    transition: opacity 0.1s ease var(--durationM);
+  .ring,
+  .inner,
+  .ticks {
+    fill: none;
+    stroke: currentColor;
+    vector-effect: non-scaling-stroke;
+  }
 
-    @media (--mediaUseMotion) {
-      transition: transform var(--durationM) var(--bezierFastoutSlowin),
-        opacity 0.1s ease var(--durationM);
+  .ring {
+    stroke-width: 1px;
+    transition: stroke var(--durationM) ease;
+
+    :is(a:hover, a:focus-visible) & {
+      stroke: var(--accent);
     }
+  }
 
-    :is(a:hover, .monogram:hover) & {
-      opacity: 1;
-      transform: scale3d(1, 1, 1);
-      transform-origin: bottom;
-      transition: opacity 0.1s ease;
+  .inner {
+    stroke-width: 0.6px;
+    opacity: 0.5;
+  }
 
-      @media (--mediaUseMotion) {
-        transition: transform var(--durationM) var(--bezierFastoutSlowin),
-          opacity 0.1s ease;
-      }
-    }
+  .ticks {
+    stroke-width: 1px;
+  }
+
+  .glyphs {
+    fill: currentColor;
   }
 }
