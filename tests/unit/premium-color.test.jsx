@@ -93,7 +93,8 @@ describe('banner USPs: big numbers and a live proof line', () => {
     const readable = html.slice(html.indexOf('aria-label="More highlights"'));
     for (const text of reel) expect(readable).toContain(text.replace('&', '&amp;'));
     expect(html).toMatch(/data-reel[^>]*aria-hidden="true"|aria-hidden="true"[^>]*data-reel/);
-    expect(html).toMatch(/<button[^>]*aria-label="Pause highlights"/);
+    // One button pauses all banner motion, so it is labelled for that (WCAG 2.2.2).
+    expect(html).toMatch(/<button[^>]*aria-label="Pause animations"/);
   });
 
   it('replaces the old grey proof line and has no marquee', () => {

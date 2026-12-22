@@ -11,9 +11,12 @@
 | 7 | vuln-fix | osv-scanner / gitleaks / trivy not run locally (not installed) | Low | user | `brew install osv-scanner gitleaks trivy` |
 | 8 | vuln-fix | Hostinger vulnerability page shows the pre-fix scan | Low | platform | Recheck after Hostinger rescans |
 | 9 | baseline | Résumé PDF (and other static files) served by Hostinger without security headers | Medium | dev | security-suite: add headers for static files on Hostinger |
-| 10 | baseline | Homepage desktop: axe `color-contrast` serious, 2 elements (live) | Medium | dev | accessibility-suite |
+| 10 | baseline | Homepage desktop: axe `color-contrast` serious, 2 elements (live) | Medium | dev | FIXED in accessibility-suite (mid-animation contrast; slide-only entrance) |
 | 11 | baseline | Mobile performance: home 82 (LCP 4.3 s), insights article 81 (TBT 428 ms) | Medium | dev | performance-suite |
 | 12 | security-suite | TLS 1.0/1.1 accepted by hCDN; only option is "TLS 1.3 only" | Medium | user | hPanel → CDN → Security |
 | 13 | security-suite | No CAA record, no DNSSEC | Low | user | Add CAA `0 issue "letsencrypt.org"` (confirm CA), enable DNSSEC |
 | 14 | security-suite | WordPress admin hardening when `cms.` launches (MFA, login limits) | High (when live) | user | At WordPress setup |
 | 15 | security-suite | CSP `report-to` endpoint; uptime alert on `/healthz` | Low | dev/user | See 09 report |
+| 16 | accessibility-suite | Confirm "reply within 5 working days" on /accessibility | — | user | Edit in WordPress if different |
+| 17 | accessibility-suite | Cookie banner keyboard + focus-not-obscured check | Medium | dev | analytics-setup (skill 10) |
+| 18 | accessibility-suite | Cal.com/Calendly widgets not assessed; résumé PDF reading order | Low | user | Manual check |

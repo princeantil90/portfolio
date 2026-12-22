@@ -1,5 +1,4 @@
 import { useLoaderData } from 'react-router';
-import { Footer } from '~/components/footer';
 import { breadcrumbSchema, buildMeta, graph, serializeJsonLd, siteFromMatches } from '~/lib/seo';
 import { SectionStack } from './sections';
 
@@ -64,7 +63,6 @@ export function DedicatedPage({ items }) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <SectionStack site={site} items={[[First, { headingLevel: 1, ...firstProps }], ...rest]} />
-      <Footer site={site} />
     </>
   );
 }

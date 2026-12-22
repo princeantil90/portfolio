@@ -88,6 +88,10 @@
 
 /* ---------- C: the live proof line above the name ---------- */
 .reel {
+  /* Its entrance transform makes it a stacking context; lift the whole row (and its pause
+     button) above the giant first name, which overlaps it on wide screens. */
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -195,6 +199,9 @@
 }
 
 .pause {
+  /* Above the giant first name when it stands alone (no reel). */
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 28px;

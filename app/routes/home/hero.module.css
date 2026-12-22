@@ -482,7 +482,10 @@
     animation: tick 32s linear infinite;
   }
 
-  .ticker:hover .track {
+  .ticker:hover .track,
+  /* The banner's "Pause animations" button (the ticker is the banner's next sibling). */
+  .hero[data-paused] + .ticker .track,
+  .hero[data-paused] .live {
     animation-play-state: paused;
   }
 
@@ -534,9 +537,9 @@
   }
 }
 
+/* Slide only, no fade: a half-transparent card fails text contrast while it animates. */
 @keyframes float {
   from {
-    opacity: 0;
     transform: translateY(30px);
   }
 }

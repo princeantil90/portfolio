@@ -33,9 +33,9 @@
       "blockers": []
     },
     "accessibility-suite": {
-      "status": "pending",
-      "runAt": "",
-      "report": "",
+      "status": "passed-with-backlog",
+      "runAt": "2026-12-23T00:46:06",
+      "report": ".weblaunch/reports/06-accessibility-suite.md",
       "blockers": []
     },
     "seo-suite": {

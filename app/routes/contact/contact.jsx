@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Form, useActionData, useLoaderData, useNavigation, useRouteLoaderData } from 'react-router';
 import { getAttribution, track } from '~/components/analytics';
 import { Button } from '~/components/button';
-import { Footer } from '~/components/footer';
 import { Heading } from '~/components/heading';
 import { Icon } from '~/components/icon';
 import { Section } from '~/components/section';
@@ -216,6 +215,7 @@ export function Contact() {
                     className={styles.input}
                     id={`${id}-name`}
                     name="name"
+                    type="text"
                     autoComplete="name"
                     required
                     maxLength={LIMITS.name}
@@ -245,6 +245,7 @@ export function Contact() {
                     className={styles.input}
                     id={`${id}-company`}
                     name="company"
+                    type="text"
                     autoComplete="organization"
                     maxLength={LIMITS.company}
                   />
@@ -254,11 +255,14 @@ export function Contact() {
                     className={styles.input}
                     id={`${id}-website`}
                     name="website"
+                    // type="text", not "url": visitors type "yourstore.com" without https://.
+                    type="text"
                     inputMode="url"
                     autoComplete="url"
                     placeholder="yourstore.com"
                     maxLength={LIMITS.website}
                     aria-invalid={Boolean(errors.website)}
+                    aria-describedby={errors.website ? `${id}-website-error` : undefined}
                   />
                 </Field>
               </div>
@@ -361,7 +365,6 @@ export function Contact() {
           )}
         </div>
       </Section>
-      <Footer />
     </>
   );
 }

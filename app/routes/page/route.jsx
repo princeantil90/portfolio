@@ -1,5 +1,4 @@
 import { data, useLoaderData } from 'react-router';
-import { Footer } from '~/components/footer';
 import { Heading } from '~/components/heading';
 import { Prose, addHeadingIds } from '~/components/prose';
 import { Section } from '~/components/section';
@@ -44,7 +43,6 @@ export default function Page() {
         </header>
         <Prose html={page.content} className={styles.prose} />
       </Section>
-      <Footer />
     </>
   );
 }

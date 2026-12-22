@@ -15,6 +15,7 @@ import { useEffect } from 'react';
 import { ThemeProvider, themeStyles } from '~/components/theme-provider';
 import { fontPreloads } from '~/components/theme-provider/theme-provider';
 import { Error as ErrorLayout } from '~/layouts/error';
+import { Footer } from '~/components/footer';
 import { VisuallyHidden } from '~/components/visually-hidden';
 import { Navbar } from '~/layouts/navbar';
 import { Progress } from '~/components/progress';
@@ -147,6 +148,8 @@ export default function App() {
       >
         <Outlet />
       </main>
+      {/* Outside <main> so it is the page's contentinfo landmark. */}
+      <Footer site={site} />
       <MobileCta site={site} />
       <ScrollTop />
       <Analytics tracking={site.tracking} consentRequired={consentRequired} />
@@ -161,7 +164,10 @@ export function ErrorBoundary() {
 
   return (
     <ThemeProvider theme={rootData?.theme ?? 'system'}>
-      <ErrorLayout error={error} site={rootData?.site} />
+      <main id="main-content" tabIndex={-1}>
+        <ErrorLayout error={error} site={rootData?.site} />
+      </main>
+      <Footer site={rootData?.site} />
     </ThemeProvider>
   );
 }

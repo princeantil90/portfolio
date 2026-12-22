@@ -106,9 +106,14 @@ export const Footer = ({ className, site: siteProp }) => {
         <span suppressHydrationWarning>
           © {new Date().getFullYear()} {identity.name}. All rights reserved.
         </span>
-        <RouterLink to="/privacy" className={styles.legal}>
-          Privacy
-        </RouterLink>
+        <span className={styles.legalLinks}>
+          <RouterLink to="/accessibility" className={styles.legal}>
+            Accessibility
+          </RouterLink>
+          <RouterLink to="/privacy" className={styles.legal}>
+            Privacy
+          </RouterLink>
+        </span>
       </div>
     </footer>
   );

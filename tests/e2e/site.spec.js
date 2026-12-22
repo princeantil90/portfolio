@@ -145,6 +145,16 @@ test.describe('contact form', () => {
     await expect(page.getByLabel('Your name')).toBeFocused();
   });
 
+  test('each error is announced with its field (aria-describedby)', async ({ page }) => {
+    await page.goto('/contact');
+    await page.getByLabel(/store url/i).fill('not a url !!');
+    await page.getByRole('button', { name: /send project details/i }).click();
+    await expect(page.getByLabel('Your name')).toHaveAccessibleDescription(/tell me your name/i);
+    await expect(page.getByLabel('Work email')).toHaveAccessibleDescription(/valid email/i);
+    await expect(page.getByLabel(/store url/i)).toHaveAccessibleDescription(/valid store url/i);
+    await expect(page.getByLabel(/store url/i)).toHaveAttribute('aria-invalid', 'true');
+  });
+
   test('a real person can send an enquiry', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'one real submission is enough');
     await page.goto('/contact');
@@ -356,6 +366,36 @@ test('homepage banner: giant first name, portrait, latest project and contact ca
   }
   // Black & white: the portrait has no colour in it.
   expect(await portrait.evaluate(img => getComputedStyle(img).filter)).toMatch(/grayscale|none/);
+});
+
+test('accessibility statement is published and linked from every footer', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Accessibility' }).click();
+  await expect(page).toHaveURL(/\/accessibility$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/accessibility statement/i);
+  await expect(page.getByText(/WCAG\)? 2\.2/).first()).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: /contact/i }).first()).toHaveAttribute('href', '/contact');
+});
+
+test('one control pauses every moving part of the homepage banner (WCAG 2.2.2)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.waitForLoadState('networkidle'); // the button works once React has hydrated
+  const toggle = page.getByRole('button', { name: 'Pause animations' });
+  await toggle.click();
+  await expect(page.getByRole('button', { name: 'Play animations' })).toHaveAttribute('aria-pressed', 'true');
+
+  const playState = selector => page.locator(selector).first().evaluate(el => getComputedStyle(el).animationPlayState);
+  await expect.poll(() => playState('[class*="_ticker_"] [class*="_track_"]')).toBe('paused');
+  await expect.poll(() => playState('#intro [class*="_live_"]')).toBe('paused');
+
+  // The latest-project card is hidden on narrow screens; where it shows, it must stop rotating.
+  const latest = page.getByRole('link', { name: /latest project/i });
+  if (await latest.isVisible()) {
+    const before = await latest.textContent();
+    await page.waitForTimeout(4000); // longer than one 3.2 s rotation
+    expect(await latest.textContent()).toBe(before);
+  }
 });
 
 test('scroll-to-top button appears after scrolling and returns to the top', async ({

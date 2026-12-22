@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 import { VisuallyHidden } from '~/components/visually-hidden';
 import { plainTitle, RichTitle } from '~/lib/rich-text';
-import { HeroReel, HeroStats, splitUsps } from './hero-usps';
+import { HeroReel, HeroStats, MotionToggle, splitUsps } from './hero-usps';
 import styles from './hero.module.css';
 
 const PLATFORMS = [
@@ -53,15 +53,15 @@ function Resume({ href, place }) {
 }
 
 /** Rotates through a few client storefronts; holds still for people who prefer less motion. */
-function LatestProject({ clients }) {
+function LatestProject({ clients, paused = false }) {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
-    if (clients.length < 2) return;
+    if (clients.length < 2 || paused) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = setInterval(() => setIndex(i => (i + 1) % clients.length), 3200);
     return () => clearInterval(id);
-  }, [clients.length]);
+  }, [clients.length, paused]);
 
   if (!clients.length) return null;
   const current = clients[index];
@@ -106,13 +106,21 @@ export function Hero({ id, site }) {
   const surname = rest.join(' ') || first;
   const titleId = `${id}-title`;
   const usps = splitUsps(hero.story);
+  const [paused, setPaused] = useState(false);
+  const togglePause = () => setPaused(p => !p);
   const showcase = [...clients]
     .filter(client => client.screenshot)
     .sort((a, b) => Number(b.featured) - Number(a.featured))
     .slice(0, 3);
 
   return (
-    <section className={styles.hero} id={id} aria-labelledby={titleId} tabIndex={-1}>
+    <section
+      className={styles.hero}
+      id={id}
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      data-paused={paused || undefined}
+    >
       <span className={styles.ghost} aria-hidden>
         {surname}
       </span>
@@ -174,9 +182,12 @@ export function Hero({ id, site }) {
 
       <div className={styles.name}>
         {usps.reel.length ? (
-          <HeroReel items={usps.reel} />
+          <HeroReel items={usps.reel} paused={paused} onTogglePause={togglePause} />
         ) : (
-          hero.eyebrow && <p className={styles.proof}>{hero.eyebrow}</p>
+          <>
+            <MotionToggle paused={paused} onToggle={togglePause} />
+            {hero.eyebrow && <p className={styles.proof}>{hero.eyebrow}</p>}
+          </>
         )}
         <h1 id={titleId} className={styles.title}>
           <span className={styles.giant} data-giant aria-hidden>
@@ -192,7 +203,7 @@ export function Hero({ id, site }) {
         </h1>
       </div>
 
-      <LatestProject clients={showcase} />
+      <LatestProject clients={showcase} paused={paused} />
 
       {identity.resumeUrl && <Resume href={identity.resumeUrl} place="card" />}
 
