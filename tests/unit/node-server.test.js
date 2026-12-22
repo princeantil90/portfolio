@@ -1,4 +1,5 @@
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -152,4 +153,37 @@ describe('Node HTTP app', () => {
     await fetch(`${base}/assets/nope.js`);
     expect(seen).toHaveLength(1);
   });
+});
+
+describe('Hostinger entry file', () => {
+  // Hostinger's LiteSpeed runner loads the entry with require(), which rejects ES modules
+  // that use top-level await. Start server.js that way and wait for it to listen.
+  const built = existsSync(join(process.cwd(), 'build', 'server', 'index.js'));
+
+  it.skipIf(!built)('server.js starts when loaded with require()', async () => {
+    const child = spawn(process.execPath, ['-e', "require('./server.js')"], {
+      cwd: process.cwd(),
+      env: { ...process.env, PORT: '0', KV_FILE: join(dir(), 'kv.json') },
+    });
+    let output = '';
+    child.stdout.on('data', chunk => (output += chunk));
+    child.stderr.on('data', chunk => (output += chunk));
+    const code = await new Promise(resolve => {
+      const timer = setTimeout(() => resolve('running'), 4_000);
+      child.on('exit', exitCode => {
+        clearTimeout(timer);
+        resolve(exitCode);
+      });
+      child.stdout.on('data', () => {
+        if (output.includes('listening')) {
+          clearTimeout(timer);
+          resolve('running');
+        }
+      });
+    });
+    child.kill();
+    expect(output).not.toContain('ERR_REQUIRE_ASYNC_MODULE');
+    expect(code).toBe('running');
+    expect(output).toContain('[server] listening');
+  }, 10_000);
 });

@@ -1,10 +1,13 @@
 // Production server for Node hosts such as Hostinger. Build first with `npm run build`.
+// Hostinger's LiteSpeed runner loads this file with require(), so it must not use
+// top-level await (require() rejects such modules with ERR_REQUIRE_ASYNC_MODULE).
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequestHandler } from '@react-router/express';
 import { createApp, makeLoadContext, nodeEnv } from './server/app.js';
 import { createFileKV } from './server/kv-store.js';
+import * as build from './build/server/index.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const env = nodeEnv(process.env);
@@ -19,8 +22,6 @@ function trustProxySetting(value) {
   if (value === 'true' || value === 'false') return value === 'true';
   return value;
 }
-
-const build = await import('./build/server/index.js');
 
 const app = createApp({
   clientDir: join(root, 'build', 'client'),
