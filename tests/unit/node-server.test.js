@@ -177,7 +177,7 @@ describe('Hostinger entry file', () => {
   // that use top-level await. Start server.js that way and wait for it to listen.
   const built = existsSync(join(process.cwd(), 'build', 'server', 'index.js'));
 
-  it.skipIf(!built)('server.js starts when loaded with require()', async () => {
+  it.skipIf(!built)('@regression server.js starts when loaded with require()', async () => {
     const child = spawn(process.execPath, ['-e', "require('./server.js')"], {
       cwd: process.cwd(),
       env: { ...process.env, PORT: '0', KV_FILE: join(dir(), 'kv.json') },

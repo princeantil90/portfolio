@@ -143,7 +143,7 @@ describe('submitLead', () => {
     expect(JSON.parse(up.mock.calls[0][1].body).email).toBe('ada@example.com');
   });
 
-  it('keeps leads (and does not log them) when WordPress is not configured yet', async () => {
+  it('@regression keeps leads (and does not log them) when WordPress is not configured yet', async () => {
     // Production before the CMS exists: seed content on, no CMS_URL. The lead must be kept, not just logged.
     const env = makeEnv({ CMS_URL: undefined, CMS_ALLOW_SEED: undefined });
     const logs = [];

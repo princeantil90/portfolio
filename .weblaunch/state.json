@@ -21,9 +21,9 @@
       "blockers": []
     },
     "test-suite": {
-      "status": "pending",
-      "runAt": "",
-      "report": "",
+      "status": "passed-with-backlog",
+      "runAt": "2026-12-22T23:53:17",
+      "report": ".weblaunch/reports/03-test-suite.md",
       "blockers": []
     },
     "security-suite": {

@@ -10,3 +10,6 @@
 | 6 | code-review | Production env not set: `CMS_URL`, `PA_SHARED_SECRET`, Turnstile keys (leads now queued, not delivered) | High | user | Set in hPanel → Environment variables; launch `cms.princeantil.com` |
 | 7 | vuln-fix | osv-scanner / gitleaks / trivy not run locally (not installed) | Low | user | `brew install osv-scanner gitleaks trivy` |
 | 8 | vuln-fix | Hostinger vulnerability page shows the pre-fix scan | Low | platform | Recheck after Hostinger rescans |
+| 9 | baseline | Résumé PDF (and other static files) served by Hostinger without security headers | Medium | dev | security-suite: add headers for static files on Hostinger |
+| 10 | baseline | Homepage desktop: axe `color-contrast` serious, 2 elements (live) | Medium | dev | accessibility-suite |
+| 11 | baseline | Mobile performance: home 82 (LCP 4.3 s), insights article 81 (TBT 428 ms) | Medium | dev | performance-suite |
