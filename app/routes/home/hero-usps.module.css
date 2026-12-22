@@ -242,9 +242,9 @@
   }
 }
 
+/* Slide only, no fade: half-transparent text fails contrast while it animates. */
 @keyframes uspIn {
   from {
-    opacity: 0;
     transform: translateY(12px);
   }
 }

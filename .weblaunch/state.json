@@ -85,10 +85,11 @@
       "note": "local build only"
     },
     "final-qa": {
-      "status": "pending",
+      "status": "passed-with-backlog",
       "runAt": "",
-      "report": "",
-      "blockers": []
+      "report": ".weblaunch/reports/13-final-qa.md",
+      "blockers": [],
+      "verdict": "NO-GO until lead delivery configured; then GO-WITH-CONDITIONS"
     }
   }
 }
