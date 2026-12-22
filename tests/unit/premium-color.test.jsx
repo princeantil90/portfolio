@@ -117,10 +117,25 @@ describe('project tech logos', () => {
     ['headless-pwa-lab-equipment', ['nextdotjs', 'graphql', 'contentful', 'pwa']],
     ['catalyst-b2b-firearms-manufacturer', ['bigcommerce', 'nextdotjs', 'cloudflare', 'typescript']],
     ['agentic-ai-engineering-platform', ['claude', 'mcp', 'github']],
+    ['nikarch-architecture-studio', ['nextdotjs', 'react', 'typescript', 'tailwindcss', 'sanity']],
   ])('%s card shows its tech logos in the screen tiles', (slug, logos) => {
     const project = site.projects.find(p => p.slug === slug);
     const html = render(<FeaturedProject project={project} index={0} />);
     for (const logo of logos) expect(html).toContain(`data-tile="true" data-logo="${logo}"`);
     expect(html).not.toMatch(/aria-label="Built with"/);
+  });
+});
+
+describe('latest project', () => {
+  it('NIKARCH leads the project list as a featured project linked to the live site', () => {
+    const [latest] = site.projects;
+    expect(latest).toMatchObject({
+      slug: 'nikarch-architecture-studio',
+      featured: true,
+      liveUrl: 'https://nikarch.in/',
+      year: '2026',
+    });
+    expect(latest.title).toMatch(/NIKARCH/);
+    expect(latest.results.length).toBeGreaterThanOrEqual(3);
   });
 });

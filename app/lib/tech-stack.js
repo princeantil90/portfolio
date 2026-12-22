@@ -21,6 +21,8 @@ const MATCHERS = [
   [/^node/i, 'nodejs'],
   [/^mongo/i, 'mongodb'],
   [/^express/i, 'express'],
+  [/^sanity/i, 'sanity'],
+  [/^tailwind/i, 'tailwindcss'],
 ];
 
 /** Pairs each tech name with its logo, or null when there is no logo (it shows as text). */

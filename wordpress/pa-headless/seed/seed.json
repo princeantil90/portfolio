@@ -251,6 +251,27 @@
   ],
   "pa_project": [
     {
+      "title": "NIKARCH: lead-generating website for an architecture & interior design studio",
+      "excerpt": "A Next.js site for a licensed architecture and interior design studio in Mohali, with every page, price and project editable in Sanity.",
+      "meta": {
+        "client_label": "NIKARCH, architecture & interior design studio, Mohali",
+        "industry": "Architecture & interior design",
+        "platform": "Next.js + Sanity",
+        "year": "2026",
+        "role": "Designed, built and launched end to end",
+        "summary": "A fast, lead-focused website for a licensed architecture and interior design studio serving Chandigarh, Mohali and Panchkula, with every page, price and project editable in Sanity.",
+        "challenge": "The studio needed to win local clients across the Chandigarh tricity: show its services and starting prices clearly, turn visitors into estimate and consultation requests, and let the team update content without a developer.",
+        "solution": "A Next.js 16 and TypeScript site styled with Tailwind CSS, exported as static pages for speed and security. Sanity Studio lets the team edit hero slides, starting prices, estimator rates, services, projects and FAQs. A step-by-step estimate form, consultation booking, a buy/sell property desk and WhatsApp enquiries feed a hardened PHP lead handler on Hostinger that emails each lead and saves it in Sanity. Publishing in Sanity triggers a GitHub Actions rebuild and automatic deploy. Local SEO, structured business data and consent-aware Google Analytics complete it.",
+        "results": "100 | Lighthouse performance, accessibility & SEO on mobile\n1.1 s | Largest content painted on mobile\nNo-code | Prices, projects and pages edited in Sanity",
+        "tech": "Next.js, React, TypeScript, Tailwind CSS, Sanity, GitHub Actions, PHP, Hostinger",
+        "live_url": "https://nikarch.in/",
+        "device": "laptop",
+        "featured": 1
+      },
+      "menu_order": 0,
+      "slug": "nikarch-architecture-studio"
+    },
+    {
       "title": "Headless PWA for a global lab-equipment manufacturer",
       "excerpt": "A Magento 2 backend with a GraphCommerce (Next.js) front end and a Contentful-powered content layer.",
       "meta": {
