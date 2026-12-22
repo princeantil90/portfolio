@@ -29,3 +29,7 @@
 | 25 | analytics-setup | Ads remarketing would need an "advertising" consent choice | Low | dev | Only if running Google Ads |
 | 26 | social-setup | Apply LinkedIn profile copy; review/publish the 30-day drafts (check capacity claim in #12) | Medium | user | social-plan.md |
 | 27 | social-setup | Pixels + Conversions API only if running LinkedIn/Meta ads | Low | user + dev | social-plan.md → Pixels |
+| 28 | marketing-email | Enquiries reach nobody live: set CMS env or SMTP env (`SMTP_HOST`/`SMTP_USER`/`SMTP_PASS`/`MAIL_FROM`/`LEAD_NOTIFY_EMAIL`), deploy, send a test enquiry | High | user | hPanel → Emails + Environment variables |
+| 29 | marketing-email | DMARC `p=reject` now; MX/SPF/DKIM when a provider is chosen | Medium | user | marketing-plan.md → Deliverability |
+| 30 | marketing-email | Choose newsletter provider, then signup form + welcome series | Medium | user → dev | marketing-plan.md |
+| 31 | marketing-email | Add 3 real testimonials and a booking link | Medium | user | marketing-plan.md → CRO |

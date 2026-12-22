@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createFileKV } from '../../server/kv-store.js';
-import { createApp, makeLoadContext, missingSettings, nodeEnv } from '../../server/app.js';
+import { createApp, leadDeliveryWarning, makeLoadContext, missingSettings, nodeEnv } from '../../server/app.js';
 
 const dir = () => mkdtempSync(join(tmpdir(), 'pa-node-'));
 
@@ -93,6 +93,13 @@ describe('startup settings check', () => {
     expect(missingSettings({})).toEqual(['CMS_URL', 'PA_SHARED_SECRET', 'TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY']);
     const all = { CMS_URL: 'https://cms.test', PA_SHARED_SECRET: 'x', TURNSTILE_SITE_KEY: 'y', TURNSTILE_SECRET_KEY: 'z' };
     expect(missingSettings(all)).toEqual([]);
+  });
+
+  it('warns at startup when enquiries would be stored but nobody told about them', () => {
+    expect(leadDeliveryWarning({})).toMatch(/nobody is notified/);
+    expect(leadDeliveryWarning({ CMS_URL: 'https://cms.test' })).toBeNull();
+    expect(leadDeliveryWarning({ SMTP_HOST: 'smtp.test', SMTP_USER: 'a', SMTP_PASS: 'b' })).toBeNull();
+    expect(leadDeliveryWarning({ SMTP_HOST: 'smtp.test' })).toMatch(/nobody is notified/);
   });
 });
 

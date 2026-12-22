@@ -29,7 +29,12 @@ export async function loader({ context, request }) {
 }
 
 export async function action({ request, context }) {
-  const result = await submitLead({ request, env: context.cloudflare.env });
+  const ctx = context.cloudflare.ctx;
+  const result = await submitLead({
+    request,
+    env: context.cloudflare.env,
+    waitUntil: ctx?.waitUntil ? promise => ctx.waitUntil(promise) : undefined,
+  });
   return data(result.body, { status: result.status });
 }
 

@@ -59,10 +59,11 @@
       "blocked": "Profile edits and pixel creation need user sign-in"
     },
     "marketing-email": {
-      "status": "pending",
+      "status": "passed-with-backlog",
       "runAt": "",
-      "report": "",
-      "blockers": []
+      "report": ".weblaunch/reports/12-marketing-email.md",
+      "blockers": [],
+      "blocked": "Email provider, DNS records and live test send need the user"
     },
     "performance-suite": {
       "status": "pending",

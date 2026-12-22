@@ -48,6 +48,12 @@ export function missingSettings(env) {
   return PRODUCTION_SETTINGS.filter(name => !env[name]);
 }
 
+/** Leads are always kept, but someone has to hear about them: WordPress or the site's own SMTP. */
+export function leadDeliveryWarning(env) {
+  if (env.CMS_URL || (env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS)) return null;
+  return 'enquiries are queued but nobody is notified: set CMS_URL, or SMTP_HOST, SMTP_USER and SMTP_PASS';
+}
+
 export function makeLoadContext({ env, kv }) {
   return {
     cloudflare: {

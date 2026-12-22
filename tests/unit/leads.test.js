@@ -182,6 +182,96 @@ describe('submitLead', () => {
     expect(await flushPendingLeads(connected, up)).toBe(1);
   });
 
+  describe('emails when WordPress is not connected', () => {
+    const SMTP = { SMTP_HOST: 'smtp.test', SMTP_USER: 'hello@princeantil.com', SMTP_PASS: 'x' };
+    const noCms = (extra = {}) => makeEnv({ CMS_URL: undefined, CMS_ALLOW_SEED: undefined, ...SMTP, ...extra });
+    const outbox = () => {
+      const sent = [];
+      return { sent, transport: { sendMail: async mail => sent.push(mail) } };
+    };
+    async function send(env, mail, fields) {
+      const background = [];
+      const res = await submitLead({
+        request: await makeRequest(env, fields),
+        env,
+        fetchImpl: vi.fn(),
+        now: NOW,
+        mailTransport: mail.transport,
+        waitUntil: p => background.push(p),
+      });
+      await Promise.all(background);
+      return res;
+    }
+    const pendingLeads = env =>
+      [...env.CONTENT.store.entries()].filter(([k]) => k.startsWith('lead:pending:')).map(([, v]) => JSON.parse(v));
+
+    it('notifies the owner, keeps the lead queued and marks it as already notified', async () => {
+      const env = noCms();
+      const mail = outbox();
+      const res = await send(env, mail);
+      expect(res.status).toBe(200);
+      expect(mail.sent).toHaveLength(1);
+      expect(mail.sent[0].to).toBe(seed.settings.email);
+      expect(mail.sent[0].replyTo.address).toBe('ada@example.com');
+      const [queued] = pendingLeads(env);
+      expect(queued.email).toBe('ada@example.com');
+      // WordPress skips its own email for leads that were already notified when it receives them later.
+      expect(queued.notified).toBe(true);
+    });
+
+    it('sends notifications to LEAD_NOTIFY_EMAIL when it is set', async () => {
+      const env = noCms({ LEAD_NOTIFY_EMAIL: 'leads@princeantil.com' });
+      const mail = outbox();
+      await send(env, mail);
+      expect(mail.sent[0].to).toBe('leads@princeantil.com');
+    });
+
+    it('sends the visitor one confirmation a day at most, and only when switched on', async () => {
+      const off = outbox();
+      await send(noCms(), off);
+      expect(off.sent.map(m => m.to)).not.toContain('ada@example.com');
+
+      const env = noCms({ LEAD_AUTOREPLY: '1' });
+      const on = outbox();
+      await send(env, on);
+      await send(env, on, { message: 'A second message with enough detail in it.' });
+      expect(on.sent.filter(m => m.to === 'ada@example.com')).toHaveLength(1);
+      expect(on.sent.filter(m => m.to === seed.settings.email)).toHaveLength(2);
+    });
+
+    it('still accepts and keeps the lead when the mail server fails, without logging personal data', async () => {
+      const env = noCms();
+      const logs = [];
+      const spies = ['info', 'log', 'warn', 'error'].map(level =>
+        vi.spyOn(console, level).mockImplementation((...args) => logs.push(args.join(' ')))
+      );
+      const res = await send(env, { transport: { sendMail: async () => Promise.reject(new Error('535 auth failed')) } });
+      spies.forEach(spy => spy.mockRestore());
+      expect(res.status).toBe(200);
+      const [queued] = pendingLeads(env);
+      expect(queued.email).toBe('ada@example.com');
+      expect(queued.notified).toBeUndefined();
+      expect(logs.join('\n')).toMatch(/\[mail\] notification failed/);
+      expect(logs.join('\n')).not.toContain('ada@example.com');
+    });
+
+    it('sends nothing itself when WordPress is connected (WordPress sends the emails)', async () => {
+      const env = makeEnv(SMTP);
+      const mail = outbox();
+      const background = [];
+      await submitLead({
+        request: await makeRequest(env),
+        env,
+        fetchImpl: okFetch(),
+        now: NOW,
+        mailTransport: mail.transport,
+        waitUntil: p => background.push(p),
+      });
+      await Promise.all(background);
+      expect(mail.sent).toEqual([]);
+    });
+  });
+
   it('rejects non-POST methods', async () => {
     const env = makeEnv();
     const res = await submitLead({ request: new Request('https://site.test/contact'), env, now: NOW });
