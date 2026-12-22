@@ -8,6 +8,7 @@ export const NavToggle = ({ menuOpen, ...rest }) => {
       iconOnly
       className={styles.toggle}
       aria-label="Menu"
+      aria-controls="mobile-menu"
       aria-expanded={menuOpen}
       {...rest}
     >

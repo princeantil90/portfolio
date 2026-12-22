@@ -1,0 +1,922 @@
+{
+  "settings": {
+    "name": "Prince Antil",
+    "logo_tagline": "Commerce · AI",
+    "role": "eCommerce & AI Solutions Architect",
+    "headline": "Adobe Commerce (Magento 2), BigCommerce & Shopify engineer who builds fast, revenue-focused stores and puts agentic AI to work inside them.",
+    "disciplines": "Adobe Commerce\nBigCommerce\nShopify Plus\nHyvä Performance\nHeadless Commerce\nAgentic AI",
+    "location": "Chandigarh, India · working with US, UK, EU & AU teams",
+    "availability": "Taking on new projects for 2027",
+    "email": "antil.prince@gmail.com",
+    "phone": "+91 78140 70058",
+    "whatsapp": "917814070058",
+    "resume_url": "/prince-antil-resume.pdf",
+    "hero_story": "14+ | Years in eCommerce | Building stores since 2011 | \n3× | Adobe Certified Expert | Adobe Commerce & Magento 2 | \n4× | BigCommerce Certified | Stencil, Catalyst & B2B Edition | bigcommerce\nClaude | Claude & agentic AI engineer | Claude Code, Agent SDK & MCP | claude, mcp\nMERN | MERN full-stack developer | MongoDB · Express · React · Node | mongodb, express, react, nodejs\nShopify | Shopify & Shopify Plus builds | Themes, apps & migrations | shopify\nHyvä | Hyvä & Core Web Vitals performance | 55% faster load times | ",
+    "hero_eyebrow": "14+ years · 3x Adobe Certified Expert · 4x BigCommerce Certified",
+    "hero_title": "eCommerce, *reimagined with AI*.",
+    "hero_subtitle": "Fast, scalable stores on Adobe Commerce, BigCommerce and Shopify Plus, *reimagined with AI*.",
+    "hero_primary_label": "Start a project",
+    "hero_primary_url": "/contact",
+    "hero_secondary_label": "Check your AI readiness",
+    "hero_secondary_url": "/ai-readiness",
+    "stats": "14+ | Years building eCommerce\n+40% | eCommerce sales from optimized Magento modules\n55% | Faster load times with Hyvä\n20+ | Large-scale projects shipped in 6 months, on budget\n7 | Platform certifications (Adobe & BigCommerce)\n100+ | Developers trained in Magento",
+    "about_heading": "Engineer first. Partner always.",
+    "about_body": "<p>I’m Prince, a senior eCommerce engineer based in Chandigarh, India. Since 2012 I’ve built, rescued and scaled stores on Magento, Adobe Commerce, BigCommerce and Shopify, including six years delivering for US merchants as part of a fully remote agency team.</p><p>I’ve led divisions, trained 100+ developers in Magento and shipped everything from core-level modules to headless PWAs and B2B buyer portals. For the last 1.5 years I’ve run my delivery through agentic AI with Claude: skills, plugins and multi-step agents that take care of the repetitive work, with a senior engineer reviewing every line.</p><p>In 2020 I founded <strong>SharpMonks</strong>, so when a project needs a full team, I can bring one.</p>",
+    "skills": "Commerce: Adobe Commerce, Magento 2, BigCommerce Stencil, BigCommerce Catalyst, B2B Edition, Shopify Plus, Hyvä, PWA / GraphCommerce\nBack end: PHP, Node.js, Symfony, MySQL, GraphQL, REST APIs, Firebase\nFront end: React, Next.js, JavaScript, Handlebars.js, Tailwind, SASS\nAI engineering: Claude, Claude Code, Claude Skills & Plugins, Agentic workflows, MCP, LLM integrations\nCloud & tooling: Cloudflare Workers, Git, GitLab, CI/CD, Xdebug, Automated testing",
+    "process": "Discover | A focused call and store audit to find where you lose speed, conversions or hours, and what AI could take off your plate.\nBlueprint | A written plan with scope, architecture, timeline and a fixed or capped budget, so you know exactly what you’re getting.\nBuild | Weekly demos on a staging store. Agentic AI speeds up delivery and every line still gets a senior review, with tests.\nLaunch & grow | Zero-downtime launch, performance tuning and ongoing support, plus new AI automations as you scale.",
+    "services_title": "Commerce engineering, *end to end*",
+    "services_intro": "Certified on the platforms that run serious stores. I take on the hard parts: custom modules, integrations, migrations and making slow stores fast.",
+    "ai_title": "AI that *works* inside your store",
+    "ai_intro": "No gimmicks and no chatbots for the sake of it. These are production AI agents built on Claude and wired into your catalog, orders and workflows, with guardrails and human review where it matters.",
+    "projects_title": "Selected work",
+    "projects_intro": "Client names are kept confidential. The work is real: from headless PWAs to B2B buyer portals and AI engineering platforms.",
+    "process_title": "How we’ll work together",
+    "experience_title": "Experience",
+    "certs_title": "Certified expertise",
+    "testimonials_title": "What clients say",
+    "faq_title": "Questions merchants ask",
+    "blog_title": "Insights for *growing* stores",
+    "blog_intro": "Practical notes on Magento, BigCommerce, performance and putting AI to work in eCommerce.",
+    "cta_title": "Have a store that should be *doing more*?",
+    "cta_body": "Tell me what you’re building. You’ll get a clear, honest plan within two business days.",
+    "nav": "Projects | /work\nServices | /services\nAI | /ai\nAbout | /about\nInsights | /insights\nContact | /contact",
+    "not_found_title": "This page went out of stock",
+    "not_found_body": "The page you’re looking for doesn’t exist or has moved.",
+    "company_name": "SharpMonks",
+    "company_founded": "2020",
+    "company_url": "https://www.sharpmonks.com",
+    "company_tagline": "The eCommerce studio I founded in 2020",
+    "company_body": "Some projects need one senior engineer. Others need a full team. Through SharpMonks, the studio I founded, I can bring in designers, developers and QA under one contract, and I stay your technical lead from kickoff to launch.",
+    "company_services": "Dedicated eCommerce teams\nStore design & development\nOngoing support & maintenance\nAI automation projects",
+    "company_cta": "Visit SharpMonks",
+    "booking_url": "",
+    "response_time": "Replies within one business day",
+    "contact_title": "Let’s build something that sells",
+    "contact_intro": "Share a few details about your store and goals. I read every message myself and reply within one business day.",
+    "platforms": "Adobe Commerce / Magento 2\nBigCommerce\nShopify / Shopify Plus\nHeadless / Composable\nNot sure yet",
+    "project_types": "New store build\nReplatform / migration\nPerformance & Hyvä\nAI agents & automation\nCustom module / integration\nB2B / buyer portal\nOngoing support",
+    "budgets": "Under $5k\n$5k – $15k\n$15k – $40k\n$40k+\nNot sure yet",
+    "timelines": "ASAP\n1–3 months\n3–6 months\nFlexible",
+    "lead_success_title": "Thanks, your message is on its way",
+    "lead_success_body": "I’ll review your details and reply within one business day. If it’s urgent, WhatsApp is the fastest way to reach me.",
+    "lead_notify_email": "antil.prince@gmail.com",
+    "lead_autoreply": 1,
+    "quiz_title": "How AI-ready is your store?",
+    "quiz_intro": "Six quick questions and about 60 seconds. You’ll get a readiness score and the AI projects that would pay off fastest for your store.",
+    "quiz_questions": "Which platform runs your store? | Adobe Commerce / Magento 2=3 ; BigCommerce=3 ; Shopify / Shopify Plus=3 ; Something custom or legacy=1\nHow many products do you sell? | Under 100=1 ; 100 – 1,000=2 ; 1,000 – 10,000=3 ; 10,000+=3\nHow are product descriptions and attributes written today? | Copied from suppliers=3 ; Written by hand=2 ; A mix, often incomplete=3 ; We already use AI=1\nHow do you handle customer support? | Email inbox only=3 ; Helpdesk such as Gorgias or Zendesk=3 ; Live chat with a team=2 ; We barely have time for it=3\nHow fast is your store on mobile? | Fast, under 2 seconds=1 ; Average=2 ; Slow, and we know it=3 ; No idea=2\nWhat would help your team most? | More sales from search & recommendations=3 ; Less time on catalog work=3 ; Faster support replies=3 ; Shipping features faster=3",
+    "quiz_results": "0 | Building the foundations | Start with clean product data and a fast storefront. AI pays off most once those are in place, and I can help with both.\n55 | Ready for quick wins | Start with a catalog enrichment agent and AI-assisted support replies. These usually pay for themselves within the first quarter.\n80 | Primed for AI at scale | You’re a strong fit for a full agentic setup: AI shopping assistant, automated merchandising insights and Claude-powered development workflows.",
+    "site_url": "https://princeantil.com",
+    "site_title": "Prince Antil · eCommerce & AI Solutions Architect",
+    "default_description": "eCommerce & AI solutions architect for Adobe Commerce (Magento 2), BigCommerce and Shopify with 14+ years of experience. Fast, scalable stores and Claude-powered AI agents for merchants worldwide.",
+    "keywords": "Adobe Commerce development\nMagento 2 development\nHyvä theme development\nBigCommerce development\nBigCommerce Catalyst\nBigCommerce B2B Edition\nShopify Plus development\nHeadless commerce\nAI for eCommerce\nAgentic AI\nClaude AI integration\neCommerce performance optimization",
+    "google_verification": "",
+    "bing_verification": "",
+    "x_handle": "",
+    "social": "LinkedIn | https://www.linkedin.com/in/prince-antil-4b2914a9/",
+    "gbp_url": "",
+    "gbp_review_url": "",
+    "address_locality": "Chandigarh",
+    "address_region": "Chandigarh",
+    "address_country": "IN",
+    "postal_code": "",
+    "latitude": "30.7333",
+    "longitude": "76.7794",
+    "area_served": "Worldwide\nUnited States\nUnited Kingdom\nEuropean Union\nAustralia\nIndia",
+    "llms_txt": "Prince Antil is available for freelance and contract eCommerce engineering: Adobe Commerce / Magento 2, Hyvä, BigCommerce (Stencil, Catalyst, B2B Edition), Shopify Plus, headless commerce and Claude-based AI agents for online stores. Contact via the form at /contact.",
+    "ga4_id": "",
+    "gtm_id": "",
+    "clarity_id": "",
+    "linkedin_partner_id": "",
+    "meta_pixel_id": "",
+    "consent_text": "I use privacy-friendly analytics to understand which content helps merchants. Nothing is tracked until you agree.",
+    "labs_title": "Labs: tools I’m *building*",
+    "labs_intro": "Open-source modules, apps and AI agents I’m building for merchants and developers. Each one comes out of a problem I’ve solved on real stores.",
+    "clients_title": "Stores I’ve helped *build and grow*",
+    "clients_intro": "Live stores across beauty, food, retail and electronics, from Ireland and Denmark to the US, UAE and Sweden. Click through to see them working.",
+    "page_services_title": "Services built for *serious stores*",
+    "page_services_intro": "Adobe Commerce, BigCommerce and Shopify Plus builds, migrations, integrations and speed work, delivered by a certified engineer.",
+    "page_services_seo_title": "eCommerce Development Services",
+    "page_services_seo_description": "Adobe Commerce, Magento 2, BigCommerce and Shopify Plus development: custom modules, headless builds, migrations, integrations and speed work.",
+    "page_services_more": "All services",
+    "page_ai_title": "AI that *works* inside your store",
+    "page_ai_intro": "Claude-powered agents for catalog, search, support and merchandising, wired into your platform with guardrails and human review.",
+    "page_ai_seo_title": "AI for eCommerce: Claude Agents",
+    "page_ai_seo_description": "Production AI agents built on Claude for eCommerce: catalog enrichment, AI search, customer support and merchandising, with guardrails and review.",
+    "page_ai_more": "Explore AI solutions",
+    "page_work_title": "Selected *work*",
+    "page_work_intro": "Case studies and live stores across beauty, food, electronics and B2B, from Ireland and Denmark to the US, UAE and Sweden.",
+    "page_work_seo_title": "Case Studies & Client Stores",
+    "page_work_seo_description": "eCommerce case studies and live client stores on Magento 2, Adobe Commerce, BigCommerce and Shopify: headless PWAs, B2B portals and fast storefronts.",
+    "page_work_more": "See all work",
+    "page_labs_title": "Labs: tools I'm *building*",
+    "page_labs_intro": "Open-source modules, apps and AI agents for merchants and developers, each built to solve a real problem on real stores.",
+    "page_labs_seo_title": "Labs: Open-Source eCommerce Tools",
+    "page_labs_seo_description": "Open-source eCommerce tools and AI agents: Magento modules, BigCommerce and Shopify apps, MCP servers and Claude Code skills for merchants and teams.",
+    "page_labs_more": "Explore labs",
+    "page_about_title": "Engineer first. *Partner always.*",
+    "page_about_intro": "14+ years building eCommerce, 3× Adobe Certified Expert, 4× BigCommerce certified, and founder of SharpMonks.",
+    "page_about_seo_title": "About · eCommerce & AI Solutions Architect",
+    "page_about_seo_description": "Prince Antil is an eCommerce and AI solutions architect with 14+ years on Magento, BigCommerce and Shopify, multiple certifications, and founder of SharpMonks.",
+    "page_about_more": "More about me",
+    "page_insights_title": "*Insights*",
+    "page_insights_intro": "Practical notes on eCommerce engineering, performance and AI agents, written for store owners and the teams who build for them.",
+    "page_insights_seo_title": "Insights: eCommerce & AI Blog",
+    "page_insights_seo_description": "Practical articles on Magento, BigCommerce and Shopify engineering, store performance, migrations and AI agents for eCommerce teams and store owners.",
+    "page_insights_more": "All insights",
+    "certs_intro": "Twelve years of certifications across Adobe Commerce, Magento, BigCommerce and Shopify, kept current as the platforms change.",
+    "linkedin_title": "Notes from *my LinkedIn*",
+    "linkedin_intro": "Short, practical reads on what is changing in Adobe Commerce, BigCommerce and agentic commerce, and what it means for your store."
+  },
+  "settings_files": {
+    "avatar": {
+      "file": "portrait/prince-backdrop.jpg",
+      "alt": "Prince Antil"
+    }
+  },
+  "pa_service": [
+    {
+      "title": "Adobe Commerce & Magento 2",
+      "meta": {
+        "icon": "layers",
+        "summary": "Custom modules, core-level fixes, upgrades and integrations from a 3x Adobe Certified Expert who has worked with Magento since version 1.",
+        "deliverables": "Custom modules & extensions\nVersion upgrades & security patching\nERP, PIM, payment & shipping integrations\nCode audits and rescue projects",
+        "cta_label": "Discuss a Magento project"
+      }
+    },
+    {
+      "title": "BigCommerce, Stencil & Catalyst",
+      "meta": {
+        "icon": "cart",
+        "summary": "Stencil themes, headless Catalyst storefronts, BigCommerce apps and B2B Edition buyer portals, from a 4x BigCommerce certified developer.",
+        "deliverables": "Stencil theme builds & re-themes\nCatalyst (Next.js) headless storefronts\nB2B Edition buyer portals\nCustom BigCommerce apps & APIs",
+        "cta_label": "Discuss a BigCommerce project"
+      }
+    },
+    {
+      "title": "Performance & Hyvä",
+      "meta": {
+        "icon": "bolt",
+        "summary": "Slow stores lose sales. I rebuild front ends on Hyvä, tune Core Web Vitals and strip out heavy extensions. That work has delivered 55% faster load times.",
+        "deliverables": "Hyvä theme builds & migrations\nCore Web Vitals optimization\nExtension & query profiling\nCaching, CDN & edge strategy",
+        "cta_label": "Get a speed audit"
+      }
+    },
+    {
+      "title": "Shopify & Shopify Plus",
+      "meta": {
+        "icon": "rocket",
+        "summary": "Theme development, custom apps and migrations onto Shopify Plus, for merchants who want speed without platform overhead.",
+        "deliverables": "Custom theme development\nMigrations from Magento or WooCommerce\nShopify Functions & app integrations\nConversion-focused UX improvements",
+        "cta_label": "Discuss a Shopify project"
+      }
+    },
+    {
+      "title": "Headless & Composable",
+      "meta": {
+        "icon": "cube",
+        "summary": "Next.js and GraphQL storefronts on Magento or BigCommerce, with CMS and search integrations, for brands that need app-like speed.",
+        "deliverables": "GraphCommerce & Catalyst PWAs\nGraphQL Mesh & API orchestration\nHeadless CMS integration\nEdge deployment on Cloudflare & Vercel",
+        "cta_label": "Explore headless"
+      }
+    },
+    {
+      "title": "Replatforming & Integrations",
+      "meta": {
+        "icon": "workflow",
+        "summary": "Move platforms without losing SEO, data or revenue. Products, customers, orders, URLs and redirects are all migrated, tested and verified.",
+        "deliverables": "Data & URL migration with SEO protection\nMulti-source inventory & ERP sync\nCustom middleware on Cloudflare Workers\nLaunch plans and rollback safety",
+        "cta_label": "Plan a migration"
+      }
+    }
+  ],
+  "pa_ai_solution": [
+    {
+      "title": "AI Shopping Assistant",
+      "meta": {
+        "icon": "chat",
+        "summary": "A conversational product finder that knows your catalog. It answers fit, compatibility and comparison questions and adds items to the cart.",
+        "outcomes": "Higher conversion on complex catalogs\nFewer pre-sale support tickets\nInsight into what shoppers actually ask",
+        "how": "Shopper asks a question in plain language\nAgent searches your live catalog and specs\nClaude reasons over the matches and policies\nRecommends products with links and add-to-cart",
+        "platforms": "Adobe Commerce, BigCommerce, Shopify"
+      }
+    },
+    {
+      "title": "Catalog Enrichment Agent",
+      "meta": {
+        "icon": "sparkle",
+        "summary": "Turns thin supplier data into on-brand descriptions, structured attributes, SEO metadata and image alt text for thousands of SKUs, with human approval.",
+        "outcomes": "Weeks of copywriting done in hours\nBetter filters and on-site search\nRicher product pages for SEO",
+        "how": "Pulls products with missing or weak content\nDrafts copy and attributes in your brand voice\nFlags uncertain facts for review\nPublishes approved changes through the platform API",
+        "platforms": "Adobe Commerce, BigCommerce, Shopify, PIMs"
+      }
+    },
+    {
+      "title": "Customer Support Agent",
+      "meta": {
+        "icon": "robot",
+        "summary": "Answers order-status, returns and policy questions in seconds and hands anything sensitive to your team, with full context attached.",
+        "outcomes": "Instant answers around the clock\nLower support cost per order\nYour team focuses on high-value tickets",
+        "how": "Customer writes in by chat or email\nAgent verifies identity and looks up the order\nAnswers from your policies, or drafts a reply\nEscalates to a human with a summary when needed",
+        "platforms": "Gorgias, Zendesk, Freshdesk, email"
+      }
+    },
+    {
+      "title": "Merchandising & Insight Agent",
+      "meta": {
+        "icon": "chart",
+        "summary": "A daily briefing on what’s selling, what’s stuck and what’s about to run out, with suggested promotions and fixes.",
+        "outcomes": "Spot problems before they cost revenue\nData-driven promotions\nNo more spreadsheet archaeology",
+        "how": "Reads orders, inventory and analytics overnight\nFinds anomalies and trends\nWrites a plain-English briefing with actions\nDelivers it to Slack or email every morning",
+        "platforms": "Adobe Commerce, BigCommerce, Shopify, GA4"
+      }
+    },
+    {
+      "title": "AI Search & Recommendations",
+      "meta": {
+        "icon": "search",
+        "summary": "Semantic search that understands intent (“waterproof boots for winter hiking”) plus recommendations that use your margins, not only popularity.",
+        "outcomes": "Fewer zero-result searches\nHigher average order value\nSearch that handles typos and synonyms",
+        "how": "Indexes products as vector embeddings\nUnderstands the meaning behind each query\nRe-ranks by stock, margin and relevance\nLearns from clicks and purchases",
+        "platforms": "Adobe Commerce, BigCommerce, Shopify, Algolia"
+      }
+    },
+    {
+      "title": "Agentic Development Workflows",
+      "meta": {
+        "icon": "workflow",
+        "summary": "The same Claude skills, plugins and review agents I use every day, set up for your codebase so your team ships faster without lowering quality.",
+        "outcomes": "Faster delivery on every ticket\nAutomated first-pass code and security reviews\nTests and documentation written as you go",
+        "how": "Encode your platform conventions as Claude skills\nAgents handle boilerplate, tests and triage\nReview agents check security and performance\nSenior engineers approve every merge",
+        "platforms": "Magento, BigCommerce, Shopify, any Git workflow"
+      }
+    }
+  ],
+  "pa_project": [
+    {
+      "title": "NIKARCH: lead-generating website for an architecture & interior design studio",
+      "excerpt": "A Next.js site for a licensed architecture and interior design studio in Mohali, with every page, price and project editable in Sanity.",
+      "meta": {
+        "client_label": "NIKARCH, architecture & interior design studio, Mohali",
+        "industry": "Architecture & interior design",
+        "platform": "Next.js + Sanity",
+        "year": "2026",
+        "role": "Designed, built and launched end to end",
+        "summary": "A fast, lead-focused website for a licensed architecture and interior design studio serving Chandigarh, Mohali and Panchkula, with every page, price and project editable in Sanity.",
+        "challenge": "The studio needed to win local clients across the Chandigarh tricity: show its services and starting prices clearly, turn visitors into estimate and consultation requests, and let the team update content without a developer.",
+        "solution": "A Next.js 16 and TypeScript site styled with Tailwind CSS, exported as static pages for speed and security. Sanity Studio lets the team edit hero slides, starting prices, estimator rates, services, projects and FAQs. A step-by-step estimate form, consultation booking, a buy/sell property desk and WhatsApp enquiries feed a hardened PHP lead handler on Hostinger that emails each lead and saves it in Sanity. Publishing in Sanity triggers a GitHub Actions rebuild and automatic deploy. Local SEO, structured business data and consent-aware Google Analytics complete it.",
+        "results": "100 | Lighthouse performance, accessibility & SEO on mobile\n1.1 s | Largest content painted on mobile\nNo-code | Prices, projects and pages edited in Sanity",
+        "tech": "Next.js, React, TypeScript, Tailwind CSS, Sanity, GitHub Actions, PHP, Hostinger",
+        "live_url": "https://nikarch.in/",
+        "device": "laptop",
+        "featured": 1
+      },
+      "menu_order": 0,
+      "slug": "nikarch-architecture-studio"
+    },
+    {
+      "title": "Headless PWA for a global lab-equipment manufacturer",
+      "excerpt": "A Magento 2 backend with a GraphCommerce (Next.js) front end and a Contentful-powered content layer.",
+      "meta": {
+        "client_label": "Global laboratory equipment manufacturer",
+        "industry": "Scientific & lab equipment",
+        "platform": "Adobe Commerce + GraphCommerce",
+        "year": "2024–2025",
+        "role": "Lead Magento & front-end engineer",
+        "summary": "A Magento 2 backend with a headless GraphCommerce (Next.js) PWA and a Contentful content layer, for a complex, technical catalog.",
+        "challenge": "Highly technical products with deep specifications, a content-heavy marketing site and a storefront that needed to feel instant on every device.",
+        "solution": "Separated presentation from commerce: Magento 2 handles catalog, pricing and checkout, a GraphCommerce PWA delivers the storefront, and GraphQL Mesh stitches in Contentful content. Custom Magento modules expose the specification data the front end needs.",
+        "results": "Headless | Next.js PWA storefront on Magento 2\nUnified | Commerce and CMS content in one GraphQL layer\nPWA | App-like browsing on mobile",
+        "tech": "Adobe Commerce, GraphCommerce, Next.js, GraphQL Mesh, Contentful, PWA",
+        "device": "laptop",
+        "featured": 1
+      },
+      "menu_order": 1,
+      "slug": "headless-pwa-lab-equipment"
+    },
+    {
+      "title": "Catalyst storefront & B2B buyer portal for a firearms manufacturer",
+      "excerpt": "A BigCommerce Catalyst headless storefront, custom checkout and B2B Edition buyer portal for dealer accounts.",
+      "meta": {
+        "client_label": "US firearms manufacturer",
+        "industry": "Firearms & outdoor",
+        "platform": "BigCommerce Catalyst + B2B Edition",
+        "year": "2025",
+        "role": "BigCommerce engineer",
+        "summary": "A headless BigCommerce Catalyst storefront, a customized checkout and a B2B Edition buyer portal for dealers.",
+        "challenge": "Consumer and dealer channels with very different pricing, compliance-driven checkout rules and a brand that demanded a premium, fast experience.",
+        "solution": "Built the storefront on Catalyst (Next.js) for speed and full design control, customized the BigCommerce checkout for compliance requirements, and extended the open-source B2B Edition buyer portal for dealer ordering and account management.",
+        "results": "B2C + B2B | One platform for consumers and dealers\nCatalyst | Composable Next.js storefront\nCustom | Compliance-aware checkout",
+        "tech": "BigCommerce, Catalyst, Next.js, B2B Edition, Cloudflare, TypeScript",
+        "device": "laptop",
+        "featured": 1
+      },
+      "menu_order": 2,
+      "slug": "catalyst-b2b-firearms-manufacturer"
+    },
+    {
+      "title": "Agentic AI engineering platform for an eCommerce agency",
+      "excerpt": "A Claude Code plugin marketplace with skills and review agents that encode Magento 2 and BigCommerce best practices.",
+      "meta": {
+        "client_label": "US eCommerce agency",
+        "industry": "Agency / developer tooling",
+        "platform": "Claude Code, Skills & Plugins",
+        "year": "2025–2026",
+        "role": "AI engineering lead",
+        "summary": "A Claude Code plugin marketplace with skills, ticket-to-PR workflows and security, platform and solution review agents for Magento and BigCommerce teams.",
+        "challenge": "AI-generated code was fast but inconsistent. It didn’t follow team conventions or platform best practices, and reviews became the bottleneck.",
+        "solution": "Encoded Magento 2 and BigCommerce conventions as Claude skills, built plugins that take a Jira ticket through planning, implementation, verification and a pull request with approval gates, and added automated security, platform and solution reviewers that run before every PR.",
+        "results": "Faster | Ticket-to-PR delivery with approval gates\nConsistent | AI output that follows team conventions\nSafer | Automated security & platform reviews on every PR",
+        "tech": "Claude Code, Claude Skills, Plugins, MCP, Agentic workflows, GitHub",
+        "device": "laptop",
+        "featured": 1
+      },
+      "menu_order": 3,
+      "slug": "agentic-ai-engineering-platform"
+    },
+    {
+      "title": "Fixed-cost BigCommerce replatform accelerator",
+      "excerpt": "A production-ready Stencil theme, admin app and B2B buyer portal that powers repeatable store launches.",
+      "meta": {
+        "client_label": "US eCommerce agency",
+        "industry": "Multi-industry",
+        "platform": "BigCommerce Stencil",
+        "year": "2024–2026",
+        "role": "Core engineer",
+        "summary": "A reusable accelerator (Stencil theme, modular admin app and B2B buyer portal) that turned BigCommerce replatforms into a fixed-cost product.",
+        "challenge": "Every replatform started from scratch, which made timelines and budgets unpredictable.",
+        "solution": "Built a production-ready Stencil theme with React islands, a modular BigCommerce admin app on React Router and Cloudflare Workers, and a B2B buyer portal, all versioned as one mono-repo and rolled out to client stores.",
+        "results": "Repeatable | Store launches from one codebase\nFixed | Cost and timeline for replatforms\nShared | Improvements delivered to every client",
+        "tech": "BigCommerce Stencil, React, React Router, Cloudflare Workers, Tailwind, B2B Edition",
+        "device": "laptop"
+      },
+      "menu_order": 4,
+      "slug": "bigcommerce-replatform-accelerator"
+    },
+    {
+      "title": "Headless storefront for a precious-metals retailer",
+      "excerpt": "Magento 2 with a GraphCommerce PWA built for a fast-moving, price-sensitive catalog.",
+      "meta": {
+        "client_label": "US precious-metals retailer",
+        "industry": "Precious metals",
+        "platform": "Magento 2 + GraphCommerce",
+        "year": "2023–2024",
+        "role": "Magento & headless engineer",
+        "summary": "A Magento 2 backend with a GraphCommerce PWA storefront, error monitoring and a custom checkout flow for a price-sensitive catalog.",
+        "challenge": "Prices that move with the market, buyers who expect speed and trust, and a legacy front end that held the business back.",
+        "solution": "Delivered a headless GraphCommerce storefront on Magento 2 with custom modules for pricing and checkout requirements, plus Sentry monitoring for production visibility.",
+        "results": "PWA | Fast, installable storefront\nHeadless | Front end decoupled from Magento\nMonitored | Production errors tracked in real time",
+        "tech": "Magento 2, GraphCommerce, Next.js, GraphQL, Sentry",
+        "device": "laptop"
+      },
+      "menu_order": 5,
+      "slug": "headless-precious-metals-store"
+    },
+    {
+      "title": "Multi-source inventory app for BigCommerce",
+      "excerpt": "A BigCommerce app that monitors and adjusts inventory across warehouses and sales channels.",
+      "meta": {
+        "client_label": "Optics & outdoor brand",
+        "industry": "Optics & outdoor",
+        "platform": "BigCommerce App",
+        "year": "2023",
+        "role": "App developer",
+        "summary": "A BigCommerce app on Firebase that keeps stock accurate across multiple warehouses and sales channels.",
+        "challenge": "Stock lived in several locations and channels, so overselling and manual corrections were a daily problem.",
+        "solution": "Built a BigCommerce app with Node.js, Express and Firebase that tracks inventory per source, applies channel rules and syncs adjustments through the BigCommerce API.",
+        "results": "Multi-source | Inventory across warehouses and channels\nAutomated | Stock sync through the BigCommerce API\nFewer | Oversells and manual corrections",
+        "tech": "BigCommerce API, Node.js, Express, Firebase, Cloud Firestore",
+        "device": "laptop"
+      },
+      "menu_order": 6,
+      "slug": "bigcommerce-multi-source-inventory"
+    },
+    {
+      "title": "Standardized global Magento 2 platform for an industrial-safety group",
+      "excerpt": "One Magento 2 platform that standardizes a multinational group’s online presence across regions.",
+      "meta": {
+        "client_label": "Global industrial-safety group",
+        "industry": "Industrial safety",
+        "platform": "Adobe Commerce / Magento 2",
+        "year": "2022–2024",
+        "role": "Magento engineer",
+        "summary": "A shared Magento 2 platform that standardizes how a multinational safety group sells and presents its products across regions.",
+        "challenge": "Many regional sites built differently, with duplicated effort and an inconsistent brand.",
+        "solution": "Contributed to a standardized Magento 2 platform with reusable modules and configuration that regional businesses roll out on top of one codebase.",
+        "results": "One | Codebase across regions\nReusable | Modules for every regional rollout\nConsistent | Brand and buying experience",
+        "tech": "Magento 2, PHP, MySQL, Vue",
+        "device": "laptop"
+      },
+      "menu_order": 7,
+      "slug": "global-magento-platform-industrial-safety"
+    }
+  ],
+  "pa_experience": [
+    {
+      "title": "Senior Magento 2 & BigCommerce Certified Developer",
+      "meta": {
+        "company": "SwiftOtter, Inc.",
+        "company_url": "https://swiftotter.com",
+        "location": "Kansas, USA",
+        "employment_type": "Remote",
+        "start": "2020-10",
+        "end": "2026-11",
+        "highlights": "Delivered complex Magento 2 / Adobe Commerce and BigCommerce builds for US merchants in a fully remote, pipelined team\nLed agentic AI adoption: Claude skills, plugins and multi-step agents across analysis, code, review and documentation\nBuilt custom modules, Hyvä storefronts, Stencil themes and API integrations with React, Node.js and Firebase\nPaired AI speed with senior review of all generated code for security, performance and maintainability"
+      },
+      "menu_order": 1
+    },
+    {
+      "title": "Magento Certified Expert, Division Head & Senior Lead, eCommerce",
+      "meta": {
+        "company": "Evelent Sw AB",
+        "location": "Stockholm, Sweden",
+        "employment_type": "Contract",
+        "start": "2020-04",
+        "end": "2021-07",
+        "highlights": "Managed the team building consumer-electronics eCommerce websites and PWAs\nOwned process and architecture for the eCommerce division\nDeveloped custom solutions for consumer-facing applications"
+      },
+      "menu_order": 2
+    },
+    {
+      "title": "Division Head, Magento & Magento 2 Certified Professional Developer",
+      "meta": {
+        "company": "Cue for Good Solutions",
+        "location": "Chandigarh, India",
+        "employment_type": "Full-time",
+        "start": "2014-04",
+        "end": "2020-03",
+        "highlights": "Headed the Magento division, from extensions to core-level work\nDelivered Magento 1 and Magento 2 projects of every size\nBuilt and customized stores on Shopify and Shopify Plus\nTrained developers toward Magento 2 certification"
+      },
+      "menu_order": 3
+    },
+    {
+      "title": "Magento Developer",
+      "meta": {
+        "company": "RV Technologies Softwares Pvt. Ltd.",
+        "location": "Chandigarh, India",
+        "employment_type": "Full-time",
+        "start": "2012-09",
+        "end": "2014-04",
+        "highlights": "Developed and maintained Magento storefronts and custom extensions with PHP and MySQL"
+      },
+      "menu_order": 4
+    }
+  ],
+  "pa_certification": [
+    {
+      "title": "Adobe Certified Expert – Magento Commerce Developer",
+      "meta": {
+        "issuer": "Adobe"
+      },
+      "menu_order": 1
+    },
+    {
+      "title": "Adobe Certified Expert – Adobe Commerce Front-End Developer",
+      "meta": {
+        "issuer": "Adobe"
+      },
+      "menu_order": 2
+    },
+    {
+      "title": "Adobe Certified Professional – Adobe Commerce Developer",
+      "meta": {
+        "issuer": "Adobe",
+        "issued": "2022-07",
+        "credential_url": "https://www.credly.com/go/ZIpiyGOs"
+      },
+      "menu_order": 3
+    },
+    {
+      "title": "BigCommerce Stencil Developer Certification",
+      "meta": {
+        "issuer": "BigCommerce",
+        "issued": "2025-12",
+        "expires": "2027-12"
+      },
+      "menu_order": 4
+    },
+    {
+      "title": "BigCommerce Composable Developer Certification",
+      "meta": {
+        "issuer": "BigCommerce",
+        "issued": "2025-12",
+        "expires": "2027-12"
+      },
+      "menu_order": 5
+    },
+    {
+      "title": "BigCommerce Developer Foundation Certification",
+      "meta": {
+        "issuer": "BigCommerce",
+        "issued": "2025-12",
+        "expires": "2027-12"
+      },
+      "menu_order": 6
+    },
+    {
+      "title": "BigDev – BigCommerce University",
+      "meta": {
+        "issuer": "BigCommerce",
+        "issued": "2023-06"
+      },
+      "menu_order": 7
+    },
+    {
+      "title": "Magento 2 Trained Partner Program",
+      "meta": {
+        "issuer": "Adobe"
+      },
+      "menu_order": 8
+    },
+    {
+      "title": "Fundamentals of Magento",
+      "meta": {
+        "issuer": "Adobe",
+        "issued": "2015-10"
+      },
+      "menu_order": 9
+    },
+    {
+      "title": "Magento Certified Developer",
+      "meta": {
+        "issuer": "Adobe",
+        "issued": "2014-09"
+      },
+      "menu_order": 10
+    },
+    {
+      "title": "Shopify Theme Development",
+      "meta": {
+        "issuer": "Shopify"
+      },
+      "menu_order": 11
+    }
+  ],
+  "pa_faq": [
+    {
+      "title": "Do you work with clients outside India?",
+      "content": "Yes. Most of my work over the last six years has been for US merchants, and I work with clients in the UK, EU and Australia. I keep regular overlap with US and EU business hours and communicate asynchronously the rest of the time.",
+      "menu_order": 1
+    },
+    {
+      "title": "Which platforms do you specialize in?",
+      "content": "Adobe Commerce / Magento 2 (including Hyvä), BigCommerce (Stencil, Catalyst and B2B Edition) and Shopify / Shopify Plus. I’m certified on Adobe and BigCommerce and have built on Magento since 2012.",
+      "menu_order": 2
+    },
+    {
+      "title": "How do the AI agents actually connect to my store?",
+      "content": "Through your platform’s official APIs (Magento, BigCommerce or Shopify), using Claude models with strict guardrails. Agents only get the permissions they need, anything customer-facing is grounded in your real data, and high-impact actions go through human approval.",
+      "menu_order": 3
+    },
+    {
+      "title": "Is my customer data safe with AI?",
+      "content": "Yes, by design. I use enterprise APIs that don’t train on your data, minimize the personal data an agent can see, log every action and keep secrets out of prompts. Where needed, sensitive steps stay with your team.",
+      "menu_order": 4
+    },
+    {
+      "title": "How do you price projects?",
+      "content": "Well-defined work gets a fixed price. Ongoing or evolving work is billed hourly or on a monthly retainer with a cap. You always get a written estimate before any work starts.",
+      "menu_order": 5
+    },
+    {
+      "title": "Can you take on a large project that needs a team?",
+      "content": "Yes. Through SharpMonks, the studio I founded in 2020, I can bring in designers, developers and QA while staying your technical lead.",
+      "menu_order": 6
+    },
+    {
+      "title": "How quickly can you start?",
+      "content": "Usually within one to two weeks. Audits and smaller fixes can often start within a few days.",
+      "menu_order": 7
+    }
+  ],
+  "page": [
+    {
+      "title": "Privacy Policy",
+      "slug": "privacy",
+      "content": "<p><em>Please review this policy with a legal advisor before publishing.</em></p><h2>Who I am</h2><p>This website is operated by Prince Antil, Chandigarh, India. Contact: antil.prince@gmail.com.</p><h2>What I collect</h2><p>When you submit the contact form I collect the details you enter (such as your name, email, company, store URL and message) so I can reply to your enquiry. If you accept analytics cookies, Google Analytics collects anonymized usage data about how the site is used.</p><h2>How I use it</h2><p>Only to respond to you, to prepare proposals you ask for, and to improve this website. I never sell your data.</p><h2>Spam protection</h2><p>Forms are protected by Cloudflare Turnstile, which processes limited technical data to tell humans and bots apart.</p><h2>Retention</h2><p>Enquiries are kept for up to 24 months, unless we start working together.</p><h2>Your rights</h2><p>You can ask to access, correct or delete your data at any time by emailing me.</p>"
+    }
+  ],
+  "pa_lab": [
+    {
+      "title": "Claude Catalog Enricher",
+      "menu_order": 1,
+      "meta": {
+        "icon": "sparkle",
+        "tagline": "AI product content for Magento 2, with a human approval queue",
+        "kind": "Magento 2 / Adobe Commerce module",
+        "status": "building",
+        "summary": "A Magento 2 module that finds products with thin content and drafts descriptions, attributes, meta tags and image alt text with Claude, in your brand voice. Nothing goes live until an admin approves it.",
+        "features": "Admin grid of AI suggestions with one-click approve or edit\nBrand-voice and banned-words settings per store view\nBulk jobs over cron and message queues, safe for 100k+ SKUs\nFull audit log and rollback for every change",
+        "stack": "PHP 8.3, Magento 2.4, Claude API, MySQL, Message Queues"
+      }
+    },
+    {
+      "title": "Storefront MCP Server",
+      "menu_order": 2,
+      "meta": {
+        "icon": "workflow",
+        "tagline": "Let AI agents safely read your BigCommerce or Magento store",
+        "kind": "Model Context Protocol server",
+        "status": "building",
+        "summary": "An MCP server that gives Claude and other agents typed, permission-scoped access to catalog, inventory and order data, so merchants can ask questions about their store in plain English.",
+        "features": "Read-only by default, with write actions behind explicit scopes\nCatalog, inventory, order and customer-segment tools\nWorks with BigCommerce and Magento 2 through official APIs\nRate limiting and redaction of personal data",
+        "stack": "TypeScript, MCP SDK, BigCommerce API, Magento REST, Cloudflare Workers"
+      }
+    },
+    {
+      "title": "Product Q&A Agent",
+      "menu_order": 3,
+      "meta": {
+        "icon": "chat",
+        "tagline": "Instant, grounded answers on every product page",
+        "kind": "BigCommerce app",
+        "status": "building",
+        "summary": "A BigCommerce app that answers shopper questions on product pages using the product’s specs, reviews and your policies, and passes anything it can’t answer to your team.",
+        "features": "Answers grounded only in your catalog data\nModeration queue and auto-published FAQs for SEO\nStencil and Catalyst widgets\nAnalytics on what shoppers actually ask",
+        "stack": "Node.js, React, BigCommerce API, Claude API, Firebase"
+      }
+    },
+    {
+      "title": "Replatform Redirect Worker",
+      "menu_order": 4,
+      "meta": {
+        "icon": "globe",
+        "tagline": "Zero-SEO-loss migrations at the edge",
+        "kind": "Cloudflare Worker",
+        "status": "building",
+        "summary": "An edge worker plus CLI that crawls the old store, maps legacy URLs to the new platform with fuzzy matching, and serves 301s from Cloudflare in under a millisecond.",
+        "features": "Crawler and fuzzy URL matcher with a manual review CSV\nRedirect lookups from KV, served at the edge\n404 monitoring that suggests new redirects\nWorks for Magento, BigCommerce and Shopify migrations",
+        "stack": "TypeScript, Cloudflare Workers, KV, Node.js CLI"
+      }
+    },
+    {
+      "title": "Hyvä Speed Audit CLI",
+      "menu_order": 5,
+      "meta": {
+        "icon": "bolt",
+        "tagline": "Find what’s slowing a Magento store down, in one command",
+        "kind": "Developer CLI",
+        "status": "building",
+        "summary": "A CLI that runs Lighthouse and Core Web Vitals checks across key templates, profiles third-party scripts and Magento extensions, and writes a prioritised fix list, with an optional Claude summary for stakeholders.",
+        "features": "Batch audits of home, category, product and checkout pages\nExtension and third-party script impact report\nBefore/after comparisons for Hyvä migrations\nMarkdown and HTML reports for clients",
+        "stack": "Node.js, Lighthouse, Puppeteer, Claude API"
+      }
+    },
+    {
+      "title": "Commerce Skills for Claude Code",
+      "menu_order": 6,
+      "meta": {
+        "icon": "code",
+        "tagline": "Platform know-how that makes AI-written code ship-ready",
+        "kind": "Claude Code plugin",
+        "status": "building",
+        "summary": "An open-source Claude Code plugin with skills and review agents for Magento 2, Hyvä and BigCommerce, so AI-generated code follows platform conventions, passes security review and comes with tests.",
+        "features": "Skills for modules, plugins/observers, Stencil and Catalyst\nSecurity and performance review agents\nTicket-to-PR workflow with approval gates\nWorks in any Git repository",
+        "stack": "Claude Code, Skills, Plugins, MCP, Markdown"
+      }
+    }
+  ],
+  "post": [
+    {
+      "title": "Agentic AI for eCommerce: where it actually pays off in 2027",
+      "slug": "agentic-ai-ecommerce-where-it-pays-off",
+      "date": "2026-12-10T09:00:00Z",
+      "featured": true,
+      "categories": [
+        "AI for eCommerce"
+      ],
+      "excerpt": "Skip the chatbot hype. These are the five places AI agents earn their keep on a real store, and the guardrails that keep them safe.",
+      "content": "<p>Most store owners I speak to have tried “AI” once: a chatbot widget that answered nothing useful and got switched off a month later. The problem was never the model. It was giving a general-purpose tool a vague job with no access to the data that matters.</p>\n<p>Agentic AI is different. An agent gets a narrow goal, a set of tools it is allowed to use (your catalog API, your order history, your help-centre articles), and a human checkpoint before anything customer-facing goes live.</p>\n<h2>1. Catalog enrichment</h2>\n<p>Thin product pages cost you rankings and conversions. An agent can read specs, supplier PDFs and reviews, then draft descriptions, attributes and alt text in your brand voice. Your team approves in bulk. This is usually the fastest payback I see, often within the first month.</p>\n<h2>2. Customer service triage</h2>\n<p>“Where is my order?” is still the top ticket for most stores. An agent with read-only order access can answer it instantly, and hand anything unusual to a person with a summary already written.</p>\n<h2>3. Merchandising and search tuning</h2>\n<p>Agents can review zero-result searches every night, propose synonyms and redirects, and flag products that get clicks but no add-to-carts.</p>\n<h2>4. Operations reporting</h2>\n<p>Instead of another dashboard nobody opens, a weekly agent-written brief: what changed, why, and what to do next, grounded in your actual numbers.</p>\n<h2>5. Developer workflows</h2>\n<p>This is where I spend most of my own time. With Claude Code and well-built skills, routine Magento and BigCommerce work such as module scaffolding, upgrade fixes, test coverage and code review happens faster and more consistently, with an engineer approving every change.</p>\n<h2>The guardrails that matter</h2>\n<ul>\n<li><strong>Least privilege:</strong> read-only by default, writes behind explicit scopes.</li>\n<li><strong>Human approval</strong> for anything a customer will see.</li>\n<li><strong>Audit logs</strong> for every action an agent takes.</li>\n<li><strong>Clear success metrics</strong> agreed before you build, not after.</li>\n</ul>\n<p>If you want to know where your store would benefit first, take the <a href=\"/ai-readiness\">60-second AI readiness check</a> or <a href=\"/contact\">tell me about your store</a>.</p>"
+    },
+    {
+      "title": "Hyvä vs Luma in 2027: is the migration worth it?",
+      "slug": "hyva-vs-luma-migration-worth-it",
+      "date": "2026-11-18T09:00:00Z",
+      "featured": false,
+      "categories": [
+        "Magento & Adobe Commerce"
+      ],
+      "excerpt": "What a Hyvä migration really involves, what it costs, and how to tell whether your Magento store will see the speed and conversion gains.",
+      "content": "<p>Luma, Magento’s default theme, ships a lot of JavaScript. Hyvä replaces that front end with Alpine.js and Tailwind CSS, and the difference in Core Web Vitals is usually dramatic.</p>\n<h2>What actually changes</h2>\n<p>Your back end, admin, catalog and checkout logic stay exactly as they are. What changes is the storefront layer: templates, layout XML and any extension that injects front-end code.</p>\n<h2>Where the effort goes</h2>\n<ul>\n<li><strong>Extension compatibility:</strong> check the Hyvä compatibility tracker first. Most popular modules have a compat module; custom ones need porting.</li>\n<li><strong>Checkout:</strong> decide early between Hyvä Checkout and keeping the Luma checkout as a fallback.</li>\n<li><strong>Design parity:</strong> a migration is a good moment to simplify the design rather than rebuild every quirk.</li>\n</ul>\n<h2>When it is worth it</h2>\n<p>If mobile traffic is more than half of your revenue and your Largest Contentful Paint is above 2.5 seconds, the case is usually strong. If you are planning a replatform within a year, it probably is not.</p>\n<h2>How I approach it</h2>\n<p>I start with a short audit: an extension inventory, a performance baseline and a fixed-scope estimate. Then we migrate in stages, measuring before and after so the gains are provable.</p>\n<p><a href=\"/contact?type=Magento\">Ask me for a Hyvä readiness audit</a>.</p>"
+    },
+    {
+      "title": "Replatforming without losing SEO: a field-tested checklist",
+      "slug": "replatforming-without-losing-seo-checklist",
+      "date": "2026-10-28T09:00:00Z",
+      "featured": false,
+      "categories": [
+        "Replatforming"
+      ],
+      "excerpt": "Moving from Magento to BigCommerce, or Shopify to Magento? This is the checklist I use to keep rankings and revenue intact through launch.",
+      "content": "<p>Every replatform carries one big risk that has nothing to do with code: losing the organic traffic you spent years building. Here is the checklist I run on every migration.</p>\n<h2>Before you build</h2>\n<ol>\n<li>Crawl the old site and export every indexable URL, with traffic and revenue per URL from analytics.</li>\n<li>Export backlinks so high-authority URLs get priority in the redirect map.</li>\n<li>Record baseline rankings, Core Web Vitals and conversion rate.</li>\n</ol>\n<h2>During the build</h2>\n<ol>\n<li>Map every old URL to its closest new equivalent. No blanket redirects to the homepage.</li>\n<li>Carry over titles, meta descriptions, headings and structured data.</li>\n<li>Keep URL structures where the new platform allows it.</li>\n</ol>\n<h2>Launch week</h2>\n<ol>\n<li>Serve 301s at the edge so they are instant and survive platform quirks.</li>\n<li>Submit the new XML sitemap and keep the old one available for a few weeks.</li>\n<li>Watch 404s daily and add redirects as they appear.</li>\n</ol>\n<h2>After launch</h2>\n<p>Compare rankings and revenue per landing page against the baseline at weeks 1, 4 and 12. A short dip is normal. A lasting drop means something was missed, and the data will tell you where.</p>\n<p>Planning a move? <a href=\"/contact?type=Replatform\">Let’s talk about your migration</a>.</p>"
+    }
+  ],
+  "pa_client": [
+    {
+      "title": "NIKARCH",
+      "menu_order": 0,
+      "screenshot_file": "clients/nikarch-2880.webp",
+      "meta": {
+        "url": "https://nikarch.in/",
+        "industry": "Architecture & interior design",
+        "summary": "Architecture, interiors and renovation studio in Mohali, with a property desk and Vastu consultations.",
+        "work": "Designed, built and launched the site end to end on Next.js and Sanity; 100 Lighthouse performance on mobile.",
+        "platform": "Next.js + Sanity",
+        "market": "India",
+        "accent": "#2b2118",
+        "featured": "1"
+      }
+    },
+    {
+      "title": "Cloud 10 Beauty",
+      "menu_order": 1,
+      "screenshot_file": "clients/cloud10beauty-2880.webp",
+      "meta": {
+        "url": "https://www.cloud10beauty.com/",
+        "industry": "Beauty retail",
+        "summary": "Multi-brand skincare, makeup, haircare and fragrance retailer shipping worldwide.",
+        "work": "",
+        "platform": "Shopify",
+        "market": "Ireland",
+        "accent": "#111111",
+        "featured": "1"
+      }
+    },
+    {
+      "title": "Önling",
+      "menu_order": 2,
+      "screenshot_file": "clients/oenling-2880.webp",
+      "meta": {
+        "url": "https://int.oenling.com/",
+        "industry": "Knitting yarn & patterns",
+        "summary": "Knitting yarn, kits and patterns from a Danish brand, sold internationally in multiple currencies.",
+        "work": "",
+        "platform": "Shopify",
+        "market": "Denmark · International",
+        "accent": "#4f5d3b",
+        "featured": "1"
+      }
+    },
+    {
+      "title": "B. Happy Peanut Butter",
+      "menu_order": 3,
+      "screenshot_file": "clients/bhappy-2880.webp",
+      "meta": {
+        "url": "https://bhappypeanutbutter.com/",
+        "industry": "Specialty food",
+        "summary": "Honey-roasted peanut butter with mix-ins, plus bundles, gift sets and samplers.",
+        "work": "",
+        "platform": "Shopify",
+        "market": "USA",
+        "accent": "#ef8a4c",
+        "featured": "1"
+      }
+    },
+    {
+      "title": "Rawmio",
+      "menu_order": 4,
+      "screenshot_file": "clients/rawmio-2880.webp",
+      "meta": {
+        "url": "https://rawmio.com/",
+        "industry": "Organic chocolate",
+        "summary": "Organic raw vegan chocolate bars, bonbons, spreads and cacao ingredients.",
+        "work": "",
+        "platform": "Shopify",
+        "market": "USA",
+        "accent": "#6b4a36",
+        "featured": "1"
+      }
+    },
+    {
+      "title": "Windy City Organics",
+      "menu_order": 5,
+      "screenshot_file": "clients/windycityorganics-2880.webp",
+      "meta": {
+        "url": "https://www.windycityorganics.com/",
+        "industry": "Organic superfoods",
+        "summary": "Multi-brand storefront for Rawmio, Dastony, Veggimins, RawGuru and Sunbiotics.",
+        "work": "",
+        "platform": "Shopify",
+        "market": "USA",
+        "accent": "#3c9fd6",
+        "featured": "1"
+      }
+    },
+    {
+      "title": "Dastony",
+      "menu_order": 6,
+      "screenshot_file": "clients/dastony-2880.webp",
+      "meta": {
+        "url": "https://dastony.com/",
+        "industry": "Organic nut butters",
+        "summary": "Organic, stone-ground nut and seed butters, including bundles and bulk sizes.",
+        "work": "",
+        "platform": "Shopify",
+        "market": "USA · Canada",
+        "accent": "#8a6a4e",
+        "featured": "1"
+      }
+    },
+    {
+      "title": "RawGuru",
+      "menu_order": 7,
+      "screenshot_file": "clients/rawguru-2880.webp",
+      "meta": {
+        "url": "https://rawguru.com/",
+        "industry": "Superfoods",
+        "summary": "Organic nuts, seeds, superfood powders, raw ingredients and probiotic products.",
+        "work": "",
+        "platform": "Shopify",
+        "market": "USA",
+        "accent": "#2f7d5b",
+        "featured": ""
+      }
+    },
+    {
+      "title": "Veggimins",
+      "menu_order": 8,
+      "screenshot_file": "clients/veggimins-2880.webp",
+      "meta": {
+        "url": "https://www.veggimins.com/",
+        "industry": "Plant-based supplements",
+        "summary": "Plant-based collagen, skin serums, and vitamin and mushroom supplements.",
+        "work": "",
+        "platform": "Shopify",
+        "market": "USA",
+        "accent": "#0f4a47",
+        "featured": ""
+      }
+    },
+    {
+      "title": "MyGSM",
+      "menu_order": 9,
+      "screenshot_file": "clients/mygsm-2880.webp",
+      "meta": {
+        "url": "https://www.mygsm.me/",
+        "industry": "Consumer electronics",
+        "summary": "Phones, laptops, gaming and accessories across UAE and GCC stores in three languages.",
+        "work": "",
+        "platform": "Magento",
+        "market": "UAE · GCC",
+        "accent": "#0b46c5",
+        "featured": ""
+      }
+    },
+    {
+      "title": "G-SP Electronics",
+      "menu_order": 10,
+      "screenshot_file": "clients/gsp-2880.webp",
+      "meta": {
+        "url": "https://www.g-sp.se/",
+        "industry": "Phones & spare parts",
+        "summary": "Used phones, accessories and spare parts with separate B2B and consumer storefronts.",
+        "work": "",
+        "platform": "Magento",
+        "market": "Sweden · Nordics",
+        "accent": "#f26a21",
+        "featured": ""
+      }
+    }
+  ],
+  "pa_linkedin_post": [
+    {
+      "title": "Adobe Commerce changes how security fixes ship in January 2027",
+      "menu_order": 1,
+      "meta": {
+        "url": "https://www.linkedin.com/feed/update/urn:li:activity:7538233450873585664/",
+        "posted": "2026-12-14",
+        "excerpt": "Monthly cumulative -pN releases through Composer replace isolated patch files. That means a lock file change, a deploy and a regression pass every month. Time your next upgrade end to end: that number is your monthly cost from now on.",
+        "tags": "Adobe Commerce, Magento 2, Security"
+      }
+    },
+    {
+      "title": "BigCommerce merchants can now take orders inside Google AI Mode and Gemini",
+      "menu_order": 2,
+      "meta": {
+        "url": "https://www.linkedin.com/feed/update/urn:li:activity:7537104605386547200/",
+        "posted": "2026-12-11",
+        "excerpt": "Where BigCommerce, Shopify, Adobe Commerce and Magento Open Source stand on agentic checkout. My read for 2027: don't replatform for it. An agent can only sell what your catalog describes well.",
+        "tags": "Agentic commerce, BigCommerce, Shopify"
+      }
+    },
+    {
+      "title": "If your coding agent got worse at BigCommerce this week, check the plumbing",
+      "menu_order": 3,
+      "meta": {
+        "url": "https://www.linkedin.com/feed/update/urn:li:activity:7536776200241913856/",
+        "posted": "2026-12-10",
+        "excerpt": "The BigCommerce docs MCP server moved and the old URL doesn't redirect. In an AI-native workflow, MCP endpoints and spec URLs are dependencies, and they deserve the same care as composer.json.",
+        "tags": "MCP, AI engineering, BigCommerce"
+      }
+    },
+    {
+      "title": "Execution is becoming cheap. Judgment is becoming priceless.",
+      "menu_order": 4,
+      "meta": {
+        "url": "https://www.linkedin.com/feed/update/urn:li:activity:7531920998367920128/",
+        "posted": "2026-11-27",
+        "excerpt": "AI will take the predictable work. The edge moves to asking better questions, knowing what good looks like and deciding what not to do. Combine that with AI and you don't get slightly more productive.",
+        "tags": "AI, Leadership"
+      }
+    }
+  ]
+}

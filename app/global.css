@@ -1,0 +1,141 @@
+@custom-media --mediaDesktop (max-width: 2080px);
+@custom-media --mediaLaptop (max-width: 1680px);
+@custom-media --mediaTablet (max-width: 1040px);
+@custom-media --mediaMobile (max-width: 696px);
+@custom-media --mediaMobileLS (max-height: 696px);
+@custom-media --mediaMobileS (max-width: 400px);
+@custom-media --mediaUseMotion (prefers-reduced-motion: no-preference);
+@custom-media --mediaReduceMotion (prefers-reduced-motion: reduce);
+@custom-media --mediaTouch (pointer: coarse);
+@custom-media --mediaNoTouch (pointer: fine);
+
+/* The hue every card shadow is tinted with; it cycles slowly through the rainbow. */
+@property --glowHue {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 330deg;
+}
+
+@keyframes glowCycle {
+  to {
+    --glowHue: 690deg;
+  }
+}
+
+@layer base {
+  /* Emphasis reads in the brand blue gradient everywhere; components can refine it. */
+  em {
+    background: var(--textGradient);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-inline-end: 0.04em;
+    background-size: 200% 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    em {
+      animation: rainbowShift 9s ease-in-out infinite alternate;
+    }
+
+    /* Stepped (about four changes a second) so whole-page restyles stay cheap. */
+    body {
+      animation: glowCycle 18s steps(72) infinite;
+    }
+  }
+
+  @keyframes rainbowShift {
+    from {
+      background-position: 0% 50%;
+    }
+
+    to {
+      background-position: 100% 50%;
+    }
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--rainbow2) 30%, transparent);
+    color: var(--textTitle);
+  }
+
+  :root {
+    --mobileNavOffset: calc(var(--spaceOuter) * 2 + var(--space2XL));
+  }
+
+  html, body {
+    font-family: var(--fontStack);
+    font-weight: var(--fontWeightRegular);
+    background-color: var(--background);
+    transition: var(--durationM) ease;
+    transition-property: background, opacity;
+    color: var(--textBody);
+    width: 100%;
+    overflow-x: clip;
+    opacity: 1;
+    font-optical-sizing: auto;
+    font-feature-settings: 'ss01', 'cv11';
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  :where(code, pre) {
+    font-family: var(--monoFontStack);
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--onAccent);
+  }
+
+  :focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  @keyframes fade-in {
+    0% {
+      opacity: 0;
+    }
+
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes reveal {
+    0% {
+      transform: scale3d(0, 1, 1);
+      transform-origin: left;
+    }
+
+    50% {
+      transform: scale3d(1, 1, 1);
+      transform-origin: left;
+    }
+
+    51% {
+      transform: scale3d(1, 1, 1);
+      transform-origin: right;
+    }
+
+    100% {
+      transform: scale3d(0, 1, 1);
+      transform-origin: right;
+    }
+  }
+}

@@ -1,95 +1,98 @@
 import { VisuallyHidden } from '~/components/visually-hidden';
-import { useReducedMotion, useSpring } from 'framer-motion';
 import { memo, useEffect, useRef } from 'react';
-import { delay } from '~/utils/delay';
 import { classes } from '~/utils/style';
 import styles from './decoder-text.module.css';
 
-// prettier-ignore
-const glyphs = [
-  'ア', 'イ', 'ウ', 'エ', 'オ',
-  'カ', 'キ', 'ク', 'ケ', 'コ',
-  'サ', 'シ', 'ス', 'セ', 'ソ',
-  'タ', 'チ', 'ツ', 'テ', 'ト',
-  'ナ', 'ニ', 'ヌ', 'ネ', 'ノ',
-  'ハ', 'ヒ', 'フ', 'ヘ', 'ホ',
-  'マ', 'ミ', 'ム', 'メ', 'モ',
-  'ヤ', 'ユ', 'ヨ', 'ー',
-  'ラ', 'リ', 'ル', 'レ', 'ロ',
-  'ワ', 'ヰ', 'ヱ', 'ヲ', 'ン',
-  'ガ', 'ギ', 'グ', 'ゲ', 'ゴ',
-  'ザ', 'ジ', 'ズ', 'ゼ', 'ゾ',
-  'ダ', 'ヂ', 'ヅ', 'デ', 'ド',
-  'バ', 'ビ', 'ブ', 'ベ', 'ボ',
-  'パ', 'ピ', 'プ', 'ペ', 'ポ',
-];
+// Code-flavoured glyphs for the scramble effect (no extra font needed).
+const glyphs = '01ABCDEFGHJKLMNPQRSTUVWXYZ<>/{}[]#$%&*+=?'.split('');
 
 const CharType = {
   Glyph: 'glyph',
   Value: 'value',
 };
 
-function shuffle(content, output, position) {
+export function shuffle(content, output, position) {
   return content.map((value, index) => {
     if (index < position) {
       return { type: CharType.Value, value };
     }
 
+    const randomGlyph = () => glyphs[Math.floor(Math.random() * glyphs.length)];
     if (position % 1 < 0.5) {
-      const rand = Math.floor(Math.random() * glyphs.length);
-      return { type: CharType.Glyph, value: glyphs[rand] };
+      return { type: CharType.Glyph, value: randomGlyph() };
     }
 
-    return { type: CharType.Glyph, value: output[index].value };
+    // The previous frame can be shorter than the text (first frame, or text changed), so fall back to a glyph.
+    return { type: CharType.Glyph, value: output[index]?.value ?? randomGlyph() };
   });
 }
 
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Scrambles from code glyphs into `text`. Runs a short, fixed-length rAF loop and then goes idle,
+ * updating only textContent (no innerHTML), so it's cheap and safe with CMS-provided text.
+ */
 export const DecoderText = memo(
-  ({ text, start = true, delay: startDelay = 0, className, ...rest }) => {
-    const output = useRef([{ type: CharType.Glyph, value: '' }]);
+  ({ text, start = true, delay: startDelay = 0, duration, className, ...rest }) => {
     const container = useRef();
-    const reduceMotion = useReducedMotion();
-    const decoderSpring = useSpring(0, { stiffness: 8, damping: 5 });
 
     useEffect(() => {
-      const containerInstance = container.current;
-      const content = text.split('');
-      let animation;
+      const root = container.current;
+      if (!root) return;
+      const content = String(text).split('');
+      root.replaceChildren(
+        ...content.map(() => {
+          const span = document.createElement('span');
+          span.className = styles[CharType.Glyph];
+          return span;
+        })
+      );
+      const spans = [...root.children];
+      let output = [];
 
-      const renderOutput = () => {
-        const characterMap = output.current.map(item => {
-          return `<span class="${styles[item.type]}">${item.value}</span>`;
+      const paint = items => {
+        items.forEach((item, index) => {
+          const span = spans[index];
+          if (span.textContent !== item.value) span.textContent = item.value;
+          const cls = styles[item.type];
+          if (span.className !== cls) span.className = cls;
         });
-
-        containerInstance.innerHTML = characterMap.join('');
       };
 
-      const unsubscribeSpring = decoderSpring.on('change', value => {
-        output.current = shuffle(content, output.current, value);
-        renderOutput();
-      });
+      if (prefersReducedMotion() || !start) {
+        if (prefersReducedMotion()) paint(content.map(value => ({ type: CharType.Value, value })));
+        return;
+      }
 
-      const startSpring = async () => {
-        await delay(startDelay);
-        decoderSpring.set(content.length);
+      const total = duration ?? 600 + content.length * 30;
+      let raf = 0;
+      let begin = 0;
+      let lastPaint = 0;
+
+      const step = now => {
+        begin ||= now;
+        const progress = Math.min((now - begin) / total, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        // ~30fps is plenty for a scramble and halves the work.
+        if (now - lastPaint > 32 || progress === 1) {
+          output = shuffle(content, output, progress === 1 ? content.length : eased * content.length);
+          paint(output);
+          lastPaint = now;
+        }
+        if (progress < 1) raf = requestAnimationFrame(step);
       };
 
-      if (start && !animation && !reduceMotion) {
-        startSpring();
-      }
-
-      if (reduceMotion) {
-        output.current = content.map((value, index) => ({
-          type: CharType.Value,
-          value: content[index],
-        }));
-        renderOutput();
-      }
+      const timer = setTimeout(() => {
+        raf = requestAnimationFrame(step);
+      }, startDelay);
 
       return () => {
-        unsubscribeSpring?.();
+        clearTimeout(timer);
+        cancelAnimationFrame(raf);
       };
-    }, [decoderSpring, reduceMotion, start, startDelay, text]);
+    }, [duration, start, startDelay, text]);
 
     return (
       <span className={classes(styles.text, className)} {...rest}>

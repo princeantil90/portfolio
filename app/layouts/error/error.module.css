@@ -1,223 +1,80 @@
-@layer layout {
-  .page {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    height: 100vh;
-    padding-left: 140px;
+.page {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spaceL);
+  min-height: 86svh;
+  padding: calc(120px + env(safe-area-inset-top)) var(--spaceOuter) var(--space3XL);
+  text-align: center;
+  overflow: hidden;
+}
 
-    @media (--mediaTablet) {
-      padding-top: 80px;
-      padding-bottom: 80px;
-      padding-left: 80px;
-      grid-template-columns: 100%;
-      min-height: 100vh;
-      height: auto;
-    }
+.glow {
+  position: absolute;
+  inset: 10% 10% auto;
+  height: 60%;
+  z-index: -1;
+  background: radial-gradient(50% 60% at 50% 40%, var(--glow), transparent 70%);
+  filter: blur(20px);
+}
 
-    @media (--mediaMobile) {
-      padding-left: 0;
-    }
-  }
+.code {
+  font-size: clamp(6rem, 3rem + 14vw, 14rem);
+  font-weight: var(--fontWeightMedium);
+  letter-spacing: -0.07em;
+  line-height: 0.9;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
-  .videoContainer {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    position: relative;
-    border: var(--space3XL) solid transparent;
+.title {
+  max-width: 18ch;
+  letter-spacing: -0.04em;
+}
 
-    @media (--mediaLaptop) {
-      border-width: var(--spaceL);
-    }
+.body {
+  max-width: 560px;
+  color: var(--textBody);
+}
 
-    @media (--mediaTablet) {
-      border-width: var(--space4XL);
-    }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spaceM);
+  margin-top: var(--spaceS);
+}
 
-    @media (--mediaMobile) {
-      min-height: 240px;
-      grid-row: 1;
-      border-width: var(--spaceOuter);
-      border-top: 0;
-    }
-  }
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spaceS);
+  margin-top: var(--spaceXL);
 
-  .video {
-    --clip-size: 128px;
-
-    object-fit: cover;
-    width: 100%;
-    height: 100%;
-    position: relative;
-    opacity: 0;
-    transition-property: opacity;
-    transition-delay: 0.8s;
-    transition-duration: var(--durationXL);
-    clip-path: polygon(
-      0 0,
-      calc(100% - var(--clip-size)) 0,
-      100% var(--clip-size),
-      100% 100%,
-      0 100%
-    );
-
-    @media (--mediaTablet) {
-      --clip-size: 64px;
-    }
-
-    @media (--mediaMobile) {
-      left: 0;
-      clip-path: none;
-    }
-
-    &[data-visible='true'] {
-      opacity: 1;
-    }
-  }
-
-  .credit {
-    color: color-mix(in lab, var(--white) 40%, transparent);
-    background: color-mix(in lab, var(--black) 60%, transparent);
-    padding: var(--spaceXS) var(--spaceS);
+  & a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spaceS);
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
     font-size: var(--fontSizeBodyS);
-    position: absolute;
-    bottom: var(--spaceS);
-    left: var(--spaceS);
-    transform: none;
+    color: var(--textBody);
     text-decoration: none;
-    transition: opacity var(--durationM) ease var(--durationXL),
-      color var(--durationM) ease;
-    opacity: 0;
 
-    &:hover,
-    &:focus {
-      color: var(--white);
+    &:hover {
+      border-color: var(--accent);
+      color: var(--textTitle);
     }
 
-    &[data-visible='true'] {
-      opacity: 1;
-    }
-  }
-
-  .details {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 var(--spaceXL);
-    height: 100%;
-
-    @media (--mediaMobile) {
-      grid-row: 2;
-      padding: 0 var(--spaceOuter);
-    }
-  }
-
-  .text {
-    display: flex;
-    flex-direction: column;
-    max-width: 480px;
-    width: 100%;
-  }
-
-  .title,
-  .titleFlatline {
-    margin-bottom: var(--spaceM);
-    transition-property: opacity;
-    transition-timing-function: var(--bezierFastoutSlowin);
-    transition-duration: var(--durationXL);
-    transition-delay: 0.1s;
-    opacity: 0;
-
-    @media (--mediaUseMotion) {
-      transition-property: transform, opacity;
-      transform: translate3d(0, var(--spaceL), 0);
-    }
-
-    &[data-visible='true'] {
-      transform: none;
-      opacity: 1;
-    }
-  }
-
-  .titleFlatline {
-    color: var(--primary);
-    display: flex;
-    align-items: center;
-    gap: var(--spaceM);
-    white-space: nowrap;
-
-    svg {
-      flex: 0 0 auto;
-      color: var(--accent);
-    }
-  }
-
-  .subheading {
-    padding-bottom: var(--spaceL);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: color-mix(in lab, var(--text) 40%, transparent);
-    transition-property: opacity;
-    transition-timing-function: var(--bezierFastoutSlowin);
-    transition-duration: var(--durationXL);
-    transition-delay: 0.2s;
-    opacity: 0;
-    max-width: 100%;
-    white-space: nowrap;
-    overflow: hidden;
-    flex: 0 0 auto;
-
-    @media (--mediaMobile) {
-      font-size: calc((18 / 16) * 1rem);
-    }
-
-    @media (--mediaUseMotion) {
-      transition-property: transform, opacity;
-      transform: translate3d(0, var(--spaceL), 0);
-    }
-
-    &[data-visible='true'] {
-      transform: none;
-      opacity: 1;
-    }
-  }
-
-  .description {
-    padding-bottom: var(--spaceL);
-    transition-property: opacity;
-    transition-timing-function: var(--bezierFastoutSlowin);
-    transition-duration: var(--durationXL);
-    transition-delay: 0.3s;
-    opacity: 0;
-
-    @media (--mediaUseMotion) {
-      transition-property: transform, opacity;
-      transform: translate3d(0, var(--spaceL), 0);
-    }
-
-    &[data-visible='true'] {
-      transform: none;
-      opacity: 1;
-    }
-  }
-
-  .button {
-    transition-property: opacity;
-    transition-timing-function: var(--bezierFastoutSlowin);
-    transition-duration: var(--durationXL);
-    transition-delay: var(--durationM);
-    opacity: 0;
-    align-self: flex-start;
-    padding-left: var(--spaceXXS);
-
-    @media (--mediaUseMotion) {
-      transition-property: transform, opacity;
-      transform: translate3d(0, var(--spaceL), 0);
-    }
-
-    &[data-visible='true'] {
-      transform: none;
-      opacity: 1;
+    & svg {
+      color: var(--accentText);
     }
   }
 }

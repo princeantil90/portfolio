@@ -1,16 +1,11 @@
-import { useRouteError } from '@remix-run/react';
-import { Error } from '~/layouts/error';
-
 export async function loader() {
-  throw new Response(null, { status: 404, statusText: 'Not found' });
+  throw new Response('Not found', { status: 404 });
 }
 
-export const meta = () => {
-  return [{ title: '404 | Redacted' }];
-};
+export const meta = () => [{ title: 'Page not found' }, { name: 'robots', content: 'noindex' }];
 
-export function ErrorBoundary() {
-  const error = useRouteError();
-
-  return <Error error={error} />;
+export default function NotFound() {
+  return null;
 }
+
+export { RouteError as ErrorBoundary } from '~/layouts/error';

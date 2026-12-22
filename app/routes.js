@@ -1,0 +1,27 @@
+import { index, route } from '@react-router/dev/routes';
+
+export default [
+  index('routes/home/route.js'),
+  route('projects/:slug', 'routes/project/route.jsx'),
+  route('services', 'routes/services/route.jsx'),
+  route('ai', 'routes/ai/route.jsx'),
+  route('work', 'routes/work/route.jsx'),
+  route('labs', 'routes/labs/route.jsx'),
+  route('about', 'routes/about/route.jsx'),
+  route('certifications', 'routes/certifications/route.jsx'),
+  route('insights', 'routes/articles/route.jsx'),
+  route('insights/:slug', 'routes/article/route.jsx'),
+  route('articles', 'routes/insights-redirect.js', { id: 'articles-redirect' }),
+  route('articles/:slug', 'routes/insights-redirect.js', { id: 'article-redirect' }),
+  route('contact', 'routes/contact/route.js'),
+  route('ai-readiness', 'routes/ai-readiness/route.jsx'),
+  route('api/set-theme', 'routes/api.set-theme.js'),
+  route('api/revalidate', 'routes/api.revalidate.js'),
+  route('sitemap.xml', 'routes/sitemap[.]xml.js'),
+  route('robots.txt', 'routes/robots[.]txt.js'),
+  route('rss.xml', 'routes/rss[.]xml.js'),
+  route('llms.txt', 'routes/llms[.]txt.js'),
+  route('manifest.webmanifest', 'routes/manifest[.]webmanifest.js'),
+  route(':slug', 'routes/page/route.jsx'),
+  route('*', 'routes/$.jsx'),
+];

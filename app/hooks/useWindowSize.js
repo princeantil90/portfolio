@@ -19,7 +19,6 @@ export function useWindowSize() {
 
     // Clean up after ourselves
     document.documentElement.removeChild(ruler);
-    ruler = null;
   }, []);
 
   // Get the actual height on iOS Safari

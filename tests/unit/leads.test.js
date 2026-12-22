@@ -1,0 +1,151 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import seed from '../../wordpress/pa-headless/seed/seed.json';
+import { clearMemory } from '~/lib/cms.server';
+import { flushPendingLeads, formToken, readFormStart, submitLead } from '~/lib/leads.server';
+import { seedToSite } from '~/lib/seed-adapter';
+import { verify } from '~/lib/security.server';
+import { memoryKV, SECRET } from './helpers';
+
+const NOW = Date.now();
+
+function makeEnv(overrides = {}) {
+  const CONTENT = memoryKV({ 'cms:site': JSON.stringify(seedToSite(seed)) });
+  return { CONTENT, CMS_URL: 'https://cms.test', PA_SHARED_SECRET: SECRET, CMS_ALLOW_SEED: 'false', ...overrides };
+}
+
+async function makeRequest(env, fields = {}, { ip = '203.0.113.9', startedAgo = 15_000 } = {}) {
+  const body = new URLSearchParams({
+    name: 'Ada Lovelace',
+    email: 'ada@example.com',
+    message: 'We want AI catalog enrichment for 40k SKUs on Adobe Commerce.',
+    consent: 'on',
+    t: await formToken(env, NOW - startedAgo),
+    'cf-turnstile-response': 'token',
+    utm: JSON.stringify({ utm_source: 'linkedin' }),
+    ...fields,
+  });
+  return new Request('https://site.test/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': ip },
+    body,
+  });
+}
+
+const okFetch = () => vi.fn().mockResolvedValue(new Response('{}', { status: 201 }));
+
+beforeEach(() => clearMemory());
+
+describe('form timer token', () => {
+  it('cannot be forged or replayed from the future', async () => {
+    const env = makeEnv();
+    const token = await formToken(env, NOW - 5000);
+    expect(await readFormStart(env, token, NOW)).toBe(NOW - 5000);
+    const [ts, mac] = token.split('.');
+    expect(await readFormStart(env, `${Number(ts) - 60_000}.${mac}`, NOW)).toBeNull(); // forged earlier time
+    expect(await readFormStart(env, ts, NOW)).toBeNull(); // missing signature
+    expect(await readFormStart(env, await formToken(env, NOW + 60_000), NOW)).toBeNull(); // future
+    expect(await readFormStart(env, await formToken(env, NOW - 2 * 86_400_000), NOW)).toBeNull(); // too old
+  });
+});
+
+describe('submitLead', () => {
+  it('forwards a valid lead to WordPress with a verifiable signature', async () => {
+    const env = makeEnv();
+    const fetchImpl = okFetch();
+    const res = await submitLead({ request: await makeRequest(env), env, fetchImpl, now: NOW });
+    expect(res).toEqual({ status: 200, body: { ok: true } });
+    const [url, init] = fetchImpl.mock.calls.at(-1);
+    expect(url).toBe('https://cms.test/wp-json/pa/v1/leads');
+    const valid = await verify(SECRET, init.headers['X-PA-Timestamp'], init.body, init.headers['X-PA-Signature'], NOW);
+    expect(valid).toBe(true);
+    const payload = JSON.parse(init.body);
+    expect(payload).toMatchObject({ name: 'Ada Lovelace', email: 'ada@example.com', utm: { utm_source: 'linkedin' } });
+  });
+
+  it('silently drops honeypot hits without contacting WordPress', async () => {
+    const env = makeEnv();
+    const fetchImpl = okFetch();
+    const res = await submitLead({ request: await makeRequest(env, { fax: 'spam' }), env, fetchImpl, now: NOW });
+    expect(res.body.ok).toBe(true);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('silently drops instant (scripted) submissions', async () => {
+    const env = makeEnv();
+    const fetchImpl = okFetch();
+    const res = await submitLead({ request: await makeRequest(env, {}, { startedAgo: 200 }), env, fetchImpl, now: NOW });
+    expect(res.body.ok).toBe(true);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('asks a human with an expired form to resend instead of losing the lead', async () => {
+    const env = makeEnv();
+    const fetchImpl = okFetch();
+    const res = await submitLead({ request: await makeRequest(env, { t: 'garbage' }), env, fetchImpl, now: NOW });
+    expect(res.status).toBe(400);
+    expect(res.body.formError).toMatch(/expired/);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('rate-limits floods from one IP (bot attack)', async () => {
+    const env = makeEnv();
+    const fetchImpl = okFetch();
+    const statuses = [];
+    for (let i = 0; i < 7; i++) {
+      statuses.push((await submitLead({ request: await makeRequest(env), env, fetchImpl, now: NOW })).status);
+    }
+    expect(statuses.slice(0, 5)).toEqual([200, 200, 200, 200, 200]);
+    expect(statuses.slice(5)).toEqual([429, 429]);
+    // A different visitor is unaffected.
+    const other = await submitLead({ request: await makeRequest(env, {}, { ip: '198.51.100.7' }), env, fetchImpl, now: NOW });
+    expect(other.status).toBe(200);
+  });
+
+  it('does not store raw IP addresses in rate-limit keys', async () => {
+    const env = makeEnv();
+    await submitLead({ request: await makeRequest(env), env, fetchImpl: okFetch(), now: NOW });
+    const keys = [...env.CONTENT.store.keys()].join(' ');
+    expect(keys).not.toContain('203.0.113.9');
+  });
+
+  it('rejects oversized bodies', async () => {
+    const env = makeEnv();
+    const res = await submitLead({ request: await makeRequest(env, { message: 'x'.repeat(30_000) }), env, fetchImpl: okFetch(), now: NOW });
+    expect(res.status).toBe(413);
+  });
+
+  it('requires Turnstile when configured', async () => {
+    const env = makeEnv({ TURNSTILE_SECRET_KEY: 'secret' });
+    const fetchImpl = vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: false })));
+    const res = await submitLead({ request: await makeRequest(env), env, fetchImpl, now: NOW });
+    expect(res.status).toBe(400);
+    expect(fetchImpl).toHaveBeenCalledTimes(1); // only the Turnstile check, nothing forwarded
+  });
+
+  it('returns field errors for invalid input', async () => {
+    const env = makeEnv();
+    const res = await submitLead({ request: await makeRequest(env, { email: 'nope' }), env, fetchImpl: okFetch(), now: NOW });
+    expect(res.status).toBe(422);
+    expect(res.body.errors.email).toBeTruthy();
+  });
+
+  it('queues the lead when WordPress is down and re-sends it later', async () => {
+    const env = makeEnv();
+    const down = vi.fn().mockResolvedValue(new Response('fail', { status: 503 }));
+    const res = await submitLead({ request: await makeRequest(env), env, fetchImpl: down, now: NOW });
+    expect(res.body.ok).toBe(true);
+    const pending = () => [...env.CONTENT.store.keys()].filter(k => k.startsWith('lead:pending:'));
+    expect(pending()).toHaveLength(1);
+
+    const up = okFetch();
+    expect(await flushPendingLeads(env, up)).toBe(1);
+    expect(pending()).toHaveLength(0);
+    expect(JSON.parse(up.mock.calls[0][1].body).email).toBe('ada@example.com');
+  });
+
+  it('rejects non-POST methods', async () => {
+    const env = makeEnv();
+    const res = await submitLead({ request: new Request('https://site.test/contact'), env, now: NOW });
+    expect(res.status).toBe(405);
+  });
+});

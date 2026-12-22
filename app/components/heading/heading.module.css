@@ -2,9 +2,25 @@
   .heading {
     line-height: var(--lineHeightTitle);
     color: var(--textTitle);
+    text-wrap: balance;
+
+    & em {
+      font-family: var(--serifFontStack);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      padding-inline-end: 0.04em;
+      background: var(--textGradient);
+      background-size: 200% 100%;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
 
     &[data-level='0'] {
-      letter-spacing: -0.05em;
+      letter-spacing: -0.045em;
       font-size: var(--fontSizeH0);
     }
 

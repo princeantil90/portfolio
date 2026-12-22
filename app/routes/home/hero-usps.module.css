@@ -1,0 +1,243 @@
+/* ---------- B: big numbers, in the open space under the statement ---------- */
+.stats {
+  position: absolute;
+  z-index: 3;
+  left: var(--pad);
+  top: calc(34vh + 150px);
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 28px;
+  margin: 0;
+
+  /* Phones: the portrait fills the screen, so the figures sit on the coat in a frosted panel. */
+  @media (--mediaMobile) {
+    top: auto;
+    bottom: calc(5vh + 150px);
+    right: var(--pad);
+    gap: 14px;
+    padding: 12px 14px 14px;
+    border-radius: 16px;
+    background: color-mix(in oklab, var(--background) 74%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: var(--shadowGlow);
+  }
+}
+
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid transparent;
+  border-image: var(--rainbow) 1;
+
+  & dd {
+    margin: 0;
+    font-size: clamp(40px, 3.6vw, 60px);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+    background: var(--textGradient);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  & dt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 15ch;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--soft);
+  }
+
+  & svg,
+  & img {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--ink);
+  }
+
+  @media (--mediaMobile) {
+    & dd {
+      font-size: 34px;
+    }
+
+    & dt {
+      font-size: 11px;
+    }
+  }
+}
+
+/* Each figure takes its own slice of the rainbow. */
+.stat:nth-child(2) dd {
+  background-position: 50% 0;
+}
+
+.stat:nth-child(3) dd {
+  background-position: 100% 0;
+}
+
+/* ---------- C: the live proof line above the name ---------- */
+.reel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  @media (--mediaMobile) {
+    gap: 8px;
+  }
+
+  margin-bottom: 12px;
+
+  & ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 9px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: color-mix(in oklab, var(--background) 70%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadowGlow);
+
+  & svg,
+  & img {
+    width: 20px;
+    height: 20px;
+    color: var(--ink);
+  }
+
+  & b {
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  @media (--mediaMobile) {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 7px;
+
+    & svg:nth-child(n + 2),
+    & img:nth-child(n + 2) {
+      display: none;
+    }
+
+    & svg,
+    & img {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+.window {
+  --h: 1.25em;
+
+  display: block;
+  height: var(--h);
+  overflow: hidden;
+  font-size: clamp(20px, 2vw, 30px);
+
+  @media (--mediaMobile) {
+    font-size: 17px;
+  }
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.track {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--n) * var(--h) * -1));
+
+  & span {
+    display: block;
+    height: var(--h);
+    line-height: var(--h);
+    white-space: nowrap;
+    width: fit-content;
+    background: var(--textGradient);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  @media (--mediaUseMotion) {
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+.pause {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--background) 70%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+
+  & svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
+@media (--mediaUseMotion) {
+  .stats {
+    animation: uspIn 0.8s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .reel {
+    animation: uspIn 0.8s 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@keyframes uspIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

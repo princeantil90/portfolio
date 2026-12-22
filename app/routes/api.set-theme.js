@@ -1,30 +1,17 @@
-import { json, createCookieSessionStorage } from '@remix-run/cloudflare';
+import { data } from 'react-router';
+import { THEMES, themeCookie } from '~/lib/theme.server';
 
-export async function action({ request, context }) {
+export async function action({ request }) {
   const formData = await request.formData();
-  const theme = formData.get('theme');
+  const theme = String(formData.get('theme'));
+  if (!THEMES.includes(theme)) {
+    return data({ ok: false }, { status: 400 });
+  }
+  const secure = new URL(request.url).protocol === 'https:';
+  // The page keeps showing this choice without reloading the root data (see root shouldRevalidate).
+  return data({ ok: true, theme }, { headers: { 'Set-Cookie': themeCookie(theme, secure) } });
+}
 
-  const { getSession, commitSession } = createCookieSessionStorage({
-    cookie: {
-      name: '__session',
-      httpOnly: true,
-      maxAge: 604_800,
-      path: '/',
-      sameSite: 'lax',
-      secrets: [context.cloudflare.env.SESSION_SECRET || ' '],
-      secure: true,
-    },
-  });
-
-  const session = await getSession(request.headers.get('Cookie'));
-  session.set('theme', theme);
-
-  return json(
-    { status: 'success' },
-    {
-      headers: {
-        'Set-Cookie': await commitSession(session),
-      },
-    }
-  );
+export function loader() {
+  throw new Response('Method not allowed', { status: 405 });
 }

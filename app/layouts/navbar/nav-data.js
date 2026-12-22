@@ -1,38 +1,16 @@
-import config from '~/config.json';
+const ICONS = {
+  linkedin: 'linkedin',
+  github: 'github',
+  x: 'x',
+  twitter: 'x',
+  youtube: 'youtube',
+  instagram: 'instagram',
+  whatsapp: 'whatsapp',
+  google: 'map-pin',
+};
 
-export const navLinks = [
-  {
-    label: 'Projects',
-    pathname: '/#project-1',
-  },
-  {
-    label: 'Details',
-    pathname: '/#details',
-  },
-  {
-    label: 'Articles',
-    pathname: '/articles',
-  },
-  {
-    label: 'Contact',
-    pathname: '/contact',
-  },
-];
-
-export const socialLinks = [
-  {
-    label: 'Bluesky',
-    url: `https://bsky.app/profile/${config.bluesky}`,
-    icon: 'bluesky',
-  },
-  {
-    label: 'Figma',
-    url: `https://www.figma.com/${config.figma}`,
-    icon: 'figma',
-  },
-  {
-    label: 'Github',
-    url: `https://github.com/${config.github}`,
-    icon: 'github',
-  },
-];
+/** Map a social profile label from the CMS (e.g. "LinkedIn") to an icon. */
+export function socialIcon(label = '') {
+  const key = label.toLowerCase().replace(/[^a-z]/g, '');
+  return ICONS[key] ?? 'link';
+}

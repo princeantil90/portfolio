@@ -1,28 +1,31 @@
+# Static files served directly by Cloudflare Pages. HTML and API responses get their
+# headers from app/entry.server.jsx instead.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Frame-Options: DENY
+  Cross-Origin-Resource-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+# Fingerprinted build output: cache forever.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/showcase/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
 /favicon.ico
-  Cache-Control: public, max-age=3600, s-maxage=3600
+  Cache-Control: public, max-age=86400
 /favicon.svg
-  Cache-Control: public, max-age=3600, s-maxage=3600
-/icon-256.png
-  Cache-Control: public, max-age=3600, s-maxage=3600
-/icon-512.png
-  Cache-Control: public, max-age=3600, s-maxage=3600
-/shortcut.png
-  Cache-Control: public, max-age=3600, s-maxage=3600
-/*.css
-  Cache-Control: public, max-age=31536000, immutable
-/*.woff2
-  Cache-Control: public, max-age=31536000, immutable
-/*.glb
-  Cache-Control: public, max-age=31536000, immutable
-/*.svg
-  Cache-Control: public, max-age=31536000, immutable
-/*.jpg
-  Cache-Control: public, max-age=31536000, immutable
-/*.png
-  Cache-Control: public, max-age=31536000, immutable
-/*.js
-  Cache-Control: public, max-age=31536000, immutable
-/*.wasm
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400
+/apple-touch-icon.png
+  Cache-Control: public, max-age=86400
+/icon-*.png
+  Cache-Control: public, max-age=86400
+/og.png
+  Cache-Control: public, max-age=86400
+
 https://:project.pages.dev/*
   X-Robots-Tag: noindex

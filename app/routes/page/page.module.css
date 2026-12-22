@@ -1,0 +1,33 @@
+.page {
+  padding-top: calc(140px + env(safe-area-inset-top));
+  padding-bottom: var(--space4XL);
+
+  @media (--mediaTablet) {
+    padding-top: calc(112px + env(safe-area-inset-top));
+  }
+}
+
+.header,
+.prose {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spaceM);
+  margin-bottom: var(--space2XL);
+  padding-bottom: var(--spaceXL);
+  border-bottom: 1px solid var(--border);
+}
+
+.title {
+  font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.6rem);
+  letter-spacing: -0.04em;
+}
+
+.updated {
+  font-size: var(--fontSizeBodyS);
+  color: var(--textLight);
+}

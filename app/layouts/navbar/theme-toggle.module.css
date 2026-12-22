@@ -1,97 +1,69 @@
-@layer layout {
-  .toggle {
-    --offset: 6px;
-    --inset: calc(var(--spaceOuter) - var(--offset));
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 64px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--borderStrong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
 
-    position: fixed;
-    z-index: var(--zIndex4);
-    top: var(--inset);
-    right: var(--inset);
-    transform: translate3d(0, 0, 0);
+  &:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+}
 
-    @media (--mediaMobile), (--mediaMobileLS) {
-      &:not([data-mobile='true']) {
-        display: none;
-      }
-    }
+.knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--background);
+  transition: translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 
-    &[data-mobile='true'] {
-      --offset: var(--spaceXS);
-      --inset: calc(var(--spaceXL) - var(--offset));
+  & svg {
+    width: 14px;
+    height: 14px;
+  }
+}
 
-      top: unset;
-      bottom: var(--inset);
-      margin-top: 0;
-      margin-right: 0;
-    }
+/* Off (light): knob on the right with a sun. On (dark): knob on the left with a moon. */
+.switch[aria-checked='false'] .knob {
+  translate: 30px 0;
+}
+
+.sun,
+.switch[aria-checked='false'] .moon {
+  display: none;
+}
+
+.switch[aria-checked='false'] .sun {
+  display: block;
+}
+
+/* Circle wipe, only while the theme is switching (page navigations keep their own transition). */
+:global(html[data-theme-switch])::view-transition-old(root) {
+  animation: none;
+}
+
+:global(html[data-theme-switch])::view-transition-new(root) {
+  animation: themeWipe 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes themeWipe {
+  from {
+    clip-path: circle(0 at var(--wipeX, 90%) var(--wipeY, 4%));
   }
 
-  .circle {
-    fill: currentColor;
-    transform: scale(0.6);
-    transform-origin: center;
-
-    @media (--mediaUseMotion) {
-      transition-property: transform, fill;
-      transition-duration: var(--durationL);
-      transition-delay: 0s;
-      transition-timing-function: var(--bezierFastoutSlowin);
-    }
-
-    &[data-mask='true'] {
-      fill: white;
-    }
-
-    body[data-theme='dark'] & {
-      transform: none;
-
-      @media (--mediaUseMotion) {
-        transition-delay: 0.3s;
-      }
-    }
-  }
-
-  .mask {
-    fill: black;
-    transform: translate3d(100%, -100%, 0);
-
-    @media (--mediaUseMotion) {
-      transition: transform var(--durationL) var(--bezierFastoutSlowin);
-      transition-delay: 0s;
-    }
-
-    body[data-theme='dark'] & {
-      transform: none;
-
-      @media (--mediaUseMotion) {
-        transition-delay: 0.3s;
-      }
-    }
-  }
-
-  .path {
-    stroke: currentColor;
-    fill: none;
-    stroke-linecap: round;
-    stroke-width: 3;
-    stroke-dasharray: 7 7;
-    stroke-dashoffset: 0;
-    opacity: 1;
-
-    @media (--mediaUseMotion) {
-      transition-property: stroke-dashoffset, opacity;
-      transition-duration: var(--durationL);
-      transition-timing-function: var(--bezierFastoutSlowin);
-      transition-delay: 0.3s;
-    }
-
-    body[data-theme='dark'] & {
-      stroke-dashoffset: 7;
-      opacity: 0;
-
-      @media (--mediaUseMotion) {
-        transition-delay: 0s;
-      }
-    }
+  to {
+    clip-path: circle(150% at var(--wipeX, 90%) var(--wipeY, 4%));
   }
 }
