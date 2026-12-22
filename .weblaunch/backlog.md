@@ -33,3 +33,5 @@
 | 29 | marketing-email | DMARC `p=reject` now; MX/SPF/DKIM when a provider is chosen | Medium | user | marketing-plan.md → Deliverability |
 | 30 | marketing-email | Choose newsletter provider, then signup form + welcome series | Medium | user → dev | marketing-plan.md |
 | 31 | marketing-email | Add 3 real testimonials and a booking link | Medium | user | marketing-plan.md → CRO |
+| 32 | performance-suite | Home mobile lab LCP 3.0 s (93): trace-level look at pre-paint style/layout | Medium | dev | 05 report |
+| 33 | performance-suite | Lighthouse CI budget; re-measure live after deploy | Low | dev/user | 05 report |

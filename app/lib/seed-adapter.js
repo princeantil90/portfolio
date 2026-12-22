@@ -315,6 +315,7 @@ export function seedToSite(seed) {
               height: 1800,
               alt: `${title} storefront`,
               srcset: [
+                { url: `/showcase/${key}-720.webp`, width: 720 },
                 { url: `/showcase/${key}-1440.webp`, width: 1440 },
                 { url: `/showcase/${key}-2880.webp`, width: 2880 },
               ],

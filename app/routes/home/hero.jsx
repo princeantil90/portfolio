@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 import { VisuallyHidden } from '~/components/visually-hidden';
+import { srcSetOf } from '~/lib/image';
 import { plainTitle, RichTitle } from '~/lib/rich-text';
 import { HeroReel, HeroStats, MotionToggle, splitUsps } from './hero-usps';
 import styles from './hero.module.css';
@@ -78,6 +79,10 @@ function LatestProject({ clients, paused = false }) {
           <img
             key={client.name}
             src={client.screenshot.srcset?.[0]?.url ?? client.screenshot.url}
+            srcSet={srcSetOf(client.screenshot)}
+            // The square card crops a 16:10 shot with object-fit: cover, so the image is drawn
+            // 1.6× wider than the card (210px, 260px on tablets and phones).
+            sizes="(max-width: 1040px) 416px, 336px"
             alt=""
             width="420"
             height="263"

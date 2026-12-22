@@ -66,9 +66,9 @@
       "blocked": "Email provider, DNS records and live test send need the user"
     },
     "performance-suite": {
-      "status": "pending",
+      "status": "passed-with-backlog",
       "runAt": "",
-      "report": "",
+      "report": ".weblaunch/reports/05-performance-suite.md",
       "blockers": []
     },
     "best-practices": {

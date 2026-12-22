@@ -384,6 +384,14 @@ test('a light-mode visitor never sees the dark theme flash in after load', async
   await expect(page.locator('body')).toHaveAttribute('data-theme', 'light');
 });
 
+test('the hero project card loads a card-sized screenshot, not the full-width one', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'device pixel ratio 1 gives a fixed expectation');
+  await page.goto('/');
+  const img = page.locator('a[href="/work"] img').first();
+  await expect(img).toHaveJSProperty('complete', true);
+  expect(await img.evaluate(el => el.currentSrc)).toMatch(/-720\.webp$/);
+});
+
 test('footer profile links declare they belong to the site owner (rel=me)', async ({ page }) => {
   await page.goto('/');
   const linkedin = page.getByRole('contentinfo').getByRole('link', { name: /LinkedIn/ }).first();
