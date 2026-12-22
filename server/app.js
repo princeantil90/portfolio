@@ -1,0 +1,96 @@
+import express from 'express';
+
+/**
+ * Node (Hostinger) host for the React Router app.
+ *
+ * Routes read their settings from `context.cloudflare.env`, the shape Cloudflare Pages gives
+ * them. On Node we build that same shape from process.env plus a file-backed KV store, so the
+ * app code runs unchanged on either platform.
+ */
+
+// Headers Cloudflare added to static files from public/_headers. Pages get theirs (including
+// the CSP) from app/entry.server.jsx.
+const STATIC_SECURITY = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+  'X-Frame-Options': 'DENY',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+};
+
+const DAY = 'public, max-age=86400';
+const CACHE_RULES = [
+  [/^\/assets\//, 'public, max-age=31536000, immutable'],
+  [/^\/showcase\//, 'public, max-age=2592000, stale-while-revalidate=86400'],
+  [/^\/(favicon\.(ico|svg)|apple-touch-icon\.png|icon-[^/]+\.png|og\.png)$/, DAY],
+];
+
+export function cacheControlFor(path) {
+  for (const [pattern, value] of CACHE_RULES) if (pattern.test(path)) return value;
+  return 'public, max-age=3600';
+}
+
+/** Settings for the app: every string from process.env, with the same defaults as wrangler.toml. */
+export function nodeEnv(source = process.env) {
+  const env = {};
+  for (const [key, value] of Object.entries(source)) if (typeof value === 'string') env[key] = value;
+  env.CMS_ALLOW_SEED ??= 'true';
+  return env;
+}
+
+export function makeLoadContext({ env, kv }) {
+  return {
+    cloudflare: {
+      env: { ...env, CONTENT: kv },
+      ctx: {
+        // Node keeps running after the response, so background work just needs its errors caught.
+        waitUntil(promise) {
+          Promise.resolve(promise).catch(error => console.error('[bg]', error));
+        },
+      },
+    },
+  };
+}
+
+/**
+ * @param {object} options
+ * @param {string} options.clientDir  build/client
+ * @param {Function} options.handler  React Router request handler (req, res, next)
+ * @param {boolean|number|string} options.trustProxy  Express "trust proxy" setting: how many
+ *   proxies sit in front of Node, so the visitor's address can be read from X-Forwarded-For.
+ */
+export function createApp({ clientDir, handler, trustProxy = 1 }) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', trustProxy);
+
+  // The app's rate limits and lead records read the visitor IP from CF-Connecting-IP, which
+  // only Cloudflare can set. Here a client could send it, so drop any incoming value and
+  // replace it with the address the proxy reported.
+  app.use((req, _res, next) => {
+    delete req.headers['cf-ipcountry'];
+    req.headers['cf-connecting-ip'] = req.ip || '0.0.0.0';
+    next();
+  });
+
+  // Cloudflare-only config files in the build output are not public.
+  app.use(/^\/_(headers|redirects|routes\.json)$/, (_req, res) => res.status(404).end());
+
+  app.use(
+    express.static(clientDir, {
+      index: false,
+      redirect: false,
+      dotfiles: 'ignore',
+      fallthrough: true,
+      setHeaders(res, filePath) {
+        const path = filePath.slice(clientDir.length).replaceAll('\\', '/');
+        for (const [name, value] of Object.entries(STATIC_SECURITY)) res.setHeader(name, value);
+        res.setHeader('Cache-Control', cacheControlFor(path));
+      },
+    })
+  );
+
+  app.all('/{*path}', handler);
+  return app;
+}

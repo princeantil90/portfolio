@@ -62,7 +62,8 @@ export async function verify(secret, timestamp, body, signature, now = Date.now(
 }
 
 export function clientIp(request) {
-  // Only trust Cloudflare's header: it is set by the edge and cannot be spoofed by clients there.
+  // Set by Cloudflare's edge, or on Node by server/app.js from the proxy-reported address
+  // (any client-sent value is replaced there), so clients cannot spoof it on either host.
   return (request.headers.get('CF-Connecting-IP') || '0.0.0.0').slice(0, 64);
 }
 

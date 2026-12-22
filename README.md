@@ -29,11 +29,13 @@ npm run dev:storybook
 
 ## Deployment
 
-I've set up the site using Cloudflare for hosting. Deploy the site to Cloudflare Pages:
+The site runs on Hostinger as a Node.js web app (`server.js`), deployed from GitHub on every push to `master`. Hostinger build settings:
 
-```bash
-npm run deploy
-```
+- Application type: Express, entry file `server.js`
+- Build command: `npm run build`, Node 22
+- Environment variables: the same settings as `.dev.vars.example` (`CMS_URL`, `PA_SHARED_SECRET`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, ...), plus optional `TRUST_PROXY` (proxy hops in front of Node, default `1`) and `KV_FILE` (where the content cache and queued leads are stored, default `~/.pa-portfolio/kv.json`)
+
+Run the production server locally with `npm run preview`. The Cloudflare Pages setup still works: `npm run deploy:cloudflare`.
 
 ## Permissions
 

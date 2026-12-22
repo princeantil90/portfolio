@@ -8,9 +8,11 @@
   "scripts": {
     "dev": "react-router dev",
     "build": "react-router build",
-    "start": "wrangler pages dev ./build/client",
-    "preview": "npm run build && wrangler pages dev ./build/client",
-    "deploy": "npm run build && wrangler pages deploy ./build/client --project-name portfolio",
+    "start": "node server.js",
+    "start:cloudflare": "wrangler pages dev ./build/client",
+    "preview": "npm run build && node server.js",
+    "preview:cloudflare": "npm run build && wrangler pages dev ./build/client",
+    "deploy:cloudflare": "npm run build && wrangler pages deploy ./build/client --project-name portfolio",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -20,6 +22,9 @@
   },
   "dependencies": {
     "@react-router/cloudflare": "^7.18.8",
+    "@react-router/express": "^7.18.8",
+    "@react-router/node": "^7.18.8",
+    "express": "^5.3.0",
     "framer-motion": "^12.43.0",
     "isbot": "^5.2.6",
     "react": "^19.3.1",
@@ -41,15 +46,19 @@
     "globals": "^17.15.0",
     "postcss": "^8.4.33",
     "postcss-custom-media": "^10.0.2",
-    "vite": "^6.4.6",
+    "vite": "^7.3.8",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2",
     "wrangler": "^4.176.0"
   },
   "engines": {
-    "node": ">=19.9.0"
+    "node": ">=20.19"
   },
   "contributors": [
     "Hamish Williams (original template, MIT)"
-  ]
+  ],
+  "overrides": {
+    "ws": "^8.23.4",
+    "undici": "^8.14.1"
+  }
 }
