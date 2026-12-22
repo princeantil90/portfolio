@@ -384,6 +384,28 @@ test('a light-mode visitor never sees the dark theme flash in after load', async
   await expect(page.locator('body')).toHaveAttribute('data-theme', 'light');
 });
 
+test('footer profile links declare they belong to the site owner (rel=me)', async ({ page }) => {
+  await page.goto('/');
+  const linkedin = page.getByRole('contentinfo').getByRole('link', { name: /LinkedIn/ }).first();
+  await expect(linkedin).toHaveAttribute('rel', /\bme\b/);
+  await expect(linkedin).toHaveAttribute('rel', /noopener/);
+});
+
+test('articles offer the device share sheet where the browser supports it', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__shared = [];
+    navigator.share = data => {
+      window.__shared.push(data);
+      return Promise.resolve();
+    };
+  });
+  await page.goto('/insights/agentic-ai-ecommerce-where-it-pays-off');
+  await page.getByRole('button', { name: 'Share via your device' }).click();
+  const [shared] = await page.evaluate(() => window.__shared);
+  expect(shared.url).toMatch(/\/insights\/agentic-ai-ecommerce-where-it-pays-off$/);
+  expect(shared.title).toBeTruthy();
+});
+
 test('every inner page template publishes breadcrumb structured data', async ({ request }) => {
   const pages = ['/services', '/ai', '/work', '/labs', '/about', '/certifications', '/contact', '/ai-readiness', '/insights', '/insights/agentic-ai-ecommerce-where-it-pays-off', '/projects/nikarch-architecture-studio', '/privacy', '/accessibility'];
   for (const path of pages) {

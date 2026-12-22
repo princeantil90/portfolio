@@ -50,17 +50,49 @@ let mode = null;
  */
 export function track(event, params = {}) {
   if (typeof window === 'undefined' || !mode) return;
-  if (mode.ga4) window.gtag('event', event, params);
-  if (mode.gtm) window.dataLayer.push({ event, ...params });
+  // A lead carries one ID to every tool, so a later server-side copy (Conversions API) is deduplicated.
+  const data = event === 'generate_lead' ? { event_id: newEventId(), ...params } : params;
+  if (mode.ga4) window.gtag('event', event, data);
+  if (mode.gtm) window.dataLayer.push({ event, ...data });
   if (event === 'generate_lead') {
-    window.lintrk?.('track', { conversion_id: params.conversion_id });
-    window.fbq?.('track', 'Lead');
+    if (mode.metaPixel) {
+      window.fbq?.('track', 'Lead', { content_name: params.form }, { eventID: data.event_id });
+    }
+    if (mode.linkedinConversion) {
+      window.lintrk?.('track', { conversion_id: Number(mode.linkedinConversion) });
+    }
   }
+}
+
+const newEventId = () =>
+  globalThis.crypto?.randomUUID?.() ??
+  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
+
+/** Meta needs its own page view on every route change (it has no single-page support). */
+export function trackPageView(params) {
+  track('page_view', params);
+  if (mode?.metaPixel) window.fbq?.('track', 'PageView');
+}
+
+/**
+ * Banner wording: the editor's text (or a default), plus a sentence naming the ad pixels whenever
+ * one is configured, so the visitor always knows what they agree to.
+ */
+export function consentMessage(tracking = {}) {
+  const base =
+    tracking.consentText ||
+    'I use analytics to understand which content helps merchants. Nothing is tracked until you agree.';
+  const ads = [tracking.linkedin && 'LinkedIn', tracking.metaPixel && 'Meta'].filter(Boolean);
+  if (!ads.length) return base;
+  return `${base} Accepting also allows ${ads.join(' and ')} ad measurement, to see which posts bring visitors.`;
 }
 
 /**
  * Runs the moment consent is given: sets Consent Mode defaults and queues the Google tag
- * config, so events fired before the scripts load are kept. Loading happens later, on idle.
+ * config and pixel calls, so events fired before the scripts load are kept. Loading happens later, on idle.
  */
 export function startTracking(tracking) {
   if (mode) return;
@@ -80,7 +112,39 @@ export function startTracking(tracking) {
     // Page views are sent manually on route changes (single-page navigation).
     window.gtag('config', tracking.ga4, { send_page_view: false });
   }
-  mode = { ga4: Boolean(tracking.ga4), gtm: Boolean(tracking.gtm) };
+  if (tracking.clarity) {
+    window.clarity =
+      window.clarity ||
+      function clarity() {
+        (window.clarity.q = window.clarity.q || []).push(arguments);
+      };
+  }
+  if (tracking.linkedin) {
+    window._linkedin_partner_id = tracking.linkedin;
+    window._linkedin_data_partner_ids = [tracking.linkedin];
+    window.lintrk =
+      window.lintrk ||
+      function lintrk(a, b) {
+        (window.lintrk.q = window.lintrk.q || []).push([a, b]);
+      };
+  }
+  if (tracking.metaPixel && !window.fbq) {
+    const fbq = function fbq() {
+      fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments);
+    };
+    fbq.queue = [];
+    fbq.loaded = true;
+    fbq.version = '2.0';
+    window.fbq = fbq;
+    window._fbq = fbq;
+    window.fbq('init', tracking.metaPixel);
+  }
+  mode = {
+    ga4: Boolean(tracking.ga4),
+    gtm: Boolean(tracking.gtm),
+    metaPixel: Boolean(tracking.metaPixel),
+    linkedinConversion: tracking.linkedin ? tracking.linkedinConversion || '' : '',
+  };
 }
 
 /** Test helper: forget consent state between unit tests. */
@@ -137,36 +201,9 @@ function loadTrackers(tracking) {
     loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(tracking.ga4)}`);
   }
   if (tracking.ga4 || tracking.gtm) reportWebVitals();
-  if (tracking.clarity) {
-    window.clarity =
-      window.clarity ||
-      function clarity() {
-        (window.clarity.q = window.clarity.q || []).push(arguments);
-      };
-    loadScript(`https://www.clarity.ms/tag/${encodeURIComponent(tracking.clarity)}`);
-  }
-  if (tracking.linkedin) {
-    window._linkedin_partner_id = tracking.linkedin;
-    window._linkedin_data_partner_ids = [tracking.linkedin];
-    window.lintrk =
-      window.lintrk ||
-      function lintrk(a, b) {
-        (window.lintrk.q = window.lintrk.q || []).push([a, b]);
-      };
-    loadScript('https://snap.licdn.com/li.lms-analytics/insight.min.js');
-  }
-  if (tracking.metaPixel) {
-    const fbq = function fbq() {
-      fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments);
-    };
-    fbq.queue = [];
-    fbq.loaded = true;
-    fbq.version = '2.0';
-    window.fbq = window.fbq || fbq;
-    window._fbq = window.fbq;
-    window.fbq('init', tracking.metaPixel);
-    loadScript('https://connect.facebook.net/en_US/fbevents.js');
-  }
+  if (tracking.clarity) loadScript(`https://www.clarity.ms/tag/${encodeURIComponent(tracking.clarity)}`);
+  if (tracking.linkedin) loadScript('https://snap.licdn.com/li.lms-analytics/insight.min.js');
+  if (tracking.metaPixel) loadScript('https://connect.facebook.net/en_US/fbevents.js');
 }
 
 /**
@@ -198,15 +235,15 @@ export function Analytics({ tracking = {}, consentRequired }) {
 
   // SPA page views.
   useEffect(() => {
-    if (consent !== 'granted' || !tracking.ga4) return;
+    if (consent !== 'granted' || !(tracking.ga4 || tracking.gtm || tracking.metaPixel)) return;
     onIdle(() =>
-      track('page_view', {
+      trackPageView({
         page_location: window.location.href,
         page_path: location.pathname,
         page_title: document.title,
       })
     );
-  }, [consent, location.pathname, tracking.ga4]);
+  }, [consent, location.pathname, tracking.ga4, tracking.gtm, tracking.metaPixel]);
 
   // Delegated click tracking for anything marked data-track, plus outbound, mail, phone and WhatsApp links.
   useEffect(() => {
@@ -276,8 +313,7 @@ export function Analytics({ tracking = {}, consentRequired }) {
   return (
     <aside ref={bannerRef} className={styles.banner} aria-label="Cookie consent" role="region">
       <Text size="s" as="p" className={styles.text}>
-        {tracking.consentText ||
-          'I use analytics to understand which content helps merchants. Nothing is tracked until you agree.'}{' '}
+        {consentMessage(tracking)}{' '}
         <a href="/privacy">Privacy policy</a>
       </Text>
       <div className={styles.actions}>

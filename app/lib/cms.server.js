@@ -181,6 +181,11 @@ const ENV_IDS = [
   ['tracking', 'gtm', 'GTM_ID', /^GTM-[A-Z0-9]{4,12}$/],
   ['seo', 'googleVerification', 'GOOGLE_SITE_VERIFICATION', /^[\w-]{10,100}$/],
   ['seo', 'bingVerification', 'BING_SITE_VERIFICATION', /^[A-F0-9]{16,64}$/i],
+  ['seo', 'metaVerification', 'META_DOMAIN_VERIFICATION', /^[a-z0-9]{20,40}$/],
+  ['tracking', 'clarity', 'CLARITY_ID', /^[a-z0-9]{6,16}$/],
+  ['tracking', 'linkedin', 'LINKEDIN_PARTNER_ID', /^\d{4,12}$/],
+  ['tracking', 'linkedinConversion', 'LINKEDIN_CONVERSION_ID', /^\d{4,12}$/],
+  ['tracking', 'metaPixel', 'META_PIXEL_ID', /^\d{6,20}$/],
 ];
 
 function withEnvIds(site, env) {

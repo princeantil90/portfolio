@@ -117,3 +117,36 @@ describe('tracking and verification IDs from server settings', () => {
     expect(site.tracking.gtm).toBe('');
   });
 });
+
+describe('social pixel IDs', () => {
+  beforeEach(() => clearMemory());
+
+  it('reads pixel IDs and Meta domain verification from environment variables', async () => {
+    const { getSite } = await import('~/lib/cms.server');
+    const site = await getSite({
+      CMS_ALLOW_SEED: 'true',
+      LINKEDIN_PARTNER_ID: '1234567',
+      LINKEDIN_CONVERSION_ID: '7654321',
+      META_PIXEL_ID: '123456789012345',
+      CLARITY_ID: 'abcde12345',
+      META_DOMAIN_VERIFICATION: 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5',
+    });
+    expect(site.tracking).toMatchObject({
+      linkedin: '1234567',
+      linkedinConversion: '7654321',
+      metaPixel: '123456789012345',
+      clarity: 'abcde12345',
+    });
+    expect(site.seo.metaVerification).toBe('a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5');
+  });
+
+  it('uses the IDs saved in WordPress settings when present', async () => {
+    const { seedToSite } = await import('~/lib/seed-adapter');
+    const { default: seed } = await import('../../wordpress/pa-headless/seed/seed.json');
+    const site = seedToSite({
+      ...seed,
+      settings: { ...seed.settings, ga4_id: 'G-FROMWP123', meta_pixel_id: '999999999999999', linkedin_partner_id: '111' },
+    });
+    expect(site.tracking).toMatchObject({ ga4: 'G-FROMWP123', metaPixel: '999999999999999', linkedin: '111' });
+  });
+});

@@ -69,12 +69,13 @@ jobs:
         env:
           E2E_BASE_URL: http://localhost:8790
           E2E_CHANNEL: chrome
-      - name: Start a second server with a test GA4 ID (consent and tag checks)
+      - name: Start a second server with test GA4 and pixel IDs (consent and tag checks)
         run: |
           export PA_SHARED_SECRET="$(openssl rand -hex 32)"
-          GA4_ID=G-TEST0000 PORT=8791 KV_FILE="$RUNNER_TEMP/kv-analytics.json" nohup node server.js > "$RUNNER_TEMP/server-analytics.log" 2>&1 &
+          GA4_ID=G-TEST0000 META_PIXEL_ID=123456789012345 LINKEDIN_PARTNER_ID=1234567 LINKEDIN_CONVERSION_ID=7654321 \
+            PORT=8791 KV_FILE="$RUNNER_TEMP/kv-analytics.json" nohup node server.js > "$RUNNER_TEMP/server-analytics.log" 2>&1 &
           npx -y wait-on@8 http://localhost:8791/healthz
-      - name: Playwright analytics (Google scripts stubbed, nothing sent)
+      - name: Playwright analytics and pixels (all tag scripts stubbed, nothing sent)
         run: npx playwright test tests/e2e/analytics.spec.js
         env:
           E2E_ANALYTICS: '1'

@@ -25,7 +25,11 @@ describe('track()', () => {
   it('sends GTM events as dataLayer objects GTM can trigger on', () => {
     startTracking({ gtm: 'GTM-K7Q2P9' });
     track('generate_lead', { form: 'contact' });
-    expect(window.dataLayer).toContainEqual({ event: 'generate_lead', form: 'contact' });
+    expect(window.dataLayer.find(e => e.event === 'generate_lead')).toEqual({
+      event: 'generate_lead',
+      form: 'contact',
+      event_id: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    });
   });
 
   it('sets denied ad-related Consent Mode defaults before config', () => {
@@ -36,5 +40,37 @@ describe('track()', () => {
     expect(consentAt).toBeGreaterThanOrEqual(0);
     expect(consentAt).toBeLessThan(configAt);
     expect(layer[consentAt][2]).toMatchObject({ ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  });
+
+  it('sends one lead to GA4, Meta and LinkedIn with a shared event ID for deduplication', () => {
+    const fbq = [];
+    const lintrk = [];
+    window.fbq = (...args) => fbq.push(args);
+    window.lintrk = (...args) => lintrk.push(args);
+    startTracking({ ga4: 'G-TEST0000', metaPixel: '123456789012345', linkedin: '1234567', linkedinConversion: '7654321' });
+    track('generate_lead', { form: 'contact' });
+    const ga = window.dataLayer.map(e => Array.from(e)).find(e => e[0] === 'event' && e[1] === 'generate_lead');
+    expect(ga[2].event_id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(fbq).toContainEqual(['track', 'Lead', { content_name: 'contact' }, { eventID: ga[2].event_id }]);
+    expect(lintrk).toContainEqual(['track', { conversion_id: 7654321 }]);
+  });
+
+  it('skips the LinkedIn conversion when no conversion ID is configured', () => {
+    const lintrk = [];
+    window.lintrk = (...args) => lintrk.push(args);
+    startTracking({ linkedin: '1234567' });
+    track('generate_lead', { form: 'contact' });
+    expect(lintrk).toEqual([]);
+  });
+});
+
+describe('consent wording', () => {
+  it('names advertising measurement only when an ad pixel is configured', async () => {
+    const { consentMessage } = await import('~/components/analytics/analytics');
+    expect(consentMessage({ ga4: 'G-TEST0000' })).not.toMatch(/LinkedIn|Meta|advert/i);
+    expect(consentMessage({ ga4: 'G-TEST0000', linkedin: '1', metaPixel: '2' })).toMatch(/LinkedIn and Meta/);
+    const custom = consentMessage({ consentText: 'My own words.', metaPixel: '2' });
+    expect(custom).toMatch(/^My own words\. /);
+    expect(custom).toMatch(/Meta ad measurement/);
   });
 });

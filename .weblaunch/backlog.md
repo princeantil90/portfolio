@@ -27,3 +27,5 @@
 | 23 | analytics-setup | Create GA4 + Search Console + Bing, set GA4_ID / GOOGLE_SITE_VERIFICATION in hPanel, submit sitemap | High | user (sign-in) | Checklist in report 10 |
 | 24 | analytics-setup | Confirm generate_lead in GA4 Realtime after setup | Medium | user | Checklist step 6 |
 | 25 | analytics-setup | Ads remarketing would need an "advertising" consent choice | Low | dev | Only if running Google Ads |
+| 26 | social-setup | Apply LinkedIn profile copy; review/publish the 30-day drafts (check capacity claim in #12) | Medium | user | social-plan.md |
+| 27 | social-setup | Pixels + Conversions API only if running LinkedIn/Meta ads | Low | user + dev | social-plan.md → Pixels |

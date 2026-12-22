@@ -101,6 +101,9 @@ export function Layout({ children }) {
         {site?.seo?.googleVerification && (
           <meta name="google-site-verification" content={site.seo.googleVerification} />
         )}
+        {site?.seo?.metaVerification && (
+          <meta name="facebook-domain-verification" content={site.seo.metaVerification} />
+        )}
         {site?.seo?.bingVerification && (
           <meta name="msvalidate.01" content={site.seo.bingVerification} />
         )}

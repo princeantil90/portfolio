@@ -52,10 +52,11 @@
       "blocked": "Google property creation needs user sign-in"
     },
     "social-setup": {
-      "status": "pending",
+      "status": "passed-with-backlog",
       "runAt": "",
-      "report": "",
-      "blockers": []
+      "report": ".weblaunch/reports/11-social-setup.md",
+      "blockers": [],
+      "blocked": "Profile edits and pixel creation need user sign-in"
     },
     "marketing-email": {
       "status": "pending",

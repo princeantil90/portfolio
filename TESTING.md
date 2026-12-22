@@ -33,17 +33,20 @@ The contact form allows 20 enquiries per visitor per day, and each full run send
 These need a server that has a GA4 ID, so they skip in the normal run. Use a second server:
 
 ```bash
-GA4_ID=G-TEST0000 PA_SHARED_SECRET="$(openssl rand -hex 32)" PORT=8791 KV_FILE=/tmp/kv-analytics.json node server.js &
+GA4_ID=G-TEST0000 META_PIXEL_ID=123456789012345 LINKEDIN_PARTNER_ID=1234567 LINKEDIN_CONVERSION_ID=7654321 \
+  PA_SHARED_SECRET="$(openssl rand -hex 32)" PORT=8791 KV_FILE=/tmp/kv-analytics.json node server.js &
 E2E_ANALYTICS=1 E2E_BASE_URL=http://localhost:8791 npx playwright test tests/e2e/analytics.spec.js
 ```
 
-Google's scripts are stubbed in the test, so nothing reaches Google. The tests read `window.dataLayer` and check:
+Every tag script (Google, Meta, LinkedIn, Clarity) is stubbed in the test, so nothing leaves the machine. The tests read `window.dataLayer` and check:
 - nothing loads before a choice
 - Decline keeps every tag off
 - Accept loads GA4 once, with one `page_view` per page
 - the footer's "Cookie settings" withdraws consent
 - `form_start` fires once
 - `web_vitals` events are sent
+- the ad pixels are named in the banner, load only after consent, and Meta gets one PageView per page
+- one enquiry gives one lead in GA4, Meta and LinkedIn, all sharing an event ID
 
 ## Unit test notes
 

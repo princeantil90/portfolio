@@ -81,7 +81,8 @@ export const Footer = ({ className, site: siteProp }) => {
         <div className={styles.column}>
           <h2 className={styles.columnTitle}>Elsewhere</h2>
           {social.map(({ label, url }) => (
-            <a key={url} className={styles.link} href={url} target="_blank" rel="noopener noreferrer">
+            // rel="me": these profiles belong to the site owner (identity verification on LinkedIn, Mastodon etc.).
+            <a key={url} className={styles.link} href={url} target="_blank" rel="me noopener noreferrer">
               <Icon icon={socialIcon(label)} size={18} /> {label}
             </a>
           ))}
