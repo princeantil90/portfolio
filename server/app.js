@@ -39,6 +39,14 @@ export function nodeEnv(source = process.env) {
   return env;
 }
 
+// Without these the site still renders (seed content), but leads cannot reach WordPress and the
+// form has no Turnstile check. Listed by name at startup so it shows in the host's runtime logs.
+const PRODUCTION_SETTINGS = ['CMS_URL', 'PA_SHARED_SECRET', 'TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'];
+
+export function missingSettings(env) {
+  return PRODUCTION_SETTINGS.filter(name => !env[name]);
+}
+
 export function makeLoadContext({ env, kv }) {
   return {
     cloudflare: {
@@ -72,6 +80,11 @@ export function createApp({ clientDir, handler, trustProxy = 1 }) {
     delete req.headers['cf-ipcountry'];
     req.headers['cf-connecting-ip'] = req.ip || '0.0.0.0';
     next();
+  });
+
+  // Uptime monitors and the host's health checks: cheap, uncached, never renders a page.
+  app.get('/healthz', (_req, res) => {
+    res.set('Cache-Control', 'no-store').json({ ok: true });
   });
 
   // Cloudflare-only config files in the build output are not public.

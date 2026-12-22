@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "site": {
+    "name": "princeantil.com",
+    "prodUrl": "https://princeantil.com",
+    "stagingUrl": "",
+    "localUrl": "http://localhost:3000",
+    "stack": "React Router 7 SSR + Express on Hostinger Node.js, headless WordPress"
+  },
+  "skills": {
+    "code-review": {
+      "status": "passed-with-backlog",
+      "runAt": "2026-12-22T23:43:48",
+      "report": ".weblaunch/reports/01-code-review.md",
+      "blockers": []
+    },
+    "vuln-fix": {
+      "status": "pending",
+      "runAt": "",
+      "report": "",
+      "blockers": []
+    },
+    "test-suite": {
+      "status": "pending",
+      "runAt": "",
+      "report": "",
+      "blockers": []
+    },
+    "security-suite": {
+      "status": "pending",
+      "runAt": "",
+      "report": "",
+      "blockers": []
+    },
+    "accessibility-suite": {
+      "status": "pending",
+      "runAt": "",
+      "report": "",
+      "blockers": []
+    },
+    "seo-suite": {
+      "status": "pending",
+      "runAt": "",
+      "report": "",
+      "blockers": []
+    },
+    "analytics-setup": {
+      "status": "pending",
+      "runAt": "",
+      "report": "",
+      "blockers": []
+    },
+    "social-setup": {
+      "status": "pending",
+      "runAt": "",
+      "report": "",
+      "blockers": []
+    },
+    "marketing-email": {
+      "status": "pending",
+      "runAt": "",
+      "report": "",
+      "blockers": []
+    },
+    "performance-suite": {
+      "status": "pending",
+      "runAt": "",
+      "report": "",
+      "blockers": []
+    },
+    "best-practices": {
+      "status": "pending",
+      "runAt": "",
+      "report": "",
+      "blockers": []
+    },
+    "load-test": {
+      "status": "pending",
+      "runAt": "",
+      "report": "",
+      "blockers": []
+    },
+    "final-qa": {
+      "status": "pending",
+      "runAt": "",
+      "report": "",
+      "blockers": []
+    }
+  }
+}

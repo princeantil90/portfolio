@@ -143,6 +143,32 @@ describe('submitLead', () => {
     expect(JSON.parse(up.mock.calls[0][1].body).email).toBe('ada@example.com');
   });
 
+  it('keeps leads (and does not log them) when WordPress is not configured yet', async () => {
+    // Production before the CMS exists: seed content on, no CMS_URL. The lead must be kept, not just logged.
+    const env = makeEnv({ CMS_URL: undefined, CMS_ALLOW_SEED: undefined });
+    const logs = [];
+    const spies = ['info', 'log', 'warn', 'error'].map(level =>
+      vi.spyOn(console, level).mockImplementation((...args) => logs.push(args.join(' ')))
+    );
+    const fetchImpl = vi.fn();
+    const res = await submitLead({ request: await makeRequest(env), env, fetchImpl, now: NOW });
+    spies.forEach(spy => spy.mockRestore());
+
+    expect(res.status).toBe(200);
+    expect(res.body.ok).toBe(true);
+    expect(fetchImpl).not.toHaveBeenCalled();
+    const pending = [...env.CONTENT.store.keys()].filter(k => k.startsWith('lead:pending:'));
+    expect(pending).toHaveLength(1);
+    expect(JSON.parse(env.CONTENT.store.get(pending[0])).email).toBe('ada@example.com');
+    expect(logs.join('\n')).not.toContain('ada@example.com');
+    expect(logs.join('\n')).not.toContain('Ada Lovelace');
+
+    // Once WordPress is connected, the queued lead is delivered.
+    const up = okFetch();
+    const connected = { ...env, CMS_URL: 'https://cms.test' };
+    expect(await flushPendingLeads(connected, up)).toBe(1);
+  });
+
   it('rejects non-POST methods', async () => {
     const env = makeEnv();
     const res = await submitLead({ request: new Request('https://site.test/contact'), env, now: NOW });

@@ -133,10 +133,17 @@ export async function submitLead({ request, env, fetchImpl = fetch, now = Date.n
     utm: typeof utm === 'object' && utm ? utm : {},
   });
 
+  // Lead contents are personal data: log events, never the payload.
   if (!env.CMS_URL || !env.PA_SHARED_SECRET) {
     if (env.CMS_ALLOW_SEED !== 'false' && !env.CMS_URL) {
-      // Local development without WordPress: accept and log so the UI can be exercised.
-      console.info('[lead] (dev) would forward', payload);
+      // No WordPress yet (local development, or a site launched on seed content): keep the lead
+      // in the retry queue so it is delivered once CMS_URL and PA_SHARED_SECRET are set.
+      if (env.CONTENT) {
+        await queueLead(env, payload, now);
+        console.warn('[lead] CMS not configured: lead queued for delivery');
+      } else {
+        console.info('[lead] (dev) accepted; no CMS or KV configured, so it was not stored');
+      }
       return json(200, { ok: true });
     }
     console.error('[lead] CMS_URL or PA_SHARED_SECRET missing');
@@ -146,12 +153,10 @@ export async function submitLead({ request, env, fetchImpl = fetch, now = Date.n
   try {
     await forwardLead(env, payload, fetchImpl, now);
   } catch (error) {
-    // Never lose a lead: park it at the edge and retry when WordPress is reachable again.
-    console.error('[lead] forward failed, queued for retry', error);
+    // Never lose a lead: park it and retry when WordPress is reachable again.
+    console.error('[lead] forward failed, queued for retry', error?.message || error);
     if (env.CONTENT) {
-      await env.CONTENT.put(`${PENDING_PREFIX}${now}-${crypto.randomUUID()}`, payload, {
-        expirationTtl: 60 * 60 * 24 * 30,
-      });
+      await queueLead(env, payload, now);
     } else {
       return json(502, {
         ok: false,
@@ -161,6 +166,14 @@ export async function submitLead({ request, env, fetchImpl = fetch, now = Date.n
   }
 
   return json(200, { ok: true });
+}
+
+const PENDING_TTL_SECONDS = 60 * 60 * 24 * 90;
+
+function queueLead(env, payload, now) {
+  return env.CONTENT.put(`${PENDING_PREFIX}${now}-${crypto.randomUUID()}`, payload, {
+    expirationTtl: PENDING_TTL_SECONDS,
+  });
 }
 
 const PENDING_PREFIX = 'lead:pending:';

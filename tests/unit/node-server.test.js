@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createFileKV } from '../../server/kv-store.js';
-import { createApp, makeLoadContext, nodeEnv } from '../../server/app.js';
+import { createApp, makeLoadContext, missingSettings, nodeEnv } from '../../server/app.js';
 
 const dir = () => mkdtempSync(join(tmpdir(), 'pa-node-'));
 
@@ -87,6 +87,14 @@ describe('Node load context', () => {
   });
 });
 
+describe('startup settings check', () => {
+  it('names the settings production still needs, never their values', () => {
+    expect(missingSettings({})).toEqual(['CMS_URL', 'PA_SHARED_SECRET', 'TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY']);
+    const all = { CMS_URL: 'https://cms.test', PA_SHARED_SECRET: 'x', TURNSTILE_SITE_KEY: 'y', TURNSTILE_SECRET_KEY: 'z' };
+    expect(missingSettings(all)).toEqual([]);
+  });
+});
+
 describe('Node HTTP app', () => {
   let server;
   afterEach(() => server?.close());
@@ -146,6 +154,15 @@ describe('Node HTTP app', () => {
     const { base, seen } = await start();
     await fetch(`${base}/contact`, { headers: { 'X-Forwarded-For': '6.6.6.6, 203.0.113.9' } });
     expect(seen.at(-1)).toBe('203.0.113.9');
+  });
+
+  it('answers a health check without rendering a page', async () => {
+    const { base, seen } = await start();
+    const res = await fetch(`${base}/healthz`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.json()).toEqual({ ok: true });
+    expect(seen).toHaveLength(0);
   });
 
   it('missing static files fall through to the app (its 404 page)', async () => {
