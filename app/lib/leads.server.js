@@ -50,6 +50,8 @@ export async function submitLead({ request, env, fetchImpl = fetch, now = Date.n
       now,
     });
     if (!allowed) {
+      // Rule name only: the IP is personal data and the key is a salted hash.
+      console.warn(`[lead] rate limited (${rule.name})`);
       return json(429, {
         ok: false,
         formError: 'Too many messages from your network. Please try again later or email me directly.',

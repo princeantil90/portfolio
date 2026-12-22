@@ -36,6 +36,10 @@ test.describe('@smoke', () => {
     expect(resume.status()).toBe(200);
     expect(resume.headers()['content-type']).toBe('application/pdf');
 
+    const securityTxt = await request.get('/.well-known/security.txt');
+    expect(securityTxt.status()).toBe(200);
+    expect(await securityTxt.text()).toMatch(/^Contact: https:\/\//m);
+
     const sitemap = await request.get('/sitemap.xml');
     expect(sitemap.status()).toBe(200);
     expect(await sitemap.text()).toContain('/certifications');

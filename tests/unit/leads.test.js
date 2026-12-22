@@ -101,6 +101,19 @@ describe('submitLead', () => {
     expect(other.status).toBe(200);
   });
 
+  it('@regression logs rate-limited submissions without the visitor IP', async () => {
+    const env = makeEnv();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      for (let i = 0; i < 6; i++) await submitLead({ request: await makeRequest(env), env, fetchImpl: okFetch(), now: NOW });
+      const logged = warn.mock.calls.map(args => args.join(' ')).join('\n');
+      expect(logged).toMatch(/\[lead\] rate limited \(burst\)/);
+      expect(logged).not.toContain('203.0.113.9');
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it('does not store raw IP addresses in rate-limit keys', async () => {
     const env = makeEnv();
     await submitLead({ request: await makeRequest(env), env, fetchImpl: okFetch(), now: NOW });

@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { request as httpRequest } from 'node:http';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -105,6 +106,9 @@ describe('Node HTTP app', () => {
     writeFileSync(join(clientDir, 'assets', 'app-abc123.js'), 'console.log(1)');
     writeFileSync(join(clientDir, 'favicon.ico'), 'ico');
     writeFileSync(join(clientDir, 'prince-antil-resume.pdf'), '%PDF-1.4');
+    mkdirSync(join(clientDir, '.well-known'));
+    writeFileSync(join(clientDir, '.well-known', 'security.txt'), 'Contact: https://site.test/contact');
+    writeFileSync(join(clientDir, '.hidden'), 'secret');
     const seen = [];
     const handler = (req, res) => {
       seen.push(req.headers['cf-connecting-ip']);
@@ -154,6 +158,36 @@ describe('Node HTTP app', () => {
     const { base, seen } = await start();
     await fetch(`${base}/contact`, { headers: { 'X-Forwarded-For': '6.6.6.6, 203.0.113.9' } });
     expect(seen.at(-1)).toBe('203.0.113.9');
+  });
+
+  // fetch() cannot set Host, so send a raw request.
+  const getWithHost = (base, path, host) =>
+    new Promise((resolve, reject) => {
+      const { hostname, port } = new URL(base);
+      httpRequest({ hostname, port, path, headers: { Host: host } }, res => {
+        res.resume();
+        resolve({ status: res.statusCode, location: res.headers.location });
+      })
+        .on('error', reject)
+        .end();
+    });
+
+  it('redirects www to the bare domain permanently, keeping the path and query', async () => {
+    const { base, seen } = await start();
+    const res = await getWithHost(base, '/insights?topic=ai', 'www.princeantil.com');
+    expect(res.status).toBe(301);
+    expect(res.location).toBe('https://princeantil.com/insights?topic=ai');
+    expect(seen).toHaveLength(0);
+    expect((await getWithHost(base, '/', 'princeantil.com')).status).toBe(200);
+  });
+
+  it('serves /.well-known files but no other dotfiles', async () => {
+    const { base } = await start();
+    const txt = await fetch(`${base}/.well-known/security.txt`);
+    expect(txt.status).toBe(200);
+    expect(await txt.text()).toContain('Contact:');
+    const hidden = await fetch(`${base}/.hidden`);
+    expect(await hidden.text()).not.toContain('secret');
   });
 
   it('answers a health check without rendering a page', async () => {

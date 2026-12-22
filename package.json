@@ -9,16 +9,17 @@
     "dev": "react-router dev",
     "build": "react-router build",
     "start": "node server.js",
-    "start:cloudflare": "wrangler pages dev ./build/client",
+    "start:cloudflare": "npm run cloudflare:files && wrangler pages dev ./build/client",
     "preview": "npm run build && node server.js",
-    "preview:cloudflare": "npm run build && wrangler pages dev ./build/client",
-    "deploy:cloudflare": "npm run build && wrangler pages deploy ./build/client --project-name portfolio",
+    "preview:cloudflare": "npm run build && npm run cloudflare:files && wrangler pages dev ./build/client",
+    "deploy:cloudflare": "npm run build && npm run cloudflare:files && wrangler pages deploy ./build/client --project-name portfolio",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "typecheck": "react-router typegen",
-    "postinstall": "node ./scripts/draco.cjs"
+    "postinstall": "node ./scripts/draco.cjs",
+    "cloudflare:files": "cp cloudflare/_headers build/client/_headers"
   },
   "dependencies": {
     "@react-router/cloudflare": "^7.18.8",

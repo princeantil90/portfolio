@@ -6,10 +6,14 @@
 | 2 | code-review | `app/routes/home/sections.jsx` is 1,197 lines | Medium | dev | Split per section |
 | 3 | code-review | semgrep: `.npmrc` lacks a minimum release age | Low | dev/user | Add supply-chain delay setting if wanted |
 | 4 | code-review | Visitor IP behind Hostinger proxy (`TRUST_PROXY=1`) unverified | Medium | dev | Verify once lead delivery is configured |
-| 5 | code-review | `/_headers` publicly served on Hostinger | Low | dev | Exclude from Hostinger build |
+| 5 | code-review | `/_headers` publicly served on Hostinger | Low | dev | FIXED in security-suite (moved to `cloudflare/`) |
 | 6 | code-review | Production env not set: `CMS_URL`, `PA_SHARED_SECRET`, Turnstile keys (leads now queued, not delivered) | High | user | Set in hPanel → Environment variables; launch `cms.princeantil.com` |
 | 7 | vuln-fix | osv-scanner / gitleaks / trivy not run locally (not installed) | Low | user | `brew install osv-scanner gitleaks trivy` |
 | 8 | vuln-fix | Hostinger vulnerability page shows the pre-fix scan | Low | platform | Recheck after Hostinger rescans |
 | 9 | baseline | Résumé PDF (and other static files) served by Hostinger without security headers | Medium | dev | security-suite: add headers for static files on Hostinger |
 | 10 | baseline | Homepage desktop: axe `color-contrast` serious, 2 elements (live) | Medium | dev | accessibility-suite |
 | 11 | baseline | Mobile performance: home 82 (LCP 4.3 s), insights article 81 (TBT 428 ms) | Medium | dev | performance-suite |
+| 12 | security-suite | TLS 1.0/1.1 accepted by hCDN; only option is "TLS 1.3 only" | Medium | user | hPanel → CDN → Security |
+| 13 | security-suite | No CAA record, no DNSSEC | Low | user | Add CAA `0 issue "letsencrypt.org"` (confirm CA), enable DNSSEC |
+| 14 | security-suite | WordPress admin hardening when `cms.` launches (MFA, login limits) | High (when live) | user | At WordPress setup |
+| 15 | security-suite | CSP `report-to` endpoint; uptime alert on `/healthz` | Low | dev/user | See 09 report |

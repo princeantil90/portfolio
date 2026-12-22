@@ -27,9 +27,9 @@
       "blockers": []
     },
     "security-suite": {
-      "status": "pending",
+      "status": "passed-with-backlog",
       "runAt": "",
-      "report": "",
+      "report": ".weblaunch/reports/09-security-suite.md",
       "blockers": []
     },
     "accessibility-suite": {
