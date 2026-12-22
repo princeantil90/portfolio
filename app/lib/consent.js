@@ -12,3 +12,9 @@ export function needsConsent(country) {
 }
 
 export const CONSENT_KEY = 'pa-consent';
+
+/** Fired by the footer's "Cookie settings" button to show the consent banner again. */
+export const CONSENT_OPEN_EVENT = 'pa:consent-open';
+
+export const hasTrackers = (tracking = {}) =>
+  Boolean(tracking.ga4 || tracking.gtm || tracking.clarity || tracking.linkedin || tracking.metaPixel);

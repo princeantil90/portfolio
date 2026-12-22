@@ -18,9 +18,12 @@
 | 14 | security-suite | WordPress admin hardening when `cms.` launches (MFA, login limits) | High (when live) | user | At WordPress setup |
 | 15 | security-suite | CSP `report-to` endpoint; uptime alert on `/healthz` | Low | dev/user | See 09 report |
 | 16 | accessibility-suite | Confirm "reply within 5 working days" on /accessibility | — | user | Edit in WordPress if different |
-| 17 | accessibility-suite | Cookie banner keyboard + focus-not-obscured check | Medium | dev | analytics-setup (skill 10) |
+| 17 | accessibility-suite | Cookie banner keyboard + focus-not-obscured check | Medium | dev | FIXED in analytics-setup (axe clean, focus never hidden, link underlined) |
 | 18 | accessibility-suite | Cal.com/Calendly widgets not assessed; résumé PDF reading order | Low | user | Manual check |
 | 19 | seo-suite | Case studies under 300 words: add challenge numbers, results, quotes | Medium | user | Edit in WordPress |
 | 20 | seo-suite | Verify Search Console + Bing, submit sitemap | High | user (sign-in) | analytics-setup |
 | 21 | seo-suite | Confirm AI crawler policy (currently welcome all) and name 3 competitors | Low | user | Reply in chat |
 | 22 | seo-suite | IndexNow ping on publish | Low | dev | Revalidate webhook + key file |
+| 23 | analytics-setup | Create GA4 + Search Console + Bing, set GA4_ID / GOOGLE_SITE_VERIFICATION in hPanel, submit sitemap | High | user (sign-in) | Checklist in report 10 |
+| 24 | analytics-setup | Confirm generate_lead in GA4 Realtime after setup | Medium | user | Checklist step 6 |
+| 25 | analytics-setup | Ads remarketing would need an "advertising" consent choice | Low | dev | Only if running Google Ads |

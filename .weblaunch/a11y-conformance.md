@@ -58,7 +58,7 @@ Terms: **Supports**, **Partially supports**, **Does not support**, **N/A**.
 | 2.4.5 | Multiple ways | AA | Supports | Navigation, footer links, sitemap, insights topic filter |
 | 2.4.6 | Headings and labels | AA | Supports | Descriptive headings; heading outline has no skipped levels |
 | 2.4.7 | Focus visible | AA | Supports | Visible ring on every stop; stretched card links outline the card (`:has(:focus-visible)`); confirmed in forced-colours mode |
-| 2.4.11 | Focus not obscured (minimum) | AA | Supports | Sticky header does not cover focused items. Cookie banner only appears once tracking IDs exist; recheck in analytics-setup (skill 10) |
+| 2.4.11 | Focus not obscured (minimum) | AA | Supports | Sticky header doesn't cover focused items. Cookie banner reserves its height while open, and fixed bars step aside; e2e checks every Tab stop on desktop, iPad and phone (fixed in analytics-setup) |
 | 2.5.7 | Dragging movements | AA | N/A | No drag interactions |
 | 2.5.8 | Target size (minimum) | AA | Supports | All targets ≥ 24 px or meet the spacing/inline exception (scripted check, desktop + phone) |
 | 3.1.2 | Language of parts | AA | Supports | Content is English; proper names only |
@@ -76,4 +76,4 @@ Terms: **Supports**, **Partially supports**, **Does not support**, **N/A**.
 | `prince-antil-resume.pdf` | Supports (basic) | Tagged PDF: structure tree, `Marked`, `/Lang`, `/Title` present. Reading order not hand-verified in a screen reader (owner task) |
 | Cal.com / Calendly booking frames | Not assessed | Vendor widgets; alternative contact route stated on `/accessibility` |
 | Cloudflare Turnstile | Supports (vendor) | Accessible challenge per vendor docs; form alternative available |
-| Cookie consent banner | Pending | Not rendered until tracking IDs are configured; test in skill 10 |
+| Cookie consent banner | Supports | axe clean; keyboard operable; focus never hidden behind it; in-text link underlined (analytics-setup) |

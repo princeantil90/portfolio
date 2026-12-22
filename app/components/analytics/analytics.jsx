@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { Button } from '~/components/button';
 import { Text } from '~/components/text';
-import { CONSENT_KEY } from '~/lib/consent';
+import { CONSENT_KEY, CONSENT_OPEN_EVENT, hasTrackers as anyTrackers } from '~/lib/consent';
 import styles from './analytics.module.css';
 
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
@@ -41,19 +41,52 @@ export function getAttribution() {
   }
 }
 
-/** Fire an analytics event. Safe to call before (or without) analytics loading. */
+/** Which Google tools receive events; null until the visitor consents. */
+let mode = null;
+
+/**
+ * Fire an analytics event. A no-op until consent; after that GA4 gets gtag() events and
+ * GTM gets dataLayer objects it can trigger on. Safe to call before the scripts load.
+ */
 export function track(event, params = {}) {
-  if (typeof window === 'undefined') return;
-  window.dataLayer = window.dataLayer || [];
-  if (typeof window.gtag === 'function') {
-    window.gtag('event', event, params);
-  } else {
-    window.dataLayer.push({ event, ...params });
-  }
+  if (typeof window === 'undefined' || !mode) return;
+  if (mode.ga4) window.gtag('event', event, params);
+  if (mode.gtm) window.dataLayer.push({ event, ...params });
   if (event === 'generate_lead') {
     window.lintrk?.('track', { conversion_id: params.conversion_id });
     window.fbq?.('track', 'Lead');
   }
+}
+
+/**
+ * Runs the moment consent is given: sets Consent Mode defaults and queues the Google tag
+ * config, so events fired before the scripts load are kept. Loading happens later, on idle.
+ */
+export function startTracking(tracking) {
+  if (mode) return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function gtag() {
+    window.dataLayer.push(arguments);
+  };
+  window.gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'granted',
+  });
+  if (tracking.gtm) window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+  if (tracking.ga4) {
+    window.gtag('js', new Date());
+    // Page views are sent manually on route changes (single-page navigation).
+    window.gtag('config', tracking.ga4, { send_page_view: false });
+  }
+  mode = { ga4: Boolean(tracking.ga4), gtm: Boolean(tracking.gtm) };
+}
+
+/** Test helper: forget consent state between unit tests. */
+export function stopTrackingForTests() {
+  mode = null;
+  loaded = false;
 }
 
 function loadScript(src) {
@@ -71,32 +104,39 @@ function onIdle(callback) {
   }
 }
 
+/** Field Core Web Vitals, sent as one GA4 event per metric (reported when final, e.g. on page hide). */
+function reportWebVitals() {
+  import('web-vitals')
+    .then(({ onCLS, onINP, onLCP }) => {
+      const send = metric =>
+        track('web_vitals', {
+          metric_name: metric.name,
+          // CLS is a small decimal; GA4 sums integers, so it is sent ×1000 as is common practice.
+          value: Math.round(metric.name === 'CLS' ? metric.value * 1000 : metric.value),
+          metric_id: metric.id,
+          metric_rating: metric.rating,
+          non_interaction: true,
+        });
+      onCLS(send);
+      onINP(send);
+      onLCP(send);
+    })
+    .catch(() => {});
+}
+
 let loaded = false;
 
 function loadTrackers(tracking) {
   if (loaded) return;
   loaded = true;
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function gtag() {
-    window.dataLayer.push(arguments);
-  };
-  window.gtag('consent', 'default', {
-    ad_storage: 'denied',
-    ad_user_data: 'denied',
-    ad_personalization: 'denied',
-    analytics_storage: 'granted',
-  });
-
+  startTracking(tracking);
   if (tracking.gtm) {
-    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
     loadScript(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(tracking.gtm)}`);
   }
   if (tracking.ga4) {
-    window.gtag('js', new Date());
-    // Page views are sent manually on route changes (single-page navigation).
-    window.gtag('config', tracking.ga4, { send_page_view: false });
     loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(tracking.ga4)}`);
   }
+  if (tracking.ga4 || tracking.gtm) reportWebVitals();
   if (tracking.clarity) {
     window.clarity =
       window.clarity ||
@@ -136,9 +176,8 @@ function loadTrackers(tracking) {
 export function Analytics({ tracking = {}, consentRequired }) {
   const location = useLocation();
   const [consent, setConsent] = useState(null);
-  const hasTrackers = Boolean(
-    tracking.ga4 || tracking.gtm || tracking.clarity || tracking.linkedin || tracking.metaPixel
-  );
+  const hasTrackers = anyTrackers(tracking);
+  const bannerRef = useRef(null);
 
   useEffect(() => {
     if (!hasTrackers) return;
@@ -152,7 +191,9 @@ export function Analytics({ tracking = {}, consentRequired }) {
   }, [consentRequired, hasTrackers]);
 
   useEffect(() => {
-    if (consent === 'granted') onIdle(() => loadTrackers(tracking));
+    if (consent !== 'granted') return;
+    startTracking(tracking);
+    onIdle(() => loadTrackers(tracking));
   }, [consent, tracking]);
 
   // SPA page views.
@@ -186,11 +227,46 @@ export function Analytics({ tracking = {}, consentRequired }) {
     return () => document.removeEventListener('click', onClick, { capture: true });
   }, []);
 
+  // While the banner is open, reserve its height at the bottom of the page so focused links
+  // scroll above it instead of behind it (WCAG 2.4.11), and the page can scroll past it.
+  useEffect(() => {
+    const el = bannerRef.current;
+    if (consent !== 'pending' || !el) return;
+    const root = document.documentElement;
+    const update = () => {
+      const offset = window.innerHeight - el.getBoundingClientRect().top;
+      root.style.setProperty('--consentOffset', `${Math.max(0, Math.ceil(offset))}px`);
+    };
+    update();
+    root.dataset.consentOpen = '';
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+      root.style.removeProperty('--consentOffset');
+      delete root.dataset.consentOpen;
+    };
+  }, [consent]);
+
+  // The footer's "Cookie settings" button shows the banner again.
+  useEffect(() => {
+    const open = () => setConsent('pending');
+    window.addEventListener(CONSENT_OPEN_EVENT, open);
+    return () => window.removeEventListener(CONSENT_OPEN_EVENT, open);
+  }, []);
+
   const decide = value => {
     try {
       localStorage.setItem(CONSENT_KEY, value);
     } catch {
       // ignore
+    }
+    // Withdrawing consent once trackers have loaded: a reload is the only way to unload them.
+    if (value === 'denied' && mode) {
+      window.location.reload();
+      return;
     }
     setConsent(value);
   };
@@ -198,7 +274,7 @@ export function Analytics({ tracking = {}, consentRequired }) {
   if (consent !== 'pending') return null;
 
   return (
-    <aside className={styles.banner} aria-label="Cookie consent" role="region">
+    <aside ref={bannerRef} className={styles.banner} aria-label="Cookie consent" role="region">
       <Text size="s" as="p" className={styles.text}>
         {tracking.consentText ||
           'I use analytics to understand which content helps merchants. Nothing is tracked until you agree.'}{' '}

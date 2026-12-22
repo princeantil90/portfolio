@@ -45,10 +45,11 @@
       "blockers": []
     },
     "analytics-setup": {
-      "status": "pending",
+      "status": "passed-with-backlog",
       "runAt": "",
-      "report": "",
-      "blockers": []
+      "report": ".weblaunch/reports/10-analytics-setup.md",
+      "blockers": [],
+      "blocked": "Google property creation needs user sign-in"
     },
     "social-setup": {
       "status": "pending",

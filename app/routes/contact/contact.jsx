@@ -62,6 +62,7 @@ export function Contact() {
   const actionData = useActionData();
   const navigation = useNavigation();
   const formRef = useRef();
+  const started = useRef(false);
   const [clientErrors, setClientErrors] = useState({});
   const [utm, setUtm] = useState('{}');
   const [source, setSource] = useState('');
@@ -200,7 +201,18 @@ export function Contact() {
               </div>
             </div>
           ) : (
-            <Form method="post" className={styles.form} ref={formRef} onSubmit={handleSubmit} noValidate>
+            <Form
+              method="post"
+              className={styles.form}
+              ref={formRef}
+              onSubmit={handleSubmit}
+              onInput={() => {
+                if (started.current) return;
+                started.current = true;
+                track('form_start', { form: 'contact' });
+              }}
+              noValidate
+            >
               {/* Honeypot: hidden from people and assistive tech, irresistible to bots. */}
               <div className={styles.trap} aria-hidden="true">
                 <label htmlFor={`${id}-fax`}>Fax</label>

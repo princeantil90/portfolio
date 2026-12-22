@@ -25,8 +25,11 @@
     }
   }
 
+  /* Underlined: a link inside a sentence must not rely on colour alone (WCAG 1.4.1). */
   .text a {
     color: var(--accentText);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
   }
 
   .actions {

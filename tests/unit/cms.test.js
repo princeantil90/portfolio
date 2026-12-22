@@ -91,3 +91,29 @@ describe('reads', () => {
     expect(bad.category).toBeNull();
   });
 });
+
+describe('tracking and verification IDs from server settings', () => {
+  beforeEach(() => clearMemory());
+
+  it('fills empty IDs from environment variables when WordPress has none', async () => {
+    const { getSite } = await import('~/lib/cms.server');
+    const site = await getSite({
+      CMS_ALLOW_SEED: 'true',
+      GA4_ID: 'G-ABC123XYZ',
+      GTM_ID: 'GTM-K7Q2P9',
+      GOOGLE_SITE_VERIFICATION: 'abc_DEF-123',
+      BING_SITE_VERIFICATION: '0123456789ABCDEF',
+    });
+    expect(site.tracking.ga4).toBe('G-ABC123XYZ');
+    expect(site.tracking.gtm).toBe('GTM-K7Q2P9');
+    expect(site.seo.googleVerification).toBe('abc_DEF-123');
+    expect(site.seo.bingVerification).toBe('0123456789ABCDEF');
+  });
+
+  it('ignores malformed IDs rather than injecting them into the page', async () => {
+    const { getSite } = await import('~/lib/cms.server');
+    const site = await getSite({ CMS_ALLOW_SEED: 'true', GA4_ID: 'G-1"><script>', GTM_ID: 'nope' });
+    expect(site.tracking.ga4).toBe('');
+    expect(site.tracking.gtm).toBe('');
+  });
+});

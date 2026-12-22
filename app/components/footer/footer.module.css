@@ -157,4 +157,12 @@
   .legal {
     color: inherit;
   }
+
+  button.legal {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
 }

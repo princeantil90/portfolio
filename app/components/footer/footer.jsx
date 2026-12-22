@@ -1,6 +1,7 @@
 import { Link as RouterLink, useRouteLoaderData } from 'react-router';
 import { VisuallyHidden } from '~/components/visually-hidden';
 import { Icon } from '~/components/icon';
+import { CONSENT_OPEN_EVENT, hasTrackers } from '~/lib/consent';
 import { socialIcon } from '~/layouts/navbar/nav-data';
 import { classes } from '~/utils/style';
 import styles from './footer.module.css';
@@ -113,6 +114,15 @@ export const Footer = ({ className, site: siteProp }) => {
           <RouterLink to="/privacy" className={styles.legal}>
             Privacy
           </RouterLink>
+          {hasTrackers(site.tracking) && (
+            <button
+              type="button"
+              className={styles.legal}
+              onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))}
+            >
+              Cookie settings
+            </button>
+          )}
         </span>
       </div>
     </footer>

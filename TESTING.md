@@ -28,6 +28,23 @@ Without `PA_SHARED_SECRET` the server cannot sign form tokens or webhooks, so th
 
 The contact form allows 20 enquiries per visitor per day, and each full run sends several. Back-to-back runs against the same server therefore end in `429` failures, which is the rate limit working. Start each run with an empty `KV_FILE` (CI does this automatically).
 
+### Analytics and consent (`tests/e2e/analytics.spec.js`)
+
+These need a server that has a GA4 ID, so they skip in the normal run. Use a second server:
+
+```bash
+GA4_ID=G-TEST0000 PA_SHARED_SECRET="$(openssl rand -hex 32)" PORT=8791 KV_FILE=/tmp/kv-analytics.json node server.js &
+E2E_ANALYTICS=1 E2E_BASE_URL=http://localhost:8791 npx playwright test tests/e2e/analytics.spec.js
+```
+
+Google's scripts are stubbed in the test, so nothing reaches Google. The tests read `window.dataLayer` and check:
+- nothing loads before a choice
+- Decline keeps every tag off
+- Accept loads GA4 once, with one `page_view` per page
+- the footer's "Cookie settings" withdraws consent
+- `form_start` fires once
+- `web_vitals` events are sent
+
 ## Unit test notes
 
 - `tests/unit/helpers.js` has an in-memory KV (`memoryKV`) and a test signing key (`SECRET`). No test calls a real network: `fetch` is injected (`fetchImpl`) and mocked.
