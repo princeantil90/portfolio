@@ -78,10 +78,11 @@
       "blockers": []
     },
     "load-test": {
-      "status": "pending",
+      "status": "passed-with-backlog",
       "runAt": "",
-      "report": "",
-      "blockers": []
+      "report": ".weblaunch/reports/08-load-test.md",
+      "blockers": [],
+      "note": "local build only"
     },
     "final-qa": {
       "status": "pending",

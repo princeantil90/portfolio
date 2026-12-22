@@ -37,3 +37,4 @@
 | 33 | performance-suite | Lighthouse CI budget; re-measure live after deploy | Low | dev/user | 05 report |
 | 34 | best-practices | Error + uptime monitoring (Sentry, UptimeRobot) | Medium | user → dev | 07 report |
 | 35 | best-practices | Prettier in CI; runbook + CHANGELOG | Low | dev | 07 report |
+| 36 | load-test | Optional Cloudflare in front; staging load test on Hostinger (ask host first) | Low | user | 08 report |
