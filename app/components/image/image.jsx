@@ -81,7 +81,6 @@ const ImageElements = ({
   const placeholderRef = useRef();
   const videoRef = useRef();
   const isVideo = getIsVideo(src);
-  const showFullRes = inViewport;
   const hasMounted = useHasMounted();
 
   useEffect(() => {
@@ -179,12 +178,14 @@ const ImageElements = ({
           data-cover={cover}
           onLoad={onLoad}
           decoding="async"
-          src={showFullRes ? src : undefined}
-          srcSet={showFullRes ? srcSet : undefined}
+          // In the server HTML (valid markup, works without JS); loading="lazy" defers offscreen ones.
+          src={src}
+          srcSet={srcSet}
           width={width}
           height={height}
           alt={alt}
           sizes={sizes}
+          loading="lazy"
           {...rest}
         />
       )}

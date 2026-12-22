@@ -72,9 +72,9 @@
       "blockers": []
     },
     "best-practices": {
-      "status": "pending",
+      "status": "passed-with-backlog",
       "runAt": "",
-      "report": "",
+      "report": ".weblaunch/reports/07-best-practices.md",
       "blockers": []
     },
     "load-test": {

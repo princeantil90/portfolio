@@ -35,3 +35,5 @@
 | 31 | marketing-email | Add 3 real testimonials and a booking link | Medium | user | marketing-plan.md → CRO |
 | 32 | performance-suite | Home mobile lab LCP 3.0 s (93): trace-level look at pre-paint style/layout | Medium | dev | 05 report |
 | 33 | performance-suite | Lighthouse CI budget; re-measure live after deploy | Low | dev/user | 05 report |
+| 34 | best-practices | Error + uptime monitoring (Sentry, UptimeRobot) | Medium | user → dev | 07 report |
+| 35 | best-practices | Prettier in CI; runbook + CHANGELOG | Low | dev | 07 report |

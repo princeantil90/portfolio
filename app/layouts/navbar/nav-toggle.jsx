@@ -12,7 +12,7 @@ export const NavToggle = ({ menuOpen, ...rest }) => {
       aria-expanded={menuOpen}
       {...rest}
     >
-      <div className={styles.inner}>
+      <span className={styles.inner}>
         <Icon className={styles.icon} data-menu={true} data-open={menuOpen} icon="menu" />
         <Icon
           className={styles.icon}
@@ -20,7 +20,7 @@ export const NavToggle = ({ menuOpen, ...rest }) => {
           data-open={menuOpen}
           icon="close"
         />
-      </div>
+      </span>
     </Button>
   );
 };
