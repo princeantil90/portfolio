@@ -90,6 +90,15 @@ export function createApp({ clientDir, handler, trustProxy = 1 }) {
     res.redirect(301, `https://${host.slice(4)}${req.originalUrl}`);
   });
 
+  // One URL per page: /work/ answers with a permanent redirect to /work (query kept).
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const [path, query] = req.originalUrl.split(/\?(.*)/s);
+    // Leave anything a browser could read as another host (//x, /\x) to the router's 404.
+    if (path.length < 2 || !path.endsWith('/') || /^\/[/\\]/.test(path)) return next();
+    res.redirect(301, `${path.replace(/\/+$/, '')}${query !== undefined ? `?${query}` : ''}`);
+  });
+
   // Uptime monitors and the host's health checks: cheap, uncached, never renders a page.
   app.get('/healthz', (_req, res) => {
     res.set('Cache-Control', 'no-store').json({ ok: true });

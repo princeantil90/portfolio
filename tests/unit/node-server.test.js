@@ -181,6 +181,23 @@ describe('Node HTTP app', () => {
     expect((await getWithHost(base, '/', 'princeantil.com')).status).toBe(200);
   });
 
+  it('redirects a trailing slash to the slash-free URL, keeping the query', async () => {
+    const { base, seen } = await start();
+    const res = await getWithHost(base, '/work/?ref=nav', 'princeantil.com');
+    expect(res.status).toBe(301);
+    expect(res.location).toBe('/work?ref=nav');
+    expect(seen).toHaveLength(0);
+    expect((await getWithHost(base, '/', 'princeantil.com')).status).toBe(200);
+  });
+
+  it('never turns the trailing-slash redirect into an open redirect', async () => {
+    const { base } = await start();
+    for (const path of ['//evil.example/', '/\\evil.example/']) {
+      const res = await getWithHost(base, path, 'princeantil.com');
+      expect(res.location ?? '', path).not.toMatch(/^(\/\/|\/\\)/);
+    }
+  });
+
   it('serves /.well-known files but no other dotfiles', async () => {
     const { base } = await start();
     const txt = await fetch(`${base}/.well-known/security.txt`);

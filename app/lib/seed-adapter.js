@@ -44,6 +44,15 @@ const slugify = value =>
 
 const byOrder = (a, b) => (a.menu_order ?? 0) - (b.menu_order ?? 0);
 
+
+/** SEO fields stored in seed meta, the same keys WordPress uses (seo_title, seo_description). */
+const seoFrom = (m = {}) => ({
+  title: m.seo_title || '',
+  description: m.seo_description || '',
+  image: null,
+  noindex: false,
+});
+
 export function parseQuiz(questions) {
   return rows(questions)
     .map(([question, answers]) => ({
@@ -93,7 +102,7 @@ function project(item, full = false) {
       solution: m.solution || '',
       content: item.content || '',
       gallery: [],
-      seo: { title: '', description: '', image: null, noindex: false },
+      seo: seoFrom(m),
     });
   }
   return data;
@@ -399,7 +408,7 @@ export function seedPost(seed, slug) {
   return {
     ...summary,
     content: item.content,
-    seo: { title: '', description: '', image: null, noindex: false },
+    seo: seoFrom(item.meta),
     related,
   };
 }
@@ -419,7 +428,7 @@ export function seedPage(seed, slug) {
     title: item.title,
     content: item.content,
     modified: null,
-    seo: { title: '', description: '', image: null, noindex: false },
+    seo: seoFrom(item.meta),
   };
 }
 

@@ -39,9 +39,9 @@
       "blockers": []
     },
     "seo-suite": {
-      "status": "pending",
+      "status": "passed-with-backlog",
       "runAt": "",
-      "report": "",
+      "report": ".weblaunch/reports/04-seo-suite.md",
       "blockers": []
     },
     "analytics-setup": {

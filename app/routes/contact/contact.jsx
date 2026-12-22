@@ -1,3 +1,4 @@
+import { serializeJsonLd } from '~/lib/seo';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Form, useActionData, useLoaderData, useNavigation, useRouteLoaderData } from 'react-router';
 import { getAttribution, track } from '~/components/analytics';
@@ -56,7 +57,7 @@ function ChoiceGroup({ legend, name, options, type = 'radio', defaultValue = [],
 }
 
 export function Contact() {
-  const { leads, identity, token, prefill } = useLoaderData();
+  const { leads, identity, token, prefill, jsonLd } = useLoaderData();
   const root = useRouteLoaderData('root');
   const actionData = useActionData();
   const navigation = useNavigation();
@@ -114,6 +115,7 @@ export function Contact() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <Section className={styles.contact}>
         <div className={styles.aside}>
           <p className={styles.eyebrow}>Start a project</p>

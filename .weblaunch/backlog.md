@@ -20,3 +20,7 @@
 | 16 | accessibility-suite | Confirm "reply within 5 working days" on /accessibility | — | user | Edit in WordPress if different |
 | 17 | accessibility-suite | Cookie banner keyboard + focus-not-obscured check | Medium | dev | analytics-setup (skill 10) |
 | 18 | accessibility-suite | Cal.com/Calendly widgets not assessed; résumé PDF reading order | Low | user | Manual check |
+| 19 | seo-suite | Case studies under 300 words: add challenge numbers, results, quotes | Medium | user | Edit in WordPress |
+| 20 | seo-suite | Verify Search Console + Bing, submit sitemap | High | user (sign-in) | analytics-setup |
+| 21 | seo-suite | Confirm AI crawler policy (currently welcome all) and name 3 competitors | Low | user | Reply in chat |
+| 22 | seo-suite | IndexNow ping on publish | Low | dev | Revalidate webhook + key file |

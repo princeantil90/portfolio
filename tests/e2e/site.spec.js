@@ -368,6 +368,33 @@ test('homepage banner: giant first name, portrait, latest project and contact ca
   expect(await portrait.evaluate(img => getComputedStyle(img).filter)).toMatch(/grayscale|none/);
 });
 
+test('a light-mode visitor never sees the dark theme flash in after load', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.addInitScript(() => {
+    window.__themes = [];
+    new MutationObserver(() => window.__themes.push(document.body.dataset.theme)).observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  });
+  await page.goto('/labs');
+  await page.waitForLoadState('networkidle');
+  expect(await page.evaluate(() => window.__themes)).not.toContain('dark');
+  await expect(page.locator('body')).toHaveAttribute('data-theme', 'light');
+});
+
+test('every inner page template publishes breadcrumb structured data', async ({ request }) => {
+  const pages = ['/services', '/ai', '/work', '/labs', '/about', '/certifications', '/contact', '/ai-readiness', '/insights', '/insights/agentic-ai-ecommerce-where-it-pays-off', '/projects/nikarch-architecture-studio', '/privacy', '/accessibility'];
+  for (const path of pages) {
+    const html = await (await request.get(path)).text();
+    const types = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .flatMap(([, json]) => JSON.parse(json)['@graph'] ?? [])
+      .map(node => node['@type']);
+    expect(types, path).toContain('BreadcrumbList');
+  }
+});
+
 test('accessibility statement is published and linked from every footer', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('contentinfo').getByRole('link', { name: 'Accessibility' }).click();

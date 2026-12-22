@@ -1,7 +1,7 @@
 import { data } from 'react-router';
 import { getSite } from '~/lib/cms.server';
 import { submitLead, formToken } from '~/lib/leads.server';
-import { buildMeta, siteFromMatches } from '~/lib/seo';
+import { buildMeta, simplePageSchema, siteFromMatches } from '~/lib/seo';
 
 export { Contact as default } from './contact';
 
@@ -18,6 +18,7 @@ export async function loader({ context, request }) {
         location: site.identity.location,
       },
       token: await formToken(env),
+      jsonLd: simplePageSchema(site, { type: 'ContactPage', name: 'Start a project', path: '/contact' }),
       prefill: {
         type: url.searchParams.get('type')?.slice(0, 120) ?? '',
         quiz: url.searchParams.get('quiz')?.slice(0, 200) ?? '',

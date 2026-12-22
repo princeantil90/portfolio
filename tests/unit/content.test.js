@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import seed from '../../wordpress/pa-headless/seed/seed.json';
 import { addHeadingIds, extractToc } from '~/components/prose/prose';
 import { xmlEscape } from '~/lib/feeds.server';
-import { seedPost, seedPostIndex, seedProject, seedToSite } from '~/lib/seed-adapter';
+import { seedPage, seedPost, seedPostIndex, seedProject, seedToSite } from '~/lib/seed-adapter';
 import { buildMeta, serializeJsonLd } from '~/lib/seo';
 import { pickResult, scoreQuiz } from '~/routes/ai-readiness/quiz';
 
@@ -31,6 +31,25 @@ describe('buildMeta', () => {
     const long = 'Headless PWA for a global lab-equipment manufacturer';
     expect(buildMeta({ site, title: long }).find(t => t.title).title).toBe(long);
     expect(buildMeta({ site }).find(t => t.title).title.length).toBeLessThanOrEqual(60);
+  });
+});
+
+describe('search snippets', () => {
+  const site = seedToSite(seed);
+  const metaFor = (item, path) =>
+    buildMeta({ site, title: item.seo.title || item.title, description: item.seo.description || item.summary || item.excerpt, path });
+  const snippets = [
+    ...seed.pa_project.map(p => metaFor(seedProject(seed, p.slug), `/projects/${p.slug}`)),
+    ...seed.page.map(p => metaFor(seedPage(seed, p.slug), `/${p.slug}`)),
+  ].map(tags => ({ title: tags.find(t => t.title).title, description: tags.find(t => t.name === 'description').content }));
+
+  it('every project and page title fits in 60 characters without being cut', () => {
+    for (const { title } of snippets) expect(title.length, title).toBeLessThanOrEqual(60);
+  });
+
+  it('no project or page reuses the homepage description', () => {
+    const home = buildMeta({ site }).find(t => t.name === 'description').content;
+    for (const { title, description } of snippets) expect(description, title).not.toBe(home);
   });
 });
 
