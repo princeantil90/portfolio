@@ -603,3 +603,30 @@ test('links with a spoken label include their visible text (voice control can sa
     expect(mismatches, path).toEqual([]);
   }
 });
+
+test('@regression images that load before JavaScript starts are still revealed', async ({ page }) => {
+  // The <img> is in the server HTML, so it can finish loading before React attaches onLoad.
+  let release;
+  const gate = new Promise(resolve => (release = resolve));
+  await page.route(/\/assets\/.*\.js$/, async route => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto('/work', { waitUntil: 'commit' });
+  await page.waitForSelector('img[data-loaded]', { state: 'attached' });
+  // Scroll the cards into view so their lazy images load while scripts are still held.
+  await page.evaluate(() => document.querySelector('img[data-loaded]').scrollIntoView({ block: 'center' }));
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('img[data-loaded]')].some(img => img.complete && img.naturalWidth > 0)
+  );
+  release();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('img[data-loaded]')]
+          .filter(img => img.complete && img.naturalWidth > 0)
+          .every(img => img.dataset.loaded === 'true')
+      )
+    , { timeout: 10_000 })
+    .toBe(true);
+});

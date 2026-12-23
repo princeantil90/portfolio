@@ -80,8 +80,15 @@ const ImageElements = ({
   const [videoInteracted, setVideoInteracted] = useState(false);
   const placeholderRef = useRef();
   const videoRef = useRef();
+  const imgRef = useRef();
   const isVideo = getIsVideo(src);
   const hasMounted = useHasMounted();
+
+  // The <img> is in the server HTML, so it can finish loading before React attaches onLoad.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete && img.naturalWidth > 0) onLoad();
+  }, [onLoad]);
 
   useEffect(() => {
     const resolveVideoSrc = async () => {
@@ -176,6 +183,7 @@ const ImageElements = ({
           className={styles.element}
           data-loaded={loaded}
           data-cover={cover}
+          ref={imgRef}
           onLoad={onLoad}
           decoding="async"
           // In the server HTML (valid markup, works without JS); loading="lazy" defers offscreen ones.

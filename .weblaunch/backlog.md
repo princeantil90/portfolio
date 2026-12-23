@@ -38,3 +38,4 @@
 | 34 | best-practices | Error + uptime monitoring (Sentry, UptimeRobot) | Medium | user → dev | 07 report |
 | 35 | best-practices | Prettier in CI; runbook + CHANGELOG | Low | dev | 07 report |
 | 36 | load-test | Optional Cloudflare in front; staging load test on Hostinger (ask host first) | Low | user | 08 report |
+| 37 | final-qa | Privacy policy names only Google Analytics: add Meta, LinkedIn and Clarity before setting their IDs | Medium | user (legal text) | review round 2 |
