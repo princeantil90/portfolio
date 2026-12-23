@@ -44,6 +44,15 @@ const slugify = value =>
 
 const byOrder = (a, b) => (a.menu_order ?? 0) - (b.menu_order ?? 0);
 
+
+/** SEO fields stored in seed meta, the same keys WordPress uses (seo_title, seo_description). */
+const seoFrom = (m = {}) => ({
+  title: m.seo_title || '',
+  description: m.seo_description || '',
+  image: null,
+  noindex: false,
+});
+
 export function parseQuiz(questions) {
   return rows(questions)
     .map(([question, answers]) => ({
@@ -93,7 +102,7 @@ function project(item, full = false) {
       solution: m.solution || '',
       content: item.content || '',
       gallery: [],
-      seo: { title: '', description: '', image: null, noindex: false },
+      seo: seoFrom(m),
     });
   }
   return data;
@@ -245,6 +254,7 @@ export function seedToSite(seed) {
       ogImage: null,
       googleVerification: s.google_verification || '',
       bingVerification: s.bing_verification || '',
+      metaVerification: s.meta_domain_verification || '',
       xHandle: s.x_handle || '',
       llms: s.llms_txt || '',
     },
@@ -261,11 +271,12 @@ export function seedToSite(seed) {
       areaServed: lines(s.area_served),
     },
     tracking: {
-      ga4: '',
-      gtm: '',
-      clarity: '',
-      linkedin: '',
-      metaPixel: '',
+      ga4: s.ga4_id || '',
+      gtm: s.gtm_id || '',
+      clarity: s.clarity_id || '',
+      linkedin: s.linkedin_partner_id || '',
+      linkedinConversion: s.linkedin_conversion_id || '',
+      metaPixel: s.meta_pixel_id || '',
       consentText: s.consent_text,
     },
     services: list('pa_service').map(({ title, meta: m = {} }) => ({
@@ -304,6 +315,7 @@ export function seedToSite(seed) {
               height: 1800,
               alt: `${title} storefront`,
               srcset: [
+                { url: `/showcase/${key}-720.webp`, width: 720 },
                 { url: `/showcase/${key}-1440.webp`, width: 1440 },
                 { url: `/showcase/${key}-2880.webp`, width: 2880 },
               ],
@@ -399,7 +411,7 @@ export function seedPost(seed, slug) {
   return {
     ...summary,
     content: item.content,
-    seo: { title: '', description: '', image: null, noindex: false },
+    seo: seoFrom(item.meta),
     related,
   };
 }
@@ -419,7 +431,7 @@ export function seedPage(seed, slug) {
     title: item.title,
     content: item.content,
     modified: null,
-    seo: { title: '', description: '', image: null, noindex: false },
+    seo: seoFrom(item.meta),
   };
 }
 

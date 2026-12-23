@@ -39,4 +39,9 @@
     color: #fff;
     background: oklch(68% 0.17 150);
   }
+
+  /* One fixed bar at a time: hidden while the cookie banner is open, back after a choice. */
+  :global(html[data-consent-open]) .bar {
+    display: none;
+  }
 }

@@ -22,7 +22,10 @@ export async function action({ request, context }) {
     limit: 30,
     windowSeconds: 300,
   });
-  if (!allowed) return json({ ok: false }, 429);
+  if (!allowed) {
+    console.warn('[revalidate] rejected: rate limit');
+    return json({ ok: false }, 429);
+  }
 
   const body = await request.text();
   if (body.length > 10_000) return json({ ok: false }, 413);
@@ -32,7 +35,11 @@ export async function action({ request, context }) {
     body,
     request.headers.get('X-PA-Signature')
   );
-  if (!valid) return json({ ok: false }, 401);
+  if (!valid) {
+    // Logged so forged webhook attempts show in the host's runtime logs.
+    console.warn('[revalidate] rejected: bad signature');
+    return json({ ok: false }, 401);
+  }
 
   const work = (async () => {
     try {

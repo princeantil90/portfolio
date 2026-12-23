@@ -36,6 +36,11 @@ export default [
     },
   },
   {
+    // k6 scripts run in k6's runtime, which provides __ENV.
+    files: ['tests/load/**/*.js'],
+    languageOptions: { globals: { __ENV: 'readonly' } },
+  },
+  {
     files: ['scripts/**/*.cjs'],
     languageOptions: { sourceType: 'commonjs', globals: globals.node },
   },

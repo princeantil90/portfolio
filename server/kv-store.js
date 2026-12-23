@@ -44,7 +44,8 @@ export function createFileKV({ file, now = Date.now, flushDelay = 250 } = {}) {
     for (const [key, entry] of data) if (!entry.expires || entry.expires > t) out[key] = entry;
     mkdirSync(dirname(file), { recursive: true });
     const tmp = `${file}.${process.pid}.tmp`;
-    writeFileSync(tmp, JSON.stringify(out));
+    // Holds queued leads (personal data): owner read/write only.
+    writeFileSync(tmp, JSON.stringify(out), { mode: 0o600 });
     renameSync(tmp, file);
   }
 

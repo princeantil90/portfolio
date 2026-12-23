@@ -1,6 +1,5 @@
 import { data, Link as RouterLink, useLoaderData } from 'react-router';
 import { Button } from '~/components/button';
-import { Footer } from '~/components/footer';
 import { Heading } from '~/components/heading';
 import { Icon } from '~/components/icon';
 import { Image } from '~/components/image';
@@ -186,7 +185,6 @@ export default function Project() {
           </nav>
         )}
       </Section>
-      <Footer />
     </>
   );
 }

@@ -5,7 +5,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequestHandler } from '@react-router/express';
-import { createApp, makeLoadContext, nodeEnv } from './server/app.js';
+import { createApp, leadDeliveryWarning, makeLoadContext, missingSettings, nodeEnv } from './server/app.js';
 import { createFileKV } from './server/kv-store.js';
 import * as build from './build/server/index.js';
 
@@ -34,7 +34,13 @@ const app = createApp({
 });
 
 const port = Number(env.PORT) || 3000;
-const server = app.listen(port, () => console.log(`[server] listening on ${port}`));
+const server = app.listen(port, () => {
+  console.log(`[server] listening on ${port}`);
+  const missing = missingSettings(env);
+  if (missing.length) console.warn(`[server] settings not set: ${missing.join(', ')}`);
+  const leads = leadDeliveryWarning(env);
+  if (leads) console.warn(`[server] ${leads}`);
+});
 
 async function shutdown(signal) {
   console.log(`[server] ${signal}, saving state`);

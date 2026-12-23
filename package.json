@@ -9,35 +9,39 @@
     "dev": "react-router dev",
     "build": "react-router build",
     "start": "node server.js",
-    "start:cloudflare": "wrangler pages dev ./build/client",
+    "start:cloudflare": "npm run cloudflare:files && wrangler pages dev ./build/client",
     "preview": "npm run build && node server.js",
-    "preview:cloudflare": "npm run build && wrangler pages dev ./build/client",
-    "deploy:cloudflare": "npm run build && wrangler pages deploy ./build/client --project-name portfolio",
+    "preview:cloudflare": "npm run build && npm run cloudflare:files && wrangler pages dev ./build/client",
+    "deploy:cloudflare": "npm run build && npm run cloudflare:files && wrangler pages deploy ./build/client --project-name portfolio",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "typecheck": "react-router typegen",
-    "postinstall": "node ./scripts/draco.cjs"
+    "postinstall": "node ./scripts/draco.cjs",
+    "cloudflare:files": "cp cloudflare/_headers build/client/_headers"
   },
   "dependencies": {
     "@react-router/cloudflare": "^7.18.8",
     "@react-router/express": "^7.18.8",
-    "@react-router/node": "^7.18.8",
     "express": "^5.3.0",
     "framer-motion": "^12.43.0",
     "isbot": "^5.2.6",
+    "nodemailer": "^11.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.8",
     "three": "^0.187.0",
-    "three-stdlib": "^2.36.1"
+    "three-stdlib": "^2.36.1",
+    "web-vitals": "^6.2.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@csstools/postcss-global-data": "^2.1.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@react-router/dev": "^7.18.8",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.39.5",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react": "^7.37.5",
@@ -49,6 +53,7 @@
     "vite": "^7.3.8",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2",
+    "wait-on": "8.0.5",
     "wrangler": "^4.176.0"
   },
   "engines": {

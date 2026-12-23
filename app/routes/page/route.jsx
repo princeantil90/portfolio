@@ -1,17 +1,20 @@
 import { data, useLoaderData } from 'react-router';
-import { Footer } from '~/components/footer';
 import { Heading } from '~/components/heading';
 import { Prose, addHeadingIds } from '~/components/prose';
 import { Section } from '~/components/section';
-import { getPage } from '~/lib/cms.server';
-import { buildMeta, siteFromMatches } from '~/lib/seo';
+import { getPage, getSite } from '~/lib/cms.server';
+import { buildMeta, serializeJsonLd, simplePageSchema, siteFromMatches } from '~/lib/seo';
 import { formatDate } from '~/utils/date';
 import styles from './page.module.css';
 
 export async function loader({ params, context }) {
-  const page = await getPage(context.cloudflare.env, params.slug);
+  const env = context.cloudflare.env;
+  const [page, site] = await Promise.all([getPage(env, params.slug), getSite(env)]);
   if (!page) throw new Response('Not found', { status: 404 });
-  return data({ page: { ...page, content: addHeadingIds(page.content) } });
+  return data({
+    page: { ...page, content: addHeadingIds(page.content) },
+    jsonLd: simplePageSchema(site, { name: page.title, description: page.seo?.description, path: `/${page.slug}` }),
+  });
 }
 
 export const meta = ({ data: loaderData, matches }) => {
@@ -28,9 +31,10 @@ export const meta = ({ data: loaderData, matches }) => {
 };
 
 export default function Page() {
-  const { page } = useLoaderData();
+  const { page, jsonLd } = useLoaderData();
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <Section as="article" className={styles.page}>
         <header className={styles.header}>
           <Heading level={1} as="h1" className={styles.title}>
@@ -44,7 +48,6 @@ export default function Page() {
         </header>
         <Prose html={page.content} className={styles.prose} />
       </Section>
-      <Footer />
     </>
   );
 }

@@ -1,5 +1,4 @@
 import { useLoaderData } from 'react-router';
-import { Footer } from '~/components/footer';
 import { serializeJsonLd } from '~/lib/seo';
 import { Hero, Ticker } from './hero';
 import {
@@ -42,7 +41,6 @@ export function Home() {
           [FinalCta],
         ]}
       />
-      <Footer site={site} />
     </>
   );
 }

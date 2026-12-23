@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { track } from '~/components/analytics';
 import { Button } from '~/components/button';
-import { Footer } from '~/components/footer';
 import { Heading } from '~/components/heading';
 import { Icon } from '~/components/icon';
 import { Section } from '~/components/section';
@@ -150,7 +149,6 @@ export function Quiz({ quiz, aiSolutions = [] }) {
           )}
         </div>
       </Section>
-      <Footer />
     </>
   );
 }

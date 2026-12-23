@@ -172,13 +172,39 @@ function seedAllowed(env) {
   return env?.CMS_ALLOW_SEED !== 'false';
 }
 
+/**
+ * IDs that can also come from server settings, for sites running without WordPress.
+ * WordPress values win; an env value is used only when it has the expected shape.
+ */
+const ENV_IDS = [
+  ['tracking', 'ga4', 'GA4_ID', /^G-[A-Z0-9]{4,20}$/],
+  ['tracking', 'gtm', 'GTM_ID', /^GTM-[A-Z0-9]{4,12}$/],
+  ['seo', 'googleVerification', 'GOOGLE_SITE_VERIFICATION', /^[\w-]{10,100}$/],
+  ['seo', 'bingVerification', 'BING_SITE_VERIFICATION', /^[A-F0-9]{16,64}$/i],
+  ['seo', 'metaVerification', 'META_DOMAIN_VERIFICATION', /^[a-z0-9]{20,40}$/],
+  ['tracking', 'clarity', 'CLARITY_ID', /^[a-z0-9]{6,16}$/],
+  ['tracking', 'linkedin', 'LINKEDIN_PARTNER_ID', /^\d{4,12}$/],
+  ['tracking', 'linkedinConversion', 'LINKEDIN_CONVERSION_ID', /^\d{4,12}$/],
+  ['tracking', 'metaPixel', 'META_PIXEL_ID', /^\d{6,20}$/],
+];
+
+function withEnvIds(site, env) {
+  let out = site;
+  for (const [group, key, name, shape] of ENV_IDS) {
+    const value = String(env?.[name] ?? '').trim();
+    if (out[group]?.[key] || !shape.test(value)) continue;
+    out = { ...out, [group]: { ...out[group], [key]: value } };
+  }
+  return out;
+}
+
 export async function getSite(env) {
   let site = await kvGet(env, keys.site);
   if (!site && (await ensureSynced(env))) {
     site = await kvGet(env, keys.site);
   }
-  if (site) return site;
-  if (seedAllowed(env)) return seedToSite(seed);
+  if (site) return withEnvIds(site, env);
+  if (seedAllowed(env)) return withEnvIds(seedToSite(seed), env);
   throw new Response('Content unavailable', { status: 503 });
 }
 

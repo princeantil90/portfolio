@@ -108,7 +108,10 @@ final class PA_Leads {
 			update_post_meta( $post_id, '_pa_lead_' . $key, $value );
 		}
 
-		self::notify( $lead, (int) $post_id );
+		// Leads the site already emailed (sent while WordPress was not connected) are only stored.
+		if ( empty( $data['notified'] ) ) {
+			self::notify( $lead, (int) $post_id );
+		}
 		return new WP_REST_Response( array( 'ok' => true ), 201 );
 	}
 

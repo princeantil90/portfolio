@@ -1,6 +1,7 @@
 import { Link as RouterLink, useRouteLoaderData } from 'react-router';
 import { VisuallyHidden } from '~/components/visually-hidden';
 import { Icon } from '~/components/icon';
+import { CONSENT_OPEN_EVENT, hasTrackers } from '~/lib/consent';
 import { socialIcon } from '~/layouts/navbar/nav-data';
 import { classes } from '~/utils/style';
 import styles from './footer.module.css';
@@ -80,7 +81,8 @@ export const Footer = ({ className, site: siteProp }) => {
         <div className={styles.column}>
           <h2 className={styles.columnTitle}>Elsewhere</h2>
           {social.map(({ label, url }) => (
-            <a key={url} className={styles.link} href={url} target="_blank" rel="noopener noreferrer">
+            // rel="me": these profiles belong to the site owner (identity verification on LinkedIn, Mastodon etc.).
+            <a key={url} className={styles.link} href={url} target="_blank" rel="me noopener noreferrer">
               <Icon icon={socialIcon(label)} size={18} /> {label}
             </a>
           ))}
@@ -106,9 +108,23 @@ export const Footer = ({ className, site: siteProp }) => {
         <span suppressHydrationWarning>
           © {new Date().getFullYear()} {identity.name}. All rights reserved.
         </span>
-        <RouterLink to="/privacy" className={styles.legal}>
-          Privacy
-        </RouterLink>
+        <span className={styles.legalLinks}>
+          <RouterLink to="/accessibility" className={styles.legal}>
+            Accessibility
+          </RouterLink>
+          <RouterLink to="/privacy" className={styles.legal}>
+            Privacy
+          </RouterLink>
+          {hasTrackers(site.tracking) && (
+            <button
+              type="button"
+              className={styles.legal}
+              onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))}
+            >
+              Cookie settings
+            </button>
+          )}
+        </span>
       </div>
     </footer>
   );

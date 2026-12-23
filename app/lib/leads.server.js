@@ -5,6 +5,7 @@
  */
 import { getSite } from './cms.server';
 import { detectBot, validateLead } from './lead-validation';
+import { ATTRIBUTION_KEYS, createTransport, leadAutoreply, leadNotification, mailConfig } from './mailer.server';
 import { clientIp, hash, rateLimit, sign, verifyMac, verifyTurnstile } from './security.server';
 
 const MAX_BODY = 20_000;
@@ -34,7 +35,7 @@ export async function readFormStart(env, token, now = Date.now()) {
 
 const json = (status, body) => ({ status, body });
 
-export async function submitLead({ request, env, fetchImpl = fetch, now = Date.now() }) {
+export async function submitLead({ request, env, fetchImpl = fetch, now = Date.now(), mailTransport, waitUntil }) {
   if (request.method !== 'POST') return json(405, { ok: false });
 
   const length = Number(request.headers.get('content-length') || 0);
@@ -50,6 +51,8 @@ export async function submitLead({ request, env, fetchImpl = fetch, now = Date.n
       now,
     });
     if (!allowed) {
+      // Rule name only: the IP is personal data and the key is a salted hash.
+      console.warn(`[lead] rate limited (${rule.name})`);
       return json(429, {
         ok: false,
         formError: 'Too many messages from your network. Please try again later or email me directly.',
@@ -125,18 +128,35 @@ export async function submitLead({ request, env, fetchImpl = fetch, now = Date.n
     utm = {};
   }
 
-  const payload = JSON.stringify({
+  const record = {
     ...lead,
     source: String(form.get('source') || '').slice(0, 200),
     quiz: String(form.get('quiz') || '').slice(0, 200),
     country: request.cf?.country || request.headers.get('CF-IPCountry') || '',
-    utm: typeof utm === 'object' && utm ? utm : {},
-  });
+    utm: cleanAttribution(utm),
+  };
+  const payload = JSON.stringify(record);
 
+  // Lead contents are personal data: log events, never the payload.
   if (!env.CMS_URL || !env.PA_SHARED_SECRET) {
     if (env.CMS_ALLOW_SEED !== 'false' && !env.CMS_URL) {
-      // Local development without WordPress: accept and log so the UI can be exercised.
-      console.info('[lead] (dev) would forward', payload);
+      // No WordPress yet (local development, or a site launched on seed content): keep the lead
+      // in the retry queue so it is delivered once CMS_URL and PA_SHARED_SECRET are set.
+      let key = null;
+      if (env.CONTENT) {
+        key = await queueLead(env, payload, now);
+        console.warn('[lead] CMS not configured: lead queued for delivery');
+      } else {
+        console.info('[lead] (dev) accepted; no CMS or KV configured, so it was not stored');
+      }
+      // WordPress normally sends the emails. Until it is connected, the site sends them itself,
+      // after the response so the visitor never waits on the mail server.
+      const mail = mailConfig(env);
+      if (mail) {
+        const job = sendLeadEmails({ env, mail, record, site, key, transport: mailTransport, now });
+        if (waitUntil) waitUntil(job);
+        else job.catch(() => {});
+      }
       return json(200, { ok: true });
     }
     console.error('[lead] CMS_URL or PA_SHARED_SECRET missing');
@@ -146,12 +166,10 @@ export async function submitLead({ request, env, fetchImpl = fetch, now = Date.n
   try {
     await forwardLead(env, payload, fetchImpl, now);
   } catch (error) {
-    // Never lose a lead: park it at the edge and retry when WordPress is reachable again.
-    console.error('[lead] forward failed, queued for retry', error);
+    // Never lose a lead: park it and retry when WordPress is reachable again.
+    console.error('[lead] forward failed, queued for retry', error?.message || error);
     if (env.CONTENT) {
-      await env.CONTENT.put(`${PENDING_PREFIX}${now}-${crypto.randomUUID()}`, payload, {
-        expirationTtl: 60 * 60 * 24 * 30,
-      });
+      await queueLead(env, payload, now);
     } else {
       return json(502, {
         ok: false,
@@ -161,6 +179,64 @@ export async function submitLead({ request, env, fetchImpl = fetch, now = Date.n
   }
 
   return json(200, { ok: true });
+}
+
+const PENDING_TTL_SECONDS = 60 * 60 * 24 * 90;
+
+async function queueLead(env, payload, now) {
+  const key = `${PENDING_PREFIX}${now}-${crypto.randomUUID()}`;
+  await env.CONTENT.put(key, payload, { expirationTtl: PENDING_TTL_SECONDS });
+  return key;
+}
+
+/**
+ * Owner notification, then (if switched on) one confirmation per visitor address per day, so the
+ * form can't be used to flood someone's inbox. Failures are logged by code only: SMTP error text
+ * can contain addresses.
+ */
+async function sendLeadEmails({ env, mail, record, site, key, transport, now }) {
+  const failed = (what, error) =>
+    console.error(`[mail] ${what} failed:`, error?.responseCode || error?.code || 'error');
+  let smtp = transport;
+  try {
+    smtp ??= await createTransport(mail);
+  } catch (error) {
+    return failed('setup', error);
+  }
+
+  const to = mail.notifyTo || site?.identity?.email;
+  if (!to) {
+    console.warn('[mail] no LEAD_NOTIFY_EMAIL or site email: notification skipped');
+  } else {
+    try {
+      await smtp.sendMail(leadNotification({ lead: record, site, to, from: mail.from }));
+      // Marked so WordPress doesn't email it a second time when the queue is delivered.
+      if (key) {
+        await env.CONTENT.put(key, JSON.stringify({ ...record, notified: true }), {
+          expirationTtl: PENDING_TTL_SECONDS,
+        });
+      }
+      console.info('[mail] notification sent');
+    } catch (error) {
+      failed('notification', error);
+    }
+  }
+
+  if (!mail.autoreply) return;
+  try {
+    const recipient = await hash(`${record.email}:${env.PA_SHARED_SECRET || ''}`);
+    const { allowed } = await rateLimit(env.CONTENT, {
+      key: `mail:autoreply:${recipient}`,
+      limit: 1,
+      windowSeconds: 86_400,
+      now,
+    });
+    if (!allowed) return;
+    await smtp.sendMail(leadAutoreply({ lead: record, site, from: mail.from }));
+    console.info('[mail] confirmation sent');
+  } catch (error) {
+    failed('confirmation', error);
+  }
 }
 
 const PENDING_PREFIX = 'lead:pending:';
@@ -177,7 +253,20 @@ async function forwardLead(env, payload, fetchImpl = fetch, now = Date.now()) {
     body: payload,
     signal: AbortSignal.timeout(10_000),
   });
-  if (!response.ok) throw new Error(`CMS responded ${response.status}`);
+  if (!response.ok) throw Object.assign(new Error(`CMS responded ${response.status}`), { status: response.status });
+}
+
+/** Known attribution keys only, each short, so a stored lead always fits WordPress's size limit. */
+function cleanAttribution(utm) {
+  const out = {};
+  if (!utm || typeof utm !== 'object') return out;
+  for (const [key, value] of Object.entries(utm)) {
+    const name = key.replace(/^utm_/, '');
+    if (ATTRIBUTION_KEYS.includes(name) && (typeof value === 'string' || typeof value === 'number')) {
+      out[name] = String(value).slice(0, 120); // WordPress reads the bare names (source, medium…)
+    }
+  }
+  return out;
 }
 
 /** Re-send leads that were queued while WordPress was unreachable. */
@@ -194,7 +283,9 @@ export async function flushPendingLeads(env, fetchImpl = fetch) {
       sent++;
     } catch (error) {
       console.error('[lead] retry failed', error);
-      break;
+      // WordPress refused this one for good (4xx): try the rest. Down or rate-limited: stop for now.
+      const permanent = error.status >= 400 && error.status < 500 && error.status !== 408 && error.status !== 429;
+      if (!permanent) break;
     }
   }
   return sent;

@@ -229,6 +229,24 @@ export function projectSchema(site, project, path) {
   };
 }
 
+/** A plain page: its WebPage (or subtype) node plus Home › page breadcrumbs. */
+export function simplePageSchema(site, { type = 'WebPage', name, description, path }) {
+  return graph(
+    {
+      '@type': type,
+      name,
+      description: description || undefined,
+      url: absoluteUrl(site, path),
+      isPartOf: { '@id': `${site.seo.siteUrl}/#website` },
+      about: { '@id': `${site.seo.siteUrl}/#person` },
+    },
+    breadcrumbSchema(site, [
+      { name: 'Home', path: '/' },
+      { name, path },
+    ])
+  );
+}
+
 /** Wrap one or more schema nodes in a @graph, dropping nulls. */
 export function graph(...nodes) {
   return { '@context': 'https://schema.org', '@graph': nodes.filter(Boolean) };

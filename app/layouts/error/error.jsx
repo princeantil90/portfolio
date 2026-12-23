@@ -1,6 +1,5 @@
 import { isRouteErrorResponse, useRouteError, useRouteLoaderData } from 'react-router';
 import { Button } from '~/components/button';
-import { Footer } from '~/components/footer';
 import { Heading } from '~/components/heading';
 import { Icon } from '~/components/icon';
 import { Text } from '~/components/text';
@@ -72,7 +71,6 @@ export function Error({ error, site }) {
           </nav>
         )}
       </section>
-      <Footer site={site} />
     </>
   );
 }

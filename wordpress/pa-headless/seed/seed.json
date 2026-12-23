@@ -268,7 +268,8 @@
         "tech": "Next.js, React, TypeScript, Tailwind CSS, Sanity, GitHub Actions, PHP, Hostinger",
         "live_url": "https://nikarch.in/",
         "device": "laptop",
-        "featured": 1
+        "featured": 1,
+        "seo_title": "NIKARCH: website for an architecture studio"
       },
       "menu_order": 0,
       "slug": "nikarch-architecture-studio"
@@ -308,7 +309,8 @@
         "results": "B2C + B2B | One platform for consumers and dealers\nCatalyst | Composable Next.js storefront\nCustom | Compliance-aware checkout",
         "tech": "BigCommerce, Catalyst, Next.js, B2B Edition, Cloudflare, TypeScript",
         "device": "laptop",
-        "featured": 1
+        "featured": 1,
+        "seo_title": "Catalyst B2B storefront for a firearms maker"
       },
       "menu_order": 2,
       "slug": "catalyst-b2b-firearms-manufacturer"
@@ -404,7 +406,8 @@
         "solution": "Contributed to a standardized Magento 2 platform with reusable modules and configuration that regional businesses roll out on top of one codebase.",
         "results": "One | Codebase across regions\nReusable | Modules for every regional rollout\nConsistent | Brand and buying experience",
         "tech": "Magento 2, PHP, MySQL, Vue",
-        "device": "laptop"
+        "device": "laptop",
+        "seo_title": "Global Magento 2 platform for an industrial-safety group"
       },
       "menu_order": 7,
       "slug": "global-magento-platform-industrial-safety"
@@ -592,7 +595,18 @@
     {
       "title": "Privacy Policy",
       "slug": "privacy",
-      "content": "<p><em>Please review this policy with a legal advisor before publishing.</em></p><h2>Who I am</h2><p>This website is operated by Prince Antil, Chandigarh, India. Contact: antil.prince@gmail.com.</p><h2>What I collect</h2><p>When you submit the contact form I collect the details you enter (such as your name, email, company, store URL and message) so I can reply to your enquiry. If you accept analytics cookies, Google Analytics collects anonymized usage data about how the site is used.</p><h2>How I use it</h2><p>Only to respond to you, to prepare proposals you ask for, and to improve this website. I never sell your data.</p><h2>Spam protection</h2><p>Forms are protected by Cloudflare Turnstile, which processes limited technical data to tell humans and bots apart.</p><h2>Retention</h2><p>Enquiries are kept for up to 24 months, unless we start working together.</p><h2>Your rights</h2><p>You can ask to access, correct or delete your data at any time by emailing me.</p>"
+      "content": "<p><em>Please review this policy with a legal advisor before publishing.</em></p><h2>Who I am</h2><p>This website is operated by Prince Antil, Chandigarh, India. Contact: antil.prince@gmail.com.</p><h2>What I collect</h2><p>When you submit the contact form I collect the details you enter (such as your name, email, company, store URL and message) so I can reply to your enquiry. If you accept analytics cookies, Google Analytics collects anonymized usage data about how the site is used.</p><h2>How I use it</h2><p>Only to respond to you, to prepare proposals you ask for, and to improve this website. I never sell your data.</p><h2>Spam protection</h2><p>Forms are protected by Cloudflare Turnstile, which processes limited technical data to tell humans and bots apart.</p><h2>Retention</h2><p>Enquiries are kept for up to 24 months, unless we start working together.</p><h2>Your rights</h2><p>You can ask to access, correct or delete your data at any time by emailing me.</p>",
+      "meta": {
+        "seo_description": "How princeantil.com handles your data: what the contact form collects, how it is used, spam protection, how long it is kept and your rights."
+      }
+    },
+    {
+      "title": "Accessibility statement",
+      "slug": "accessibility",
+      "content": "<p>I want everyone to be able to use princeantil.com, including people who use a screen reader, a keyboard, voice control, screen magnification or high-contrast settings.</p><h2>Standard</h2><p>This site aims to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA.</p><h2>What I have done</h2><ul><li>Every page is checked on each release with automated tools (axe-core and HTML_CodeSniffer), in light and dark mode, on desktop, tablet and phone.</li><li>Keyboard use, focus visibility, zoom to 400&nbsp;%, text spacing, forced colours and reduced motion were tested by hand.</li><li>Moving content on the homepage can be paused with one button, and stays still if your device asks for reduced motion.</li><li>Forms have visible labels, announce errors with the field they belong to, and support autofill.</li></ul><h2>Known limitations</h2><ul><li>Booking calendars (Cal.com, Calendly) and the spam check on the contact form (Cloudflare Turnstile) are provided by other companies. I test them but cannot change them. If one blocks you, use the contact form or the email address on the contact page instead.</li><li>Screenshots of client stores show those stores as they looked; their text is described in the project write-ups.</li></ul><h2>Feedback</h2><p>If something on this site is hard to use, please tell me through the <a href=\"/contact\">contact page</a>. Say which page and what happened, and I will reply within 5 working days.</p><h2>About this statement</h2><p>Prepared on 23 December 2026 from a self-assessment. It is reviewed whenever the site changes significantly.</p>",
+      "meta": {
+        "seo_description": "Accessibility statement for princeantil.com: the WCAG 2.2 AA standard it aims for, how it is tested, known limitations and how to report a problem."
+      }
     }
   ],
   "pa_lab": [

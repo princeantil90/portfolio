@@ -1,10 +1,11 @@
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { request as httpRequest } from 'node:http';
+import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createFileKV } from '../../server/kv-store.js';
-import { createApp, makeLoadContext, nodeEnv } from '../../server/app.js';
+import { createApp, leadDeliveryWarning, makeLoadContext, missingSettings, nodeEnv } from '../../server/app.js';
 
 const dir = () => mkdtempSync(join(tmpdir(), 'pa-node-'));
 
@@ -16,6 +17,14 @@ describe('file-backed KV store', () => {
     expect(await kv.get('cms:site', { type: 'json' })).toEqual({ name: 'x' });
     expect(await kv.get('missing')).toBeNull();
     expect(await kv.get('missing', { type: 'json' })).toBeNull();
+  });
+
+  it('@regression writes the file (queued leads) readable by its owner only', async () => {
+    const file = join(dir(), 'kv.json');
+    const kv = createFileKV({ file });
+    await kv.put('lead:pending:1', '{}');
+    await kv.flush();
+    expect(statSync(file).mode & 0o777).toBe(0o600);
   });
 
   it('expires keys after expirationTtl seconds', async () => {
@@ -87,6 +96,21 @@ describe('Node load context', () => {
   });
 });
 
+describe('startup settings check', () => {
+  it('names the settings production still needs, never their values', () => {
+    expect(missingSettings({})).toEqual(['CMS_URL', 'PA_SHARED_SECRET', 'TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY']);
+    const all = { CMS_URL: 'https://cms.test', PA_SHARED_SECRET: 'x', TURNSTILE_SITE_KEY: 'y', TURNSTILE_SECRET_KEY: 'z' };
+    expect(missingSettings(all)).toEqual([]);
+  });
+
+  it('warns at startup when enquiries would be stored but nobody told about them', () => {
+    expect(leadDeliveryWarning({})).toMatch(/nobody is notified/);
+    expect(leadDeliveryWarning({ CMS_URL: 'https://cms.test' })).toBeNull();
+    expect(leadDeliveryWarning({ SMTP_HOST: 'smtp.test', SMTP_USER: 'a', SMTP_PASS: 'b' })).toBeNull();
+    expect(leadDeliveryWarning({ SMTP_HOST: 'smtp.test' })).toMatch(/nobody is notified/);
+  });
+});
+
 describe('Node HTTP app', () => {
   let server;
   afterEach(() => server?.close());
@@ -97,6 +121,9 @@ describe('Node HTTP app', () => {
     writeFileSync(join(clientDir, 'assets', 'app-abc123.js'), 'console.log(1)');
     writeFileSync(join(clientDir, 'favicon.ico'), 'ico');
     writeFileSync(join(clientDir, 'prince-antil-resume.pdf'), '%PDF-1.4');
+    mkdirSync(join(clientDir, '.well-known'));
+    writeFileSync(join(clientDir, '.well-known', 'security.txt'), 'Contact: https://site.test/contact');
+    writeFileSync(join(clientDir, '.hidden'), 'secret');
     const seen = [];
     const handler = (req, res) => {
       seen.push(req.headers['cf-connecting-ip']);
@@ -148,6 +175,69 @@ describe('Node HTTP app', () => {
     expect(seen.at(-1)).toBe('203.0.113.9');
   });
 
+  // fetch() cannot set Host, so send a raw request.
+  const getWithHost = (base, path, host) =>
+    new Promise((resolve, reject) => {
+      const { hostname, port } = new URL(base);
+      httpRequest({ hostname, port, path, headers: { Host: host } }, res => {
+        res.resume();
+        resolve({ status: res.statusCode, location: res.headers.location });
+      })
+        .on('error', reject)
+        .end();
+    });
+
+  it('redirects www to the bare domain permanently, keeping the path and query', async () => {
+    const { base, seen } = await start();
+    const res = await getWithHost(base, '/insights?topic=ai', 'www.princeantil.com');
+    expect(res.status).toBe(301);
+    expect(res.location).toBe('https://princeantil.com/insights?topic=ai');
+    expect(seen).toHaveLength(0);
+    expect((await getWithHost(base, '/', 'princeantil.com')).status).toBe(200);
+  });
+
+  it('@regression never redirects to a host taken from the request (X-Forwarded-Host)', async () => {
+    const { base } = await start();
+    const res = await getWithHost(base, '/work', 'www.evil.example');
+    expect(res.status).not.toBe(301);
+    expect(res.location).toBeUndefined();
+  });
+
+  it('redirects a trailing slash to the slash-free URL, keeping the query', async () => {
+    const { base, seen } = await start();
+    const res = await getWithHost(base, '/work/?ref=nav', 'princeantil.com');
+    expect(res.status).toBe(301);
+    expect(res.location).toBe('/work?ref=nav');
+    expect(seen).toHaveLength(0);
+    expect((await getWithHost(base, '/', 'princeantil.com')).status).toBe(200);
+  });
+
+  it('never turns the trailing-slash redirect into an open redirect', async () => {
+    const { base } = await start();
+    for (const path of ['//evil.example/', '/\\evil.example/']) {
+      const res = await getWithHost(base, path, 'princeantil.com');
+      expect(res.location ?? '', path).not.toMatch(/^(\/\/|\/\\)/);
+    }
+  });
+
+  it('serves /.well-known files but no other dotfiles', async () => {
+    const { base } = await start();
+    const txt = await fetch(`${base}/.well-known/security.txt`);
+    expect(txt.status).toBe(200);
+    expect(await txt.text()).toContain('Contact:');
+    const hidden = await fetch(`${base}/.hidden`);
+    expect(await hidden.text()).not.toContain('secret');
+  });
+
+  it('answers a health check without rendering a page', async () => {
+    const { base, seen } = await start();
+    const res = await fetch(`${base}/healthz`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.json()).toEqual({ ok: true });
+    expect(seen).toHaveLength(0);
+  });
+
   it('missing static files fall through to the app (its 404 page)', async () => {
     const { base, seen } = await start();
     await fetch(`${base}/assets/nope.js`);
@@ -160,7 +250,7 @@ describe('Hostinger entry file', () => {
   // that use top-level await. Start server.js that way and wait for it to listen.
   const built = existsSync(join(process.cwd(), 'build', 'server', 'index.js'));
 
-  it.skipIf(!built)('server.js starts when loaded with require()', async () => {
+  it.skipIf(!built)('@regression server.js starts when loaded with require()', async () => {
     const child = spawn(process.execPath, ['-e', "require('./server.js')"], {
       cwd: process.cwd(),
       env: { ...process.env, PORT: '0', KV_FILE: join(dir(), 'kv.json') },

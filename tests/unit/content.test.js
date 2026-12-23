@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import seed from '../../wordpress/pa-headless/seed/seed.json';
 import { addHeadingIds, extractToc } from '~/components/prose/prose';
 import { xmlEscape } from '~/lib/feeds.server';
-import { seedPost, seedPostIndex, seedProject, seedToSite } from '~/lib/seed-adapter';
+import {
+  seedPage,
+  seedPost,
+  seedPostIndex,
+  seedProject,
+  seedToSite,
+} from '~/lib/seed-adapter';
 import { buildMeta, serializeJsonLd } from '~/lib/seo';
 import { pickResult, scoreQuiz } from '~/routes/ai-readiness/quiz';
 
@@ -34,6 +40,36 @@ describe('buildMeta', () => {
   });
 });
 
+describe('search snippets', () => {
+  const site = seedToSite(seed);
+  const metaFor = (item, path) =>
+    buildMeta({
+      site,
+      title: item.seo.title || item.title,
+      description: item.seo.description || item.summary || item.excerpt,
+      path,
+    });
+  const snippets = [
+    ...seed.pa_project.map(p =>
+      metaFor(seedProject(seed, p.slug), `/projects/${p.slug}`)
+    ),
+    ...seed.page.map(p => metaFor(seedPage(seed, p.slug), `/${p.slug}`)),
+  ].map(tags => ({
+    title: tags.find(t => t.title).title,
+    description: tags.find(t => t.name === 'description').content,
+  }));
+
+  it('every project and page title fits in 60 characters without being cut', () => {
+    for (const { title } of snippets) expect(title.length, title).toBeLessThanOrEqual(60);
+  });
+
+  it('no project or page reuses the homepage description', () => {
+    const home = buildMeta({ site }).find(t => t.name === 'description').content;
+    for (const { title, description } of snippets)
+      expect(description, title).not.toBe(home);
+  });
+});
+
 describe('seed content', () => {
   const site = seedToSite(seed);
 
@@ -57,7 +93,7 @@ describe('seed content', () => {
     expect(site.labs.length).toBeGreaterThanOrEqual(5);
     expect(
       site.clients.every(
-        c => c.url.startsWith('https://') && c.screenshot?.srcset.length === 2
+        c => c.url.startsWith('https://') && c.screenshot?.srcset.length === 3
       )
     ).toBe(true);
   });
@@ -177,5 +213,19 @@ describe('dedicated page copy', () => {
     }
     expect(pages.services.title).toBe(sections.servicesTitle);
     expect(pages.insights.intro).toBe(sections.blogIntro);
+  });
+});
+
+describe('client screenshots', () => {
+  it('offer a small size for cards, and every listed file exists', async () => {
+    const { existsSync } = await import('node:fs');
+    const site = seedToSite(seed);
+    const shots = site.clients.map(c => c.screenshot).filter(Boolean);
+    expect(shots.length).toBeGreaterThan(0);
+    for (const shot of shots) {
+      expect(Math.min(...shot.srcset.map(s => s.width))).toBeLessThanOrEqual(720);
+      for (const { url } of shot.srcset)
+        expect(existsSync(`public${url}`), url).toBe(true);
+    }
   });
 });

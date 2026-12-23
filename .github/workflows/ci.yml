@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  schedule:
+    # Nightly read-only smoke test of production.
+    - cron: '30 2 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Actions pinned to full commit SHAs (tag in the comment) so a moved tag cannot change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Unit tests with coverage
+        run: npx vitest run --coverage --coverage.provider=v8 --coverage.include='app/lib/**' --coverage.include='server/**'
+      - name: Dependency audit (fail on high or critical)
+        run: npm audit --audit-level=high
+      - run: npm run lint
+      - run: npm run build
+
+  sast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40 # "latest" on 2026-12-23; bump the digest by hand
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Semgrep (OWASP Top 10 + secrets)
+        run: semgrep scan --config p/owasp-top-ten --config p/secrets --error --severity ERROR --exclude public --exclude build
+
+  e2e:
+    if: github.event_name != 'schedule'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Start the production server with a throwaway signing key
+        run: |
+          export PA_SHARED_SECRET="$(openssl rand -hex 32)"
+          PORT=8790 KV_FILE="$RUNNER_TEMP/kv.json" nohup node server.js > "$RUNNER_TEMP/server.log" 2>&1 &
+          npx wait-on http://localhost:8790/healthz
+      - name: Playwright (desktop, iPad, phone; installed Google Chrome)
+        run: npx playwright test
+        env:
+          E2E_BASE_URL: http://localhost:8790
+          E2E_CHANNEL: chrome
+      - name: Start a second server with test GA4 and pixel IDs (consent and tag checks)
+        run: |
+          export PA_SHARED_SECRET="$(openssl rand -hex 32)"
+          GA4_ID=G-TEST0000 META_PIXEL_ID=123456789012345 LINKEDIN_PARTNER_ID=1234567 LINKEDIN_CONVERSION_ID=7654321 \
+            PORT=8791 KV_FILE="$RUNNER_TEMP/kv-analytics.json" nohup node server.js > "$RUNNER_TEMP/server-analytics.log" 2>&1 &
+          npx wait-on http://localhost:8791/healthz
+      - name: Playwright analytics and pixels (all tag scripts stubbed, nothing sent)
+        run: npx playwright test tests/e2e/analytics.spec.js
+        env:
+          E2E_ANALYTICS: '1'
+          E2E_BASE_URL: http://localhost:8791
+          E2E_CHANNEL: chrome
+      - if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7
+
+  smoke-production:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Read-only smoke test of https://princeantil.com
+        run: npx playwright test --grep @smoke --project=desktop
+        env:
+          E2E_BASE_URL: https://princeantil.com
+          E2E_CHANNEL: chrome

@@ -880,7 +880,7 @@ const hostOf = url => {
   }
 };
 
-function ClientCard({ client, size, index }) {
+function ClientCard({ client, size }) {
   const host = hostOf(client.url);
   const shot = imageProps(
     client.screenshot,
@@ -911,7 +911,6 @@ function ClientCard({ client, size, index }) {
               <Image
                 {...shot}
                 alt={shot.alt || `${client.name} storefront`}
-                loading={index < 2 ? 'eager' : 'lazy'}
               />
             ) : (
               <span className={styles.browserFallback}>{client.name}</span>

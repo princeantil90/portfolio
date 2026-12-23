@@ -145,6 +145,16 @@ test.describe('contact form', () => {
     await expect(page.getByLabel('Your name')).toBeFocused();
   });
 
+  test('each error is announced with its field (aria-describedby)', async ({ page }) => {
+    await page.goto('/contact');
+    await page.getByLabel(/store url/i).fill('not a url !!');
+    await page.getByRole('button', { name: /send project details/i }).click();
+    await expect(page.getByLabel('Your name')).toHaveAccessibleDescription(/tell me your name/i);
+    await expect(page.getByLabel('Work email')).toHaveAccessibleDescription(/valid email/i);
+    await expect(page.getByLabel(/store url/i)).toHaveAccessibleDescription(/valid store url/i);
+    await expect(page.getByLabel(/store url/i)).toHaveAttribute('aria-invalid', 'true');
+  });
+
   test('a real person can send an enquiry', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'one real submission is enough');
     await page.goto('/contact');
@@ -358,6 +368,93 @@ test('homepage banner: giant first name, portrait, latest project and contact ca
   expect(await portrait.evaluate(img => getComputedStyle(img).filter)).toMatch(/grayscale|none/);
 });
 
+test('a light-mode visitor never sees the dark theme flash in after load', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.addInitScript(() => {
+    window.__themes = [];
+    new MutationObserver(() => window.__themes.push(document.body.dataset.theme)).observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  });
+  await page.goto('/labs');
+  await page.waitForLoadState('networkidle');
+  expect(await page.evaluate(() => window.__themes)).not.toContain('dark');
+  await expect(page.locator('body')).toHaveAttribute('data-theme', 'light');
+});
+
+test('the hero project card loads a card-sized screenshot, not the full-width one', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'device pixel ratio 1 gives a fixed expectation');
+  await page.goto('/');
+  const img = page.locator('a[href="/work"] img').first();
+  await expect(img).toHaveJSProperty('complete', true);
+  expect(await img.evaluate(el => el.currentSrc)).toMatch(/-720\.webp$/);
+});
+
+test('footer profile links declare they belong to the site owner (rel=me)', async ({ page }) => {
+  await page.goto('/');
+  const linkedin = page.getByRole('contentinfo').getByRole('link', { name: /LinkedIn/ }).first();
+  await expect(linkedin).toHaveAttribute('rel', /\bme\b/);
+  await expect(linkedin).toHaveAttribute('rel', /noopener/);
+});
+
+test('articles offer the device share sheet where the browser supports it', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__shared = [];
+    navigator.share = data => {
+      window.__shared.push(data);
+      return Promise.resolve();
+    };
+  });
+  await page.goto('/insights/agentic-ai-ecommerce-where-it-pays-off');
+  await page.getByRole('button', { name: 'Share via your device' }).click();
+  const [shared] = await page.evaluate(() => window.__shared);
+  expect(shared.url).toMatch(/\/insights\/agentic-ai-ecommerce-where-it-pays-off$/);
+  expect(shared.title).toBeTruthy();
+});
+
+test('every inner page template publishes breadcrumb structured data', async ({ request }) => {
+  const pages = ['/services', '/ai', '/work', '/labs', '/about', '/certifications', '/contact', '/ai-readiness', '/insights', '/insights/agentic-ai-ecommerce-where-it-pays-off', '/projects/nikarch-architecture-studio', '/privacy', '/accessibility'];
+  for (const path of pages) {
+    const html = await (await request.get(path)).text();
+    const types = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .flatMap(([, json]) => JSON.parse(json)['@graph'] ?? [])
+      .map(node => node['@type']);
+    expect(types, path).toContain('BreadcrumbList');
+  }
+});
+
+test('accessibility statement is published and linked from every footer', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Accessibility' }).click();
+  await expect(page).toHaveURL(/\/accessibility$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/accessibility statement/i);
+  await expect(page.getByText(/WCAG\)? 2\.2/).first()).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: /contact/i }).first()).toHaveAttribute('href', '/contact');
+});
+
+test('one control pauses every moving part of the homepage banner (WCAG 2.2.2)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.waitForLoadState('networkidle'); // the button works once React has hydrated
+  const toggle = page.getByRole('button', { name: 'Pause animations' });
+  await toggle.click();
+  await expect(page.getByRole('button', { name: 'Play animations' })).toHaveAttribute('aria-pressed', 'true');
+
+  const playState = selector => page.locator(selector).first().evaluate(el => getComputedStyle(el).animationPlayState);
+  await expect.poll(() => playState('[class*="_ticker_"] [class*="_track_"]')).toBe('paused');
+  await expect.poll(() => playState('#intro [class*="_live_"]')).toBe('paused');
+
+  // The latest-project card is hidden on narrow screens; where it shows, it must stop rotating.
+  const latest = page.getByRole('link', { name: /latest project/i });
+  if (await latest.isVisible()) {
+    const before = await latest.textContent();
+    await page.waitForTimeout(4000); // longer than one 3.2 s rotation
+    expect(await latest.textContent()).toBe(before);
+  }
+});
+
 test('scroll-to-top button appears after scrolling and returns to the top', async ({
   page,
 }) => {
@@ -505,4 +602,31 @@ test('links with a spoken label include their visible text (voice control can sa
     );
     expect(mismatches, path).toEqual([]);
   }
+});
+
+test('@regression images that load before JavaScript starts are still revealed', async ({ page }) => {
+  // The <img> is in the server HTML, so it can finish loading before React attaches onLoad.
+  let release;
+  const gate = new Promise(resolve => (release = resolve));
+  await page.route(/\/assets\/.*\.js$/, async route => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto('/work', { waitUntil: 'commit' });
+  await page.waitForSelector('img[data-loaded]', { state: 'attached' });
+  // Scroll the cards into view so their lazy images load while scripts are still held.
+  await page.evaluate(() => document.querySelector('img[data-loaded]').scrollIntoView({ block: 'center' }));
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('img[data-loaded]')].some(img => img.complete && img.naturalWidth > 0)
+  );
+  release();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('img[data-loaded]')]
+          .filter(img => img.complete && img.naturalWidth > 0)
+          .every(img => img.dataset.loaded === 'true')
+      )
+    , { timeout: 10_000 })
+    .toBe(true);
 });

@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import express from 'express';
 
 /**
@@ -8,7 +9,7 @@ import express from 'express';
  * app code runs unchanged on either platform.
  */
 
-// Headers Cloudflare added to static files from public/_headers. Pages get theirs (including
+// Headers Cloudflare adds to static files from cloudflare/_headers. Pages get theirs (including
 // the CSP) from app/entry.server.jsx.
 const STATIC_SECURITY = {
   'X-Content-Type-Options': 'nosniff',
@@ -39,6 +40,20 @@ export function nodeEnv(source = process.env) {
   return env;
 }
 
+// Without these the site still renders (seed content), but leads cannot reach WordPress and the
+// form has no Turnstile check. Listed by name at startup so it shows in the host's runtime logs.
+const PRODUCTION_SETTINGS = ['CMS_URL', 'PA_SHARED_SECRET', 'TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'];
+
+export function missingSettings(env) {
+  return PRODUCTION_SETTINGS.filter(name => !env[name]);
+}
+
+/** Leads are always kept, but someone has to hear about them: WordPress or the site's own SMTP. */
+export function leadDeliveryWarning(env) {
+  if (env.CMS_URL || (env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS)) return null;
+  return 'enquiries are queued but nobody is notified: set CMS_URL, or SMTP_HOST, SMTP_USER and SMTP_PASS';
+}
+
 export function makeLoadContext({ env, kv }) {
   return {
     cloudflare: {
@@ -60,7 +75,7 @@ export function makeLoadContext({ env, kv }) {
  * @param {boolean|number|string} options.trustProxy  Express "trust proxy" setting: how many
  *   proxies sit in front of Node, so the visitor's address can be read from X-Forwarded-For.
  */
-export function createApp({ clientDir, handler, trustProxy = 1 }) {
+export function createApp({ clientDir, handler, trustProxy = 1, canonicalHost = 'princeantil.com' }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', trustProxy);
@@ -74,22 +89,44 @@ export function createApp({ clientDir, handler, trustProxy = 1 }) {
     next();
   });
 
+  // One canonical host: www.<domain> answers with a permanent redirect to the bare domain. The target
+  // comes from configuration, never from the request (Host/X-Forwarded-Host can be forged).
+  app.use((req, res, next) => {
+    if ((req.hostname || '').toLowerCase() !== `www.${canonicalHost}`) return next();
+    res.redirect(301, `https://${canonicalHost}${req.originalUrl}`);
+  });
+
+  // One URL per page: /work/ answers with a permanent redirect to /work (query kept).
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const [path, query] = req.originalUrl.split(/\?(.*)/s);
+    // Leave anything a browser could read as another host (//x, /\x) to the router's 404.
+    if (path.length < 2 || !path.endsWith('/') || /^\/[/\\]/.test(path)) return next();
+    res.redirect(301, `${path.replace(/\/+$/, '')}${query !== undefined ? `?${query}` : ''}`);
+  });
+
+  // Uptime monitors and the host's health checks: cheap, uncached, never renders a page.
+  app.get('/healthz', (_req, res) => {
+    res.set('Cache-Control', 'no-store').json({ ok: true });
+  });
+
   // Cloudflare-only config files in the build output are not public.
   app.use(/^\/_(headers|redirects|routes\.json)$/, (_req, res) => res.status(404).end());
 
-  app.use(
-    express.static(clientDir, {
-      index: false,
-      redirect: false,
-      dotfiles: 'ignore',
-      fallthrough: true,
-      setHeaders(res, filePath) {
-        const path = filePath.slice(clientDir.length).replaceAll('\\', '/');
-        for (const [name, value] of Object.entries(STATIC_SECURITY)) res.setHeader(name, value);
-        res.setHeader('Cache-Control', cacheControlFor(path));
-      },
-    })
-  );
+  const staticOptions = {
+    index: false,
+    redirect: false,
+    dotfiles: 'ignore',
+    fallthrough: true,
+    setHeaders(res, filePath) {
+      const path = filePath.slice(clientDir.length).replaceAll('\\', '/');
+      for (const [name, value] of Object.entries(STATIC_SECURITY)) res.setHeader(name, value);
+      res.setHeader('Cache-Control', cacheControlFor(path));
+    },
+  };
+  // security.txt and other /.well-known files are public; every other dotfile stays hidden.
+  app.use('/.well-known', express.static(join(clientDir, '.well-known'), staticOptions));
+  app.use(express.static(clientDir, staticOptions));
 
   app.all('/{*path}', handler);
   return app;

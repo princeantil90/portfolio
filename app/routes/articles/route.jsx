@@ -1,6 +1,5 @@
 import { data, Link as RouterLink, redirect, useLoaderData } from 'react-router';
 import { Button } from '~/components/button';
-import { Footer } from '~/components/footer';
 import { Heading } from '~/components/heading';
 import { Icon } from '~/components/icon';
 import { PostCard } from '~/components/post-card';
@@ -197,7 +196,6 @@ export default function Articles() {
           </Button>
         </Reveal>
       </Section>
-      <Footer />
     </>
   );
 }
