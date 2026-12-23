@@ -296,6 +296,7 @@ final class PA_Serialize {
 			),
 			'skills'       => $skills,
 			'process'      => array_map( static fn( $r ) => array( 'title' => $r[0], 'body' => $r[1] ), self::rows( $s['process'] ?? '' ) ),
+			'promises'     => array_map( static fn( $r ) => array( 'title' => $r[0], 'body' => $r[1] ), self::rows( $s['promises'] ?? '' ) ),
 			'sections'     => array_map(
 				array( __CLASS__, 'text' ),
 				array(
@@ -310,6 +311,7 @@ final class PA_Serialize {
 					'labsTitle'         => $s['labs_title'] ?? '',
 					'labsIntro'         => $s['labs_intro'] ?? '',
 					'processTitle'      => $s['process_title'] ?? '',
+					'promisesTitle'     => $s['promises_title'] ?? '',
 					'experienceTitle'   => $s['experience_title'] ?? '',
 					'certsTitle'        => $s['certs_title'] ?? '',
 					'certsIntro'        => $s['certs_intro'] ?? '',
@@ -490,6 +492,8 @@ final class PA_Serialize {
 						'quote'  => self::text( $p->post_content ),
 						'author' => self::text( $m['author'] ?: get_the_title( $p ) ),
 						'role'   => self::text( $m['author_role'] ),
+						'relationship' => self::text( $m['relationship'] ?? '' ),
+						'date'   => self::text( $m['date'] ?? '' ),
 						'rating' => max( 0, min( 5, (int) $m['rating'] ) ),
 						'url'    => (string) $m['source_url'],
 						'image'  => self::image( get_post_thumbnail_id( $p->ID ) ),

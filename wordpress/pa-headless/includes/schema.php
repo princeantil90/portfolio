@@ -166,6 +166,8 @@ final class PA_Schema {
 				'fields'   => array(
 					array( 'key' => 'author', 'label' => 'Name', 'type' => 'text' ),
 					array( 'key' => 'author_role', 'label' => 'Role & company', 'type' => 'text' ),
+					array( 'key' => 'relationship', 'label' => 'How you worked together', 'type' => 'text', 'help' => 'e.g. Managed Prince directly' ),
+					array( 'key' => 'date', 'label' => 'Date given', 'type' => 'text', 'help' => 'YYYY-MM-DD' ),
 					array( 'key' => 'rating', 'label' => 'Rating (1–5)', 'type' => 'number' ),
 					array( 'key' => 'source_url', 'label' => 'Source (LinkedIn / Google review URL)', 'type' => 'url' ),
 				),
@@ -224,6 +226,7 @@ final class PA_Schema {
 					array( 'key' => 'about_body', 'label' => 'About text', 'type' => 'html' ),
 					array( 'key' => 'skills', 'label' => 'Skill groups', 'type' => 'lines', 'help' => 'Group: skill, skill, skill' ),
 					array( 'key' => 'process', 'label' => 'How I work (process steps)', 'type' => 'lines', 'help' => 'Step title | description' ),
+					array( 'key' => 'promises', 'label' => 'Why work with me (promises)', 'type' => 'lines', 'help' => 'Promise | one sentence. Only promises you keep.' ),
 				),
 			),
 			'pages'    => array(
@@ -279,6 +282,7 @@ final class PA_Schema {
 					array( 'key' => 'labs_title', 'label' => 'Labs title', 'type' => 'text' ),
 					array( 'key' => 'labs_intro', 'label' => 'Labs intro', 'type' => 'textarea' ),
 					array( 'key' => 'process_title', 'label' => 'Process title', 'type' => 'text' ),
+					array( 'key' => 'promises_title', 'label' => 'Promises title', 'type' => 'text' ),
 					array( 'key' => 'experience_title', 'label' => 'Experience title', 'type' => 'text' ),
 					array( 'key' => 'certs_title', 'label' => 'Certifications title', 'type' => 'text' ),
 					array( 'key' => 'certs_intro', 'label' => 'Certifications intro', 'type' => 'textarea' ),

@@ -221,7 +221,7 @@ export function Hero({ id, site }) {
         <span className={styles.live} aria-hidden />
         <img src="/portrait/mono-face-160.webp" alt="" width="74" height="74" />
         <span className={styles.talkText}>
-          <small>{identity.availability || "Let's talk shop"}</small>
+          <small>{identity.availability || "Let's talk"}</small>
           <span>
             <strong>{name}</strong>
             <em>{identity.role}</em>

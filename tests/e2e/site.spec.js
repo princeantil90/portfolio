@@ -356,8 +356,8 @@ test('homepage banner: giant first name, portrait, latest project and contact ca
   await expect(portrait).toHaveAttribute('fetchpriority', 'high');
   await expect(portrait).toHaveAttribute('alt', /prince antil/i);
   if (isMobile) {
-    // Phones hide the banner cards; the menu bar keeps a compact "Let's talk shop" arrow on the first screen.
-    const cta = page.getByRole('banner').getByRole('link', { name: /let's talk shop/i });
+    // Phones hide the banner cards; the menu bar keeps a compact "Let's talk" arrow on the first screen.
+    const cta = page.getByRole('banner').getByRole('link', { name: /let's talk$/i });
     await expect(cta).toBeVisible();
     await expect(cta).toHaveAttribute('href', '/contact');
   } else {
@@ -491,7 +491,7 @@ test('menu marks the current page', async ({ page, isMobile }) => {
   const hrefs = await nav.locator('a').evaluateAll(els => els.map(e => e.getAttribute('href')));
   expect(hrefs).toEqual(['/work', '/services', '/ai', '/about', '/insights', '/contact']);
   await expect(nav.locator('a').first()).toHaveText(/^projects/i);
-  await expect(page.getByRole('banner').getByRole('link', { name: /let's talk shop/i })).toHaveAttribute('href', '/contact');
+  await expect(page.getByRole('banner').getByRole('link', { name: /let's talk$/i })).toHaveAttribute('href', '/contact');
 });
 
 test('header logo is the pa seal with the full name', async ({ page }) => {
@@ -629,4 +629,39 @@ test('@regression images that load before JavaScript starts are still revealed',
       )
     , { timeout: 10_000 })
     .toBe(true);
+});
+
+test('LinkedIn recommendations carousel moves one card at a time with its buttons', async ({ page }) => {
+  await page.goto('/');
+  const carousel = page.getByRole('region', { name: 'LinkedIn recommendations', exact: true });
+  await carousel.scrollIntoViewIfNeeded();
+  const prev = carousel.getByRole('button', { name: 'Previous recommendation' });
+  const next = carousel.getByRole('button', { name: 'Next recommendation' });
+  await expect(prev).toBeDisabled();
+  await expect(carousel.getByText('1 of 11', { exact: true }).first()).toBeVisible();
+  await next.click();
+  await expect(prev).toBeEnabled();
+  await expect(carousel.locator('p[aria-live]')).toHaveText('2 of 11');
+  await prev.click();
+  await expect(carousel.locator('p[aria-live]')).toHaveText('1 of 11');
+  const more = carousel.getByRole('button', { name: 'Read more' }).first();
+  await more.click();
+  await expect(carousel.getByRole('button', { name: 'Show less' }).first()).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('work page filters case studies by platform', async ({ page }) => {
+  await page.goto('/work');
+  const group = page.getByRole('group', { name: 'Filter case studies by platform' });
+  const all = group.getByRole('button', { name: /^All/ });
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
+  const studies = page.locator('#work a[href^="/projects/"]');
+  const total = await studies.count();
+  const bigcommerce = group.getByRole('button', { name: /^BigCommerce/ });
+  const expected = Number(await bigcommerce.locator('span').textContent());
+  await bigcommerce.click();
+  await expect(bigcommerce).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#work').getByText(/^Showing \d+ case stud/)).toHaveText(`Showing ${expected} case ${expected === 1 ? 'study' : 'studies'}`);
+  expect(await studies.count()).toBeLessThan(total);
+  await all.click();
+  await expect(studies).toHaveCount(total);
 });

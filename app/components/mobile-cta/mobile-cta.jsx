@@ -28,7 +28,7 @@ export function MobileCta({ site }) {
         data-track="cta_mobile_bar"
         tabIndex={visible ? 0 : -1}
       >
-        Let&apos;s talk shop
+        Let&apos;s talk
       </Button>
       {whatsapp && (
         <a

@@ -16,5 +16,5 @@ export function headers() {
 }
 
 export default function Page() {
-  return <DedicatedPage items={[[Work], [ClientShowcase], [FinalCta]]} />;
+  return <DedicatedPage items={[[Work, { filters: true }], [ClientShowcase], [FinalCta]]} />;
 }

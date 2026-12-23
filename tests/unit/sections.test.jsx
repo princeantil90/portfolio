@@ -8,6 +8,7 @@ import {
   AiSolutions,
   ClientShowcase,
   Labs,
+  Promises,
   Services,
   Testimonials,
   Work,
@@ -95,6 +96,52 @@ describe('section teaser mode', () => {
     const html = render(<Testimonials site={withQuotes} limit={1} />);
     expect(html).toContain('First quote');
     expect(html).not.toContain('Second quote');
+  });
+
+  it('Testimonials shows every LinkedIn recommendation as a labelled carousel slide', () => {
+    const html = render(<Testimonials site={site} />);
+    const total = site.testimonials.length;
+    expect(total).toBe(11);
+    expect(html).toContain('aria-roledescription="carousel"');
+    expect(count(html, /aria-roledescription="slide"/g)).toBe(total);
+    expect(html).toContain(`aria-label="1 of ${total}"`);
+    expect(html).toContain(`aria-label="${total} of ${total}"`);
+    expect(html).toMatch(/aria-label="Previous recommendation"[^>]*disabled/);
+    expect(html).toContain('aria-label="Next recommendation"');
+    expect(html).toContain('Gabriel Guarino');
+    expect(html).toContain('Managed Prince directly');
+    expect(html).toContain('Dec 2026');
+    expect(html).toContain('href="https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"');
+    expect(html).toContain('>GG<');
+  });
+
+  it('Testimonials keeps paragraph breaks in long recommendations', () => {
+    const html = render(<Testimonials site={site} />);
+    expect(html).toContain('<p>When something isn');
+  });
+
+  it('Promises renders the four promises under "Why work with me"', () => {
+    const html = render(<Promises site={site} />);
+    expect(html).toContain('Why work with me');
+    expect(count(html, /<li/g)).toBe(4);
+    expect(html).toContain('Reply within one working day');
+    expect(html).toContain('You work with me directly');
+  });
+
+  it('Work with filters renders a pressed "All" button and one button per platform family', () => {
+    const html = render(<Work site={site} filters />);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>All <span[^>]*>\d+/);
+    expect(html).toContain('Adobe Commerce');
+    expect(html).toContain('BigCommerce');
+    expect(count(html, /aria-pressed=/g)).toBeGreaterThan(2);
+  });
+
+  it('Work lists the industries built for', () => {
+    const html = render(<Work site={site} />);
+    expect(html).toContain('Industries I’ve built for');
+    expect(html).toContain('Precious metals');
+    expect(html).toContain('Beauty retail');
+    expect(html).not.toContain('>Multi-industry<');
   });
 
   it('headingLevel=1 renders the section title as the page h1', () => {

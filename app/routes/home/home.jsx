@@ -9,8 +9,10 @@ import {
   Labs,
   LinkedInPosts,
   Process,
+  Promises,
   SectionStack,
   Services,
+  Testimonials,
   Work,
 } from './sections';
 
@@ -35,8 +37,10 @@ export function Home() {
           [Work, { more: more('/work', 'work') }],
           [ClientShowcase, { limit: 3, more: more('/work', 'work') }],
           [Labs, { limit: 3, more: more('/labs', 'labs') }],
+          [Testimonials],
           [LinkedInPosts, { limit: 2 }],
           [Process],
+          [Promises],
           [About, { more: more('/about', 'about') }],
           [FinalCta],
         ]}

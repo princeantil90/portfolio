@@ -142,7 +142,7 @@ export const Navbar = ({ site }) => {
             className={styles.cta}
             data-track="cta_nav"
           >
-            <span className={styles.ctaLabel}>Let&apos;s talk shop</span>
+            <span className={styles.ctaLabel}>Let&apos;s talk</span>
             <span className={styles.ctaIcon} aria-hidden>
               <svg viewBox="0 0 24 24">
                 <path
@@ -197,7 +197,7 @@ export const Navbar = ({ site }) => {
                 className={styles.mobileCta}
                 data-track="cta_mobile_menu"
               >
-                Let&apos;s talk shop
+                Let&apos;s talk
               </Button>
               <div className={styles.socials}>
                 {(site?.social ?? []).map(({ label, url }) => (

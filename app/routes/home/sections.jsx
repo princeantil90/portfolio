@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 import { Button } from '~/components/button';
 import { Heading } from '~/components/heading';
@@ -12,8 +13,10 @@ import { VisuallyHidden } from '~/components/visually-hidden';
 import { formatMonth, formatShortDate } from '~/utils/date';
 import { imageProps } from '~/lib/image';
 import { RichTitle } from '~/lib/rich-text';
+import { familyOf, filterOptions, industriesOf } from '~/lib/work-filters';
 import { BRAND_ICONS } from './brand-icons';
 import { FeaturedProject } from './featured-project';
+import { RecommendationCarousel } from './recommendations';
 import styles from './sections.module.css';
 
 export function SectionHeader({
@@ -217,11 +220,15 @@ export function AiSolutions({ site, tone, limit, more, headingLevel }) {
 
 /* ---------------------------------------------------------------- Work */
 
-export function Work({ site, tone, more, headingLevel }) {
+export function Work({ site, tone, more, headingLevel, filters = false }) {
   // As the page lead (title is the h1), inner headings move up a level so none is skipped.
   const Sub = headingLevel === 1 ? 'h2' : 'h3';
-  const projects = site.projects ?? [];
-  if (!projects.length) return null;
+  const all = site.projects ?? [];
+  const [family, setFamily] = useState('all');
+  if (!all.length) return null;
+  const options = filters ? filterOptions(all) : [];
+  const projects = family === 'all' ? all : all.filter(p => familyOf(p.platform) === family);
+  const industries = industriesOf(site);
   const featured = projects.filter(p => p.featured);
   const lead = featured.length ? featured : projects.slice(0, 3);
   const rest = projects.filter(p => !lead.includes(p));
@@ -242,6 +249,29 @@ export function Work({ site, tone, more, headingLevel }) {
         title={site.sections.projectsTitle}
         intro={site.sections.projectsIntro}
       />
+      {options.length > 2 && (
+        <div className={styles.filters}>
+          <div role="group" aria-label="Filter case studies by platform" className={styles.filterGroup}>
+            {options.map(option => (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={family === option.id}
+                className={styles.filter}
+                onClick={() => setFamily(option.id)}
+              >
+                {`${option.label} `}
+                <span className={styles.filterCount}>{option.count}</span>
+              </button>
+            ))}
+          </div>
+          <p className={styles.srOnly} aria-live="polite">
+            {family === 'all'
+              ? ''
+              : `Showing ${projects.length} case ${projects.length === 1 ? 'study' : 'studies'}`}
+          </p>
+        </div>
+      )}
       <div className={styles.featuredList}>
         {lead.map((project, index) => (
           <FeaturedProject
@@ -275,7 +305,53 @@ export function Work({ site, tone, more, headingLevel }) {
           ))}
         </div>
       )}
+      {industries.length > 0 && (
+        <div className={styles.industries}>
+          <Sub className={styles.industriesTitle}>Industries I’ve built for</Sub>
+          <ul className={styles.industryList}>
+            {industries.map(name => (
+              <li key={name}>{name}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <More more={more} />
+    </Section>
+  );
+}
+
+/* ---------------------------------------------------------------- Promises */
+
+export function Promises({ site, tone }) {
+  if (!site.promises?.length) return null;
+  return (
+    <Section
+      as="section"
+      tone={tone}
+      id="why"
+      className={styles.section}
+      aria-labelledby="why-title"
+    >
+      <SectionHeader
+        id="why-title"
+        eyebrow="Why work with me"
+        title={site.sections.promisesTitle || 'Why work with me'}
+      />
+      <ul className={styles.promises}>
+        {site.promises.map((promise, index) => (
+          <Reveal as="li" key={promise.title} className={styles.promise} delay={index * 3}>
+            <span className={styles.promiseIcon} aria-hidden>
+              <Icon icon="check" size={20} />
+            </span>
+            <Heading level={5} as="h3" className={styles.processTitle}>
+              {promise.title}
+            </Heading>
+            <Text as="p" size="s" className={styles.cardText}>
+              {promise.body}
+            </Text>
+          </Reveal>
+        ))}
+      </ul>
     </Section>
   );
 }
@@ -572,32 +648,10 @@ export function Testimonials({ site, tone, limit, more }) {
     >
       <SectionHeader
         id="testimonials-title"
-        eyebrow="Testimonials"
+        eyebrow="LinkedIn recommendations"
         title={site.sections.testimonialsTitle}
       />
-      <div className={styles.quotes}>
-        {shown.map((item, index) => (
-          <Reveal
-            as="figure"
-            key={`${item.author}-${index}`}
-            className={styles.quote}
-            delay={(index % 3) * 4}
-          >
-            {item.rating > 0 && (
-              <div className={styles.stars} aria-label={`${item.rating} out of 5 stars`}>
-                {Array.from({ length: item.rating }, (_, i) => (
-                  <Icon key={i} icon="star" size={16} />
-                ))}
-              </div>
-            )}
-            <blockquote className={styles.quoteText}>“{item.quote}”</blockquote>
-            <figcaption className={styles.quoteAuthor}>
-              <strong>{item.author}</strong>
-              {item.role && <span>{item.role}</span>}
-            </figcaption>
-          </Reveal>
-        ))}
-      </div>
+      <RecommendationCarousel items={shown} label="LinkedIn recommendations" />
       {site.local?.reviewUrl && (
         <p className={styles.reviewLink}>
           <a
@@ -1170,6 +1224,7 @@ Services.hasContent = site => Boolean(site.services?.length);
 AiSolutions.hasContent = site => Boolean(site.aiSolutions?.length);
 Work.hasContent = site => Boolean(site.projects?.length);
 Process.hasContent = site => Boolean(site.process?.length);
+Promises.hasContent = site => Boolean(site.promises?.length);
 Company.hasContent = site => Boolean(site.company?.name);
 Testimonials.hasContent = site => Boolean(site.testimonials?.length);
 Faq.hasContent = site => Boolean(site.faqs?.length);

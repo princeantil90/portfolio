@@ -33,7 +33,7 @@
     "process_title": "How we’ll work together",
     "experience_title": "Experience",
     "certs_title": "Certified expertise",
-    "testimonials_title": "What clients say",
+    "testimonials_title": "Recommended by the people I’ve worked with",
     "faq_title": "Questions merchants ask",
     "blog_title": "Insights for *growing* stores",
     "blog_intro": "Practical notes on Magento, BigCommerce, performance and putting AI to work in eCommerce.",
@@ -125,7 +125,9 @@
     "page_insights_more": "All insights",
     "certs_intro": "Twelve years of certifications across Adobe Commerce, Magento, BigCommerce and Shopify, kept current as the platforms change.",
     "linkedin_title": "Notes from *my LinkedIn*",
-    "linkedin_intro": "Short, practical reads on what is changing in Adobe Commerce, BigCommerce and agentic commerce, and what it means for your store."
+    "linkedin_intro": "Short, practical reads on what is changing in Adobe Commerce, BigCommerce and agentic commerce, and what it means for your store.",
+    "promises_title": "Why work with me",
+    "promises": "Reply within one working day | Every enquiry gets a real answer from me within one working day.\nFixed-price quotes | You get a fixed quote agreed before work starts, so there are no surprise bills.\n30 days of support after launch | Fixes and small tweaks are covered for 30 days after go-live.\nYou work with me directly | No account managers or outsourcing: the person you brief is the person who builds it."
   },
   "settings_files": {
     "avatar": {
@@ -589,6 +591,140 @@
       "title": "How quickly can you start?",
       "content": "Usually within one to two weeks. Audits and smaller fixes can often start within a few days.",
       "menu_order": 7
+    }
+  ],
+  "pa_testimonial": [
+    {
+      "title": "Gabriel Guarino",
+      "content": "I had the pleasure of working with Prince on Adobe Commerce projects. He was a dedicated engineer who communicated clearly about what he was working on and where he needed input. I especially appreciated the positive attitude he brought to our conversations, even when we were working through difficult technical questions. Prince was a great teammate, and I would gladly work with him again.",
+      "meta": {
+        "author": "Gabriel Guarino",
+        "author_role": "Technical Team Lead & Senior Software Engineer",
+        "relationship": "Managed Prince directly",
+        "date": "2026-12-09",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 0
+    },
+    {
+      "title": "Jon Guess",
+      "content": "I've worked with Prince at SwiftOtter across several client engagements. He's a good developer who takes ownership of his work.\n\nWhen something isn't working, Prince takes the time to understand why before he changes anything. He doesn't stop at the first fix. He checks whether the problem shows up anywhere else and whether his fix will hold.\n\nHe also communicates well. He asks questions when requirements aren't clear, and he raises concerns early instead of waiting for them to turn into problems later. That makes him easy to work with for project managers, QA, and solutions consultants.\n\nPrince works across BigCommerce, Shopify, and Magento. He's comfortable with the details of each platform and willing to dig in when something doesn't behave the way it should.\n\nI'd be glad to work with him again.",
+      "meta": {
+        "author": "Jon Guess",
+        "author_role": "Head of Solutions Consulting, SwiftOtter",
+        "relationship": "Senior colleague",
+        "date": "2026-12-07",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 1
+    },
+    {
+      "title": "Jesse Maxwell",
+      "content": "I worked with Prince for six years at SwiftOtter, where he built and supported ecommerce sites on Adobe Commerce, BigCommerce and Shopify. He writes good code, learns new platforms quickly, and was always willing to take on whatever we needed, from leading a client build to security work. He's steady and easy to work with. Any team looking for a capable ecommerce developer would be glad to have him.",
+      "meta": {
+        "author": "Jesse Maxwell",
+        "author_role": "Technology Executive, Software Engineering & AI",
+        "relationship": "Senior colleague",
+        "date": "2026-11-30",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 2
+    },
+    {
+      "title": "Anastasia Ponomarenko",
+      "content": "I had the pleasure of working alongside Prince at SwiftOtter. We didn't get to collaborate closely day to day, but it was clear he was a great part of the team and brought a lot to how the group worked together.\n\nWhat stood out most to me was his calm and positive approach to everything. I appreciated that kind of steadiness and I genuinely feel that it made a real difference for the team. Any team would be lucky to have him!",
+      "meta": {
+        "author": "Anastasia Ponomarenko",
+        "author_role": "Senior Technical Lead, SwiftOtter",
+        "relationship": "Same team",
+        "date": "2026-11-29",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 3
+    },
+    {
+      "title": "Michal Biarda",
+      "content": "I worked with Prince for almost 5 years, and I really appreciate his personality and professionalism. He's a great guy with a lot of skills around e-commerce development area.",
+      "meta": {
+        "author": "Michal Biarda",
+        "author_role": "Certified Magento expert, Architect at Swift Otter",
+        "relationship": "Same team",
+        "date": "2026-11-27",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 4
+    },
+    {
+      "title": "Janusz Janczy",
+      "content": "I had the opportunity to work with Prince on many eCommerce projects. He has great experience with Adobe Commerce and BigCommerce and is always open to learning new technologies and taking on new challenges.\n\nI appreciated his positive attitude and approach to teamwork. He was always willing to help other team members and share his knowledge.\n\nIt was a pleasure working with him, and I would be happy to work with him again in the future.",
+      "meta": {
+        "author": "Janusz Janczy",
+        "author_role": "eCommerce Frontend Developer",
+        "relationship": "Same team",
+        "date": "2026-11-26",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 5
+    },
+    {
+      "title": "Audrey Adkins, A-CSM",
+      "content": "I had the pleasure of working with Prince during his time at SwiftOtter. Prince was not only a dedicated and high-performing individual, he also brought a wealth of positivity and kindness to our team. Prince's ability to navigate between multiple e-commerce platforms with ease was also impressive!",
+      "meta": {
+        "author": "Audrey Adkins, A-CSM",
+        "author_role": "Director of Project Management",
+        "relationship": "Senior colleague",
+        "date": "2026-11-25",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 6
+    },
+    {
+      "title": "Christopher Maxwell",
+      "content": "I had the pleasure of working with Prince for several years and delighted to recommend him as a skilled full-stack Senior Magento developer. During our time working together, Prince consistently demonstrated his knowledge of Magento and his ability to solve complex problems efficiently (which made my life, as Project Manager, much easier).\n\nI also appreciated Prince's documentation, his dedication to keeping his Jira ticket status updated on Kanban, and his responsiveness to any questions I had. Our daily standup tended to be a bit late in the day for Prince, yet he was always upbeat and positive.\n\nI am happy to recommend Prince as a credentialed and well-rounded Magento/Adobe Commerce developer. His technical expertise, creative problem-solving abilities, and friendly personality make him an asset to any team or organization.",
+      "meta": {
+        "author": "Christopher Maxwell",
+        "author_role": "Agile Coach, PNC Federal Solutions",
+        "relationship": "Same team",
+        "date": "2023-02-27",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 7
+    },
+    {
+      "title": "Parveen Kumar",
+      "content": "Prince is a motivated, forward-thinking and also intelligent web developer who has lots of knowledge in his field. He understands complicated matters even when outside of his direct area of expertise. For Prince the job is always the most important thing to do. I would recommend him with any project that requires the very best in development execution. Whenever I had a problem, there has never been a time he has left me without a solution. Eager professional. No matter how complex the problem is, he will always come up with a brilliant, elegant, and cost-effective solution. I enjoyed working with him on the various projects we took on.",
+      "meta": {
+        "author": "Parveen Kumar",
+        "author_role": "Senior Shopify Developer",
+        "relationship": "Reported to Prince",
+        "date": "2023-01-20",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 8
+    },
+    {
+      "title": "Maksym Uroda",
+      "content": "Prince is an excellent Magento developer with solid knowledge of every part of the system. He always provides outstanding solutions for any type of issue. It was a pleasure working with Prince on multiple Magento projects and I highly recommend him as a certified professional.",
+      "meta": {
+        "author": "Maksym Uroda",
+        "author_role": "Senior Software Engineer & Team Lead, AI & Agents",
+        "relationship": "Same team",
+        "date": "2022-06-27",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 9
+    },
+    {
+      "title": "Kamil Pathan",
+      "content": "Prince demonstrated a deep knowledge of his development skills and a natural ability to share his expertise in a pleasant and comprehensible manner. His outgoing yet firm approach to handling conflicts in the team is worthy to be praised. I highly recommend Prince as a professional programmer whose work in the team makes other team members strive for better results.",
+      "meta": {
+        "author": "Kamil Pathan",
+        "author_role": "Sr. DevOps Engineer, Futforce",
+        "relationship": "Same team",
+        "date": "2020-06-23",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 10
     }
   ],
   "page": [
