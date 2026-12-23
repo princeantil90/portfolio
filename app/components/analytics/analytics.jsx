@@ -233,9 +233,12 @@ export function Analytics({ tracking = {}, consentRequired }) {
     onIdle(() => loadTrackers(tracking));
   }, [consent, tracking]);
 
-  // SPA page views.
+  // SPA page views: once per page, even if the visitor re-accepts in Cookie settings.
+  const lastPageView = useRef(null);
   useEffect(() => {
     if (consent !== 'granted' || !(tracking.ga4 || tracking.gtm || tracking.metaPixel)) return;
+    if (lastPageView.current === location.pathname) return;
+    lastPageView.current = location.pathname;
     onIdle(() =>
       trackPageView({
         page_location: window.location.href,

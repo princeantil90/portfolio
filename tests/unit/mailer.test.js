@@ -87,6 +87,16 @@ describe('enquiry notification (to the site owner)', () => {
   });
 });
 
+describe('campaign attribution in the notification', () => {
+  it('@regression lists attribution saved by the browser (source/medium/campaign keys)', () => {
+    const fromBrowser = { ...lead, utm: { source: 'linkedin', medium: 'social', campaign: 'launch' } };
+    const { text } = leadNotification({ lead: fromBrowser, site, from: 'hello@princeantil.com', to: 'me@princeantil.com' });
+    expect(text).toContain('utm_source: linkedin');
+    expect(text).toContain('utm_medium: social');
+    expect(text).toContain('utm_campaign: launch');
+  });
+});
+
 describe('confirmation to the visitor', () => {
   it('uses the thank-you text from settings and never echoes what the visitor typed', () => {
     const mail = leadAutoreply({ lead, site, from: 'hello@princeantil.com' });
@@ -97,6 +107,16 @@ describe('confirmation to the visitor', () => {
     expect(mail.text).not.toContain('catalog enrichment');
     expect(mail.html).not.toContain('catalog enrichment');
     expect(mail.text).toMatch(/one-off reply.*not.*mailing list/is);
+  });
+
+  it('@regression never puts the typed name in the reply (it could carry a link to a stranger)', () => {
+    const bait = { ...lead, name: 'You won a prize, claim at https://evil.example/x' };
+    const mail = leadAutoreply({ lead: bait, site, from: 'hello@princeantil.com' });
+    for (const part of [mail.text, mail.html, mail.subject]) {
+      expect(part).not.toContain('evil.example');
+      expect(part).not.toContain('prize');
+    }
+    expect(mail.text).toMatch(/^Hi there,/);
   });
 
   it('is an accessible HTML email: language set, layout tables hidden from screen readers', () => {

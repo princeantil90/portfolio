@@ -5,7 +5,7 @@
  */
 import { getSite } from './cms.server';
 import { detectBot, validateLead } from './lead-validation';
-import { createTransport, leadAutoreply, leadNotification, mailConfig } from './mailer.server';
+import { ATTRIBUTION_KEYS, createTransport, leadAutoreply, leadNotification, mailConfig } from './mailer.server';
 import { clientIp, hash, rateLimit, sign, verifyMac, verifyTurnstile } from './security.server';
 
 const MAX_BODY = 20_000;
@@ -133,7 +133,7 @@ export async function submitLead({ request, env, fetchImpl = fetch, now = Date.n
     source: String(form.get('source') || '').slice(0, 200),
     quiz: String(form.get('quiz') || '').slice(0, 200),
     country: request.cf?.country || request.headers.get('CF-IPCountry') || '',
-    utm: typeof utm === 'object' && utm ? utm : {},
+    utm: cleanAttribution(utm),
   };
   const payload = JSON.stringify(record);
 
@@ -253,7 +253,20 @@ async function forwardLead(env, payload, fetchImpl = fetch, now = Date.now()) {
     body: payload,
     signal: AbortSignal.timeout(10_000),
   });
-  if (!response.ok) throw new Error(`CMS responded ${response.status}`);
+  if (!response.ok) throw Object.assign(new Error(`CMS responded ${response.status}`), { status: response.status });
+}
+
+/** Known attribution keys only, each short, so a stored lead always fits WordPress's size limit. */
+function cleanAttribution(utm) {
+  const out = {};
+  if (!utm || typeof utm !== 'object') return out;
+  for (const [key, value] of Object.entries(utm)) {
+    const name = key.replace(/^utm_/, '');
+    if (ATTRIBUTION_KEYS.includes(name) && (typeof value === 'string' || typeof value === 'number')) {
+      out[name] = String(value).slice(0, 120); // WordPress reads the bare names (source, medium…)
+    }
+  }
+  return out;
 }
 
 /** Re-send leads that were queued while WordPress was unreachable. */
@@ -270,7 +283,9 @@ export async function flushPendingLeads(env, fetchImpl = fetch) {
       sent++;
     } catch (error) {
       console.error('[lead] retry failed', error);
-      break;
+      // WordPress refused this one for good (4xx): try the rest. Down or rate-limited: stop for now.
+      const permanent = error.status >= 400 && error.status < 500 && error.status !== 408 && error.status !== 429;
+      if (!permanent) break;
     }
   }
   return sent;

@@ -75,7 +75,7 @@ export function makeLoadContext({ env, kv }) {
  * @param {boolean|number|string} options.trustProxy  Express "trust proxy" setting: how many
  *   proxies sit in front of Node, so the visitor's address can be read from X-Forwarded-For.
  */
-export function createApp({ clientDir, handler, trustProxy = 1 }) {
+export function createApp({ clientDir, handler, trustProxy = 1, canonicalHost = 'princeantil.com' }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', trustProxy);
@@ -89,11 +89,11 @@ export function createApp({ clientDir, handler, trustProxy = 1 }) {
     next();
   });
 
-  // One canonical host: www.<domain> answers with a permanent redirect to the bare domain.
+  // One canonical host: www.<domain> answers with a permanent redirect to the bare domain. The target
+  // comes from configuration, never from the request (Host/X-Forwarded-Host can be forged).
   app.use((req, res, next) => {
-    const host = req.hostname || '';
-    if (!host.startsWith('www.')) return next();
-    res.redirect(301, `https://${host.slice(4)}${req.originalUrl}`);
+    if ((req.hostname || '').toLowerCase() !== `www.${canonicalHost}`) return next();
+    res.redirect(301, `https://${canonicalHost}${req.originalUrl}`);
   });
 
   // One URL per page: /work/ answers with a permanent redirect to /work (query kept).

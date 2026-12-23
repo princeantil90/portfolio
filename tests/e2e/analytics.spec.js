@@ -75,6 +75,16 @@ test('accepting loads GA4 once and counts each page view once, including client-
   expect(tagRequests.filter(u => u.includes('gtag/js')).length).toBe(1);
 });
 
+test('@regression re-accepting in Cookie settings does not count the same page again', async ({ page }) => {
+  await page.goto('/');
+  await banner(page).getByRole('button', { name: 'Accept' }).click();
+  await expect.poll(async () => (await events(page, 'page_view')).length).toBe(1);
+  await page.getByRole('contentinfo').getByRole('button', { name: 'Cookie settings' }).click();
+  await banner(page).getByRole('button', { name: 'Accept' }).click();
+  await page.waitForTimeout(1500);
+  expect((await events(page, 'page_view')).length).toBe(1);
+});
+
 test('the footer lets a visitor change their mind and withdraw consent', async ({ page }) => {
   await page.goto('/');
   await banner(page).getByRole('button', { name: 'Accept' }).click();

@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { request as httpRequest } from 'node:http';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -17,6 +17,14 @@ describe('file-backed KV store', () => {
     expect(await kv.get('cms:site', { type: 'json' })).toEqual({ name: 'x' });
     expect(await kv.get('missing')).toBeNull();
     expect(await kv.get('missing', { type: 'json' })).toBeNull();
+  });
+
+  it('@regression writes the file (queued leads) readable by its owner only', async () => {
+    const file = join(dir(), 'kv.json');
+    const kv = createFileKV({ file });
+    await kv.put('lead:pending:1', '{}');
+    await kv.flush();
+    expect(statSync(file).mode & 0o777).toBe(0o600);
   });
 
   it('expires keys after expirationTtl seconds', async () => {
@@ -186,6 +194,13 @@ describe('Node HTTP app', () => {
     expect(res.location).toBe('https://princeantil.com/insights?topic=ai');
     expect(seen).toHaveLength(0);
     expect((await getWithHost(base, '/', 'princeantil.com')).status).toBe(200);
+  });
+
+  it('@regression never redirects to a host taken from the request (X-Forwarded-Host)', async () => {
+    const { base } = await start();
+    const res = await getWithHost(base, '/work', 'www.evil.example');
+    expect(res.status).not.toBe(301);
+    expect(res.location).toBeUndefined();
   });
 
   it('redirects a trailing slash to the slash-free URL, keeping the query', async () => {

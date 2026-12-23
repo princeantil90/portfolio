@@ -59,7 +59,7 @@ describe('submitLead', () => {
     const valid = await verify(SECRET, init.headers['X-PA-Timestamp'], init.body, init.headers['X-PA-Signature'], NOW);
     expect(valid).toBe(true);
     const payload = JSON.parse(init.body);
-    expect(payload).toMatchObject({ name: 'Ada Lovelace', email: 'ada@example.com', utm: { utm_source: 'linkedin' } });
+    expect(payload).toMatchObject({ name: 'Ada Lovelace', email: 'ada@example.com', utm: { source: 'linkedin' } }); // the bare names WordPress reads
   });
 
   it('silently drops honeypot hits without contacting WordPress', async () => {
@@ -154,6 +154,29 @@ describe('submitLead', () => {
     expect(await flushPendingLeads(env, up)).toBe(1);
     expect(pending()).toHaveLength(0);
     expect(JSON.parse(up.mock.calls[0][1].body).email).toBe('ada@example.com');
+  });
+
+  it('@regression stores only known attribution keys, each capped, so a queued lead stays deliverable', async () => {
+    const env = makeEnv({ CMS_URL: undefined, CMS_ALLOW_SEED: undefined });
+    const utm = JSON.stringify({ source: 'x'.repeat(5000), junk: 'y'.repeat(9000), campaign: 'launch' });
+    await submitLead({ request: await makeRequest(env, { utm }), env, fetchImpl: vi.fn(), now: NOW });
+    const key = [...env.CONTENT.store.keys()].find(k => k.startsWith('lead:pending:'));
+    const stored = JSON.parse(env.CONTENT.store.get(key)).utm;
+    expect(Object.keys(stored).sort()).toEqual(['campaign', 'source']);
+    expect(stored.source).toHaveLength(120);
+  });
+
+  it('@regression a lead WordPress always rejects does not hold back the ones behind it', async () => {
+    const env = makeEnv();
+    await env.CONTENT.put('lead:pending:1', JSON.stringify({ email: 'bad@example.com' }));
+    await env.CONTENT.put('lead:pending:2', JSON.stringify({ email: 'good@example.com' }));
+    const fetchImpl = vi.fn(async (_url, init) =>
+      JSON.parse(init.body).email === 'bad@example.com' ? new Response('no', { status: 403 }) : new Response('{}', { status: 200 })
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await flushPendingLeads(env, fetchImpl)).toBe(1);
+    const pending = [...env.CONTENT.store.keys()].filter(k => k.startsWith('lead:pending:'));
+    expect(pending).toEqual(['lead:pending:1']);
   });
 
   it('@regression keeps leads (and does not log them) when WordPress is not configured yet', async () => {

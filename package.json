@@ -53,6 +53,7 @@
     "vite": "^7.3.8",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2",
+    "wait-on": "8.0.5",
     "wrangler": "^4.176.0"
   },
   "engines": {

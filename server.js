@@ -37,7 +37,7 @@ const port = Number(env.PORT) || 3000;
 const server = app.listen(port, () => {
   console.log(`[server] listening on ${port}`);
   const missing = missingSettings(env);
-  if (missing.length) console.warn(`[server] settings not set: ${missing.join(', ')} (leads are queued, not delivered)`);
+  if (missing.length) console.warn(`[server] settings not set: ${missing.join(', ')}`);
   const leads = leadDeliveryWarning(env);
   if (leads) console.warn(`[server] ${leads}`);
 });

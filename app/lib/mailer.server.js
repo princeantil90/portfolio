@@ -52,6 +52,8 @@ const LABELS = [
   ['country', 'Country'],
 ];
 
+export const ATTRIBUTION_KEYS = ['source', 'medium', 'campaign', 'term', 'content'];
+
 function rows(lead) {
   const out = [];
   for (const [key, label] of LABELS) {
@@ -59,7 +61,9 @@ function rows(lead) {
     if (value) out.push([label, value]);
   }
   for (const [key, value] of Object.entries(lead.utm || {})) {
-    if (/^utm_[a-z]+$/.test(key) && value) out.push([key, oneLine(value).slice(0, 120)]);
+    // The browser saves bare keys (source, medium…); older leads may use utm_ prefixes.
+    const name = key.replace(/^utm_/, '');
+    if (ATTRIBUTION_KEYS.includes(name) && value) out.push([`utm_${name}`, oneLine(String(value)).slice(0, 120)]);
   }
   return out;
 }
@@ -143,11 +147,12 @@ export function leadAutoreply({ lead, site, from }) {
   const body = site?.leads?.successBody || 'Thanks for your message. I will reply shortly.';
   const siteUrl = site?.seo?.siteUrl || '';
   const notice = `This is a one-off reply because this address was used on the contact form${siteUrl ? ` at ${siteUrl}` : ''}. You are not on a mailing list. If you did not send a message, you can ignore this email.`;
-  const text = [`Hi ${oneLine(lead.name) || 'there'},`, '', body, '', owner ? `— ${owner}` : '', '', notice].join('\n');
+  // A fixed greeting: the typed name could carry a link or a message to a stranger.
+  const text = [`Hi there,`, '', body, '', owner ? `— ${owner}` : '', '', notice].join('\n');
   const html = layout({
     title,
     preheader: body.slice(0, 120),
-    body: `<p style="margin:0 0 16px;">Hi ${escapeHtml(oneLine(lead.name) || 'there')},</p>
+    body: `<p style="margin:0 0 16px;">Hi there,</p>
 <p style="margin:0 0 16px;">${escapeHtml(body)}</p>
 ${owner ? `<p style="margin:0;">— ${escapeHtml(owner)}</p>` : ''}`,
     footer: escapeHtml(notice),

@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container:
-      image: semgrep/semgrep
+      image: semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40 # "latest" on 2026-12-23; bump the digest by hand
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,7 +63,7 @@ jobs:
         run: |
           export PA_SHARED_SECRET="$(openssl rand -hex 32)"
           PORT=8790 KV_FILE="$RUNNER_TEMP/kv.json" nohup node server.js > "$RUNNER_TEMP/server.log" 2>&1 &
-          npx -y wait-on@8 http://localhost:8790/healthz
+          npx wait-on http://localhost:8790/healthz
       - name: Playwright (desktop, iPad, phone; installed Google Chrome)
         run: npx playwright test
         env:
@@ -74,7 +74,7 @@ jobs:
           export PA_SHARED_SECRET="$(openssl rand -hex 32)"
           GA4_ID=G-TEST0000 META_PIXEL_ID=123456789012345 LINKEDIN_PARTNER_ID=1234567 LINKEDIN_CONVERSION_ID=7654321 \
             PORT=8791 KV_FILE="$RUNNER_TEMP/kv-analytics.json" nohup node server.js > "$RUNNER_TEMP/server-analytics.log" 2>&1 &
-          npx -y wait-on@8 http://localhost:8791/healthz
+          npx wait-on http://localhost:8791/healthz
       - name: Playwright analytics and pixels (all tag scripts stubbed, nothing sent)
         run: npx playwright test tests/e2e/analytics.spec.js
         env:
