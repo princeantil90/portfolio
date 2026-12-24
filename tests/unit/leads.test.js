@@ -156,6 +156,16 @@ describe('submitLead', () => {
     expect(JSON.parse(up.mock.calls[0][1].body).email).toBe('ada@example.com');
   });
 
+  it('@regression two retries at once deliver a queued lead only once', async () => {
+    const env = makeEnv();
+    const down = vi.fn().mockResolvedValue(new Response('fail', { status: 503 }));
+    await submitLead({ request: await makeRequest(env), env, fetchImpl: down, now: NOW });
+    const up = okFetch();
+    const sent = await Promise.all([flushPendingLeads(env, up), flushPendingLeads(env, up)]);
+    expect(sent).toEqual([1, 0]);
+    expect(up).toHaveBeenCalledTimes(1);
+  });
+
   it('@regression stores only known attribution keys, each capped, so a queued lead stays deliverable', async () => {
     const env = makeEnv({ CMS_URL: undefined, CMS_ALLOW_SEED: undefined });
     const utm = JSON.stringify({ source: 'x'.repeat(5000), junk: 'y'.repeat(9000), campaign: 'launch' });
@@ -276,6 +286,36 @@ describe('submitLead', () => {
       expect(queued.notified).toBeUndefined();
       expect(logs.join('\n')).toMatch(/\[mail\] notification failed/);
       expect(logs.join('\n')).not.toContain('ada@example.com');
+    });
+
+    it('@regression emails the owner when WordPress is connected but down, and WordPress is told', async () => {
+      const env = makeEnv(SMTP);
+      const mail = outbox();
+      const background = [];
+      const res = await submitLead({
+        request: await makeRequest(env),
+        env,
+        fetchImpl: vi.fn().mockResolvedValue(new Response('fail', { status: 503 })),
+        now: NOW,
+        mailTransport: mail.transport,
+        waitUntil: p => background.push(p),
+      });
+      await Promise.all(background);
+      expect(res.body.ok).toBe(true);
+      expect(mail.sent.map(m => m.to)).toEqual([seed.settings.email]);
+      expect(pendingLeads(env)).toHaveLength(1);
+      expect(pendingLeads(env)[0].notified).toBe(true);
+    });
+
+    it('@regression does not queue a lead again if a retry delivered it while the email was sending', async () => {
+      const env = noCms();
+      const transport = {
+        sendMail: async () => {
+          for (const key of env.CONTENT.store.keys()) if (key.startsWith('lead:pending:')) env.CONTENT.store.delete(key);
+        },
+      };
+      await send(env, { transport });
+      expect(pendingLeads(env)).toHaveLength(0);
     });
 
     it('sends nothing itself when WordPress is connected (WordPress sends the emails)', async () => {

@@ -4,7 +4,7 @@
  */
 import { syncAll } from '~/lib/cms.server';
 import { flushPendingLeads } from '~/lib/leads.server';
-import { clientIp, rateLimit, verify } from '~/lib/security.server';
+import { clientIp, hash, rateLimit, verify } from '~/lib/security.server';
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -18,7 +18,7 @@ export async function action({ request, context }) {
   if (!env.PA_SHARED_SECRET || !env.CONTENT) return json({ ok: false }, 503);
 
   const { allowed } = await rateLimit(env.CONTENT, {
-    key: `revalidate:${clientIp(request)}`,
+    key: `revalidate:${await hash(`${clientIp(request)}:${env.PA_SHARED_SECRET}`)}`,
     limit: 30,
     windowSeconds: 300,
   });

@@ -25,6 +25,24 @@ export function monthOf(date = '') {
   return match ? `${MONTHS[Number(match[2]) - 1] ?? ''} ${match[1]}`.trim() : '';
 }
 
+/** True for links to linkedin.com, so other reviews are never labelled as LinkedIn ones. */
+export function isLinkedIn(url = '') {
+  try {
+    return /(^|\.)linkedin\.com$/.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Number shown in "x of y": the first card in view, or the last card once the row can't scroll
+ * further (several fit side by side, so the last one never reaches the left edge).
+ */
+export function currentSlide(offsets, left, max) {
+  if (left > 8 && left >= max - 8) return offsets.length - 1;
+  return Math.max(0, offsets.findLastIndex(offset => offset <= left + 8));
+}
+
 /** "Audrey Adkins, A-CSM" → "AA". */
 export function initialsOf(name = '') {
   return name
@@ -39,6 +57,7 @@ export function initialsOf(name = '') {
 function Card({ item, index, total }) {
   const [open, setOpen] = useState(false);
   const textId = useId();
+  const linkedIn = isLinkedIn(item.url);
   const long = item.quote.length > LONG;
   const paragraphs = item.quote
     .split(/\n\s*\n/)
@@ -90,10 +109,12 @@ function Card({ item, index, total }) {
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            data-track="click_linkedin_recommendation"
+            data-track={
+              linkedIn ? 'click_linkedin_recommendation' : 'click_recommendation'
+            }
           >
-            <Icon icon="linkedin" size={16} />
-            Recommended on LinkedIn
+            <Icon icon={linkedIn ? 'linkedin' : 'external'} size={16} />
+            {linkedIn ? 'Recommended on LinkedIn' : 'Read the original'}
             <span className={styles.hidden}> (opens in a new tab)</span>
           </a>
         )}
@@ -113,7 +134,7 @@ const AUTO_MS = 5000;
  */
 export function RecommendationCarousel({ items, label, header, autoPlay = false }) {
   const trackRef = useRef(null);
-  const waiting = useRef(false);
+  const waiting = useRef({ hover: false, focus: false });
   const [playing, setPlaying] = useState(autoPlay);
   const [state, setState] = useState({
     current: 0,
@@ -126,10 +147,11 @@ export function RecommendationCarousel({ items, label, header, autoPlay = false 
     if (!track) return;
     const left = Math.abs(track.scrollLeft);
     const max = track.scrollWidth - track.clientWidth;
-    let current = 0;
-    [...track.children].forEach((slide, index) => {
-      if (slide.offsetLeft <= left + 8) current = index;
-    });
+    const current = currentSlide(
+      [...track.children].map(slide => slide.offsetLeft),
+      left,
+      max
+    );
     setState({ current, atStart: left <= 8, atEnd: left >= max - 8 });
   }, []);
 
@@ -171,7 +193,7 @@ export function RecommendationCarousel({ items, label, header, autoPlay = false 
     );
     observer.observe(track);
     const timer = setInterval(() => {
-      if (!onScreen || waiting.current || document.hidden) return;
+      if (!onScreen || waiting.current.hover || waiting.current.focus || document.hidden) return;
       const atEnd =
         Math.abs(track.scrollLeft) >= track.scrollWidth - track.clientWidth - 8;
       if (atEnd) track.scrollTo({ left: 0, behavior: 'smooth' });
@@ -187,8 +209,8 @@ export function RecommendationCarousel({ items, label, header, autoPlay = false 
     setPlaying(false);
     move(direction);
   };
-  const wait = value => () => {
-    waiting.current = value;
+  const wait = (reason, value) => () => {
+    waiting.current[reason] = value;
   };
 
   return (
@@ -238,10 +260,10 @@ export function RecommendationCarousel({ items, label, header, autoPlay = false 
       <div
         ref={trackRef}
         className={styles.track}
-        onPointerEnter={event => event.pointerType === 'mouse' && wait(true)()}
-        onPointerLeave={wait(false)}
-        onFocus={wait(true)}
-        onBlur={wait(false)}
+        onPointerEnter={event => event.pointerType === 'mouse' && wait('hover', true)()}
+        onPointerLeave={wait('hover', false)}
+        onFocus={wait('focus', true)}
+        onBlur={wait('focus', false)}
         // Swiping or opening a card means the visitor has taken over.
         onPointerDown={() => setPlaying(false)}
       >

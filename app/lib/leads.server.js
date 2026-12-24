@@ -137,6 +137,16 @@ export async function submitLead({ request, env, fetchImpl = fetch, now = Date.n
   };
   const payload = JSON.stringify(record);
 
+  // WordPress normally sends the emails. While it is not connected or not answering, the site sends
+  // them itself, after the response so the visitor never waits on the mail server.
+  const emailInstead = key => {
+    const mail = mailConfig(env);
+    if (!mail) return;
+    const job = sendLeadEmails({ env, mail, record, site, key, transport: mailTransport, now });
+    if (waitUntil) waitUntil(job);
+    else job.catch(() => {});
+  };
+
   // Lead contents are personal data: log events, never the payload.
   if (!env.CMS_URL || !env.PA_SHARED_SECRET) {
     if (env.CMS_ALLOW_SEED !== 'false' && !env.CMS_URL) {
@@ -149,14 +159,7 @@ export async function submitLead({ request, env, fetchImpl = fetch, now = Date.n
       } else {
         console.info('[lead] (dev) accepted; no CMS or KV configured, so it was not stored');
       }
-      // WordPress normally sends the emails. Until it is connected, the site sends them itself,
-      // after the response so the visitor never waits on the mail server.
-      const mail = mailConfig(env);
-      if (mail) {
-        const job = sendLeadEmails({ env, mail, record, site, key, transport: mailTransport, now });
-        if (waitUntil) waitUntil(job);
-        else job.catch(() => {});
-      }
+      emailInstead(key);
       return json(200, { ok: true });
     }
     console.error('[lead] CMS_URL or PA_SHARED_SECRET missing');
@@ -169,7 +172,7 @@ export async function submitLead({ request, env, fetchImpl = fetch, now = Date.n
     // Never lose a lead: park it and retry when WordPress is reachable again.
     console.error('[lead] forward failed, queued for retry', error?.message || error);
     if (env.CONTENT) {
-      await queueLead(env, payload, now);
+      emailInstead(await queueLead(env, payload, now));
     } else {
       return json(502, {
         ok: false,
@@ -211,7 +214,8 @@ async function sendLeadEmails({ env, mail, record, site, key, transport, now }) 
     try {
       await smtp.sendMail(leadNotification({ lead: record, site, to, from: mail.from }));
       // Marked so WordPress doesn't email it a second time when the queue is delivered.
-      if (key) {
+      // Skipped if a retry delivered it meanwhile, so it isn't queued again.
+      if (key && (await env.CONTENT.get(key))) {
         await env.CONTENT.put(key, JSON.stringify({ ...record, notified: true }), {
           expirationTtl: PENDING_TTL_SECONDS,
         });
@@ -269,9 +273,20 @@ function cleanAttribution(utm) {
   return out;
 }
 
-/** Re-send leads that were queued while WordPress was unreachable. */
+let flushing = false;
+
+/** Re-send leads that were queued while WordPress was unreachable. One run at a time. */
 export async function flushPendingLeads(env, fetchImpl = fetch) {
-  if (!env.CONTENT || !env.CMS_URL || !env.PA_SHARED_SECRET) return 0;
+  if (flushing || !env.CONTENT || !env.CMS_URL || !env.PA_SHARED_SECRET) return 0;
+  flushing = true;
+  try {
+    return await sendPending(env, fetchImpl);
+  } finally {
+    flushing = false;
+  }
+}
+
+async function sendPending(env, fetchImpl) {
   const { keys } = await env.CONTENT.list({ prefix: PENDING_PREFIX, limit: 50 });
   let sent = 0;
   for (const { name } of keys) {
@@ -282,7 +297,7 @@ export async function flushPendingLeads(env, fetchImpl = fetch) {
       await env.CONTENT.delete(name);
       sent++;
     } catch (error) {
-      console.error('[lead] retry failed', error);
+      console.error('[lead] retry failed', error?.message || error);
       // WordPress refused this one for good (4xx): try the rest. Down or rate-limited: stop for now.
       const permanent = error.status >= 400 && error.status < 500 && error.status !== 408 && error.status !== 429;
       if (!permanent) break;

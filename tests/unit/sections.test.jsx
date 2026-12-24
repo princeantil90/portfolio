@@ -3,6 +3,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import seed from '../../wordpress/pa-headless/seed/seed.json';
 import { seedToSite } from '~/lib/seed-adapter';
+import { currentSlide, isLinkedIn } from '~/routes/home/recommendations';
 import {
   About,
   AiSolutions,
@@ -198,5 +199,26 @@ describe('section teaser mode', () => {
           levels[index - 1] + 1
         );
     });
+  });
+});
+
+describe('recommendations', () => {
+  it('@regression the counter reaches the last card when several fit side by side', () => {
+    const offsets = Array.from({ length: 11 }, (_, i) => i * 400);
+    expect(currentSlide(offsets, 0, 3200)).toBe(0);
+    expect(currentSlide(offsets, 400, 3200)).toBe(1);
+    expect(currentSlide(offsets, 3200, 3200)).toBe(10);
+    expect(currentSlide([0, 400], 0, 0)).toBe(0); // everything fits: nothing to scroll
+  });
+
+  it('@regression only LinkedIn links are labelled as LinkedIn', () => {
+    expect(isLinkedIn('https://www.linkedin.com/in/x')).toBe(true);
+    expect(isLinkedIn('https://notlinkedin.com/x')).toBe(false);
+    expect(isLinkedIn('')).toBe(false);
+    expect(render(<Testimonials site={site} />)).toContain('Recommended on LinkedIn');
+    const google = { ...site, testimonials: [{ ...site.testimonials[0], url: 'https://g.page/r/x' }] };
+    const html = render(<Testimonials site={google} />);
+    expect(html).toContain('Read the original');
+    expect(html).not.toContain('LinkedIn');
   });
 });

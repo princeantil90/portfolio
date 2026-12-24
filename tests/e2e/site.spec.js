@@ -661,6 +661,14 @@ test('LinkedIn recommendations carousel moves one card at a time with its button
   await expect(carousel.locator('p[aria-live]')).toHaveText('2 of 11');
   await prev.click();
   await expect(carousel.locator('p[aria-live]')).toHaveText('1 of 11');
+  // At the far end the counter reaches the last card, however many fit side by side.
+  for (let i = 0; i < 11 && (await next.isEnabled()); i++) {
+    const before = await carousel.locator('p[aria-live]').textContent();
+    await next.click();
+    await expect(carousel.locator('p[aria-live]')).not.toHaveText(before);
+    await page.waitForTimeout(500); // let the smooth scroll settle
+  }
+  await expect(carousel.locator('p[aria-live]')).toHaveText('11 of 11');
   const more = carousel.getByRole('button', { name: 'Read more' }).first();
   await more.click();
   await expect(carousel.getByRole('button', { name: 'Show less' }).first()).toHaveAttribute('aria-expanded', 'true');

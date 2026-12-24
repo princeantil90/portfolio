@@ -20,7 +20,8 @@ export function createFileKV({ file, now = Date.now, flushDelay = 250 } = {}) {
         if (entry && typeof entry.value === 'string') data.set(key, entry);
       }
     } catch (error) {
-      if (error.code !== 'ENOENT') console.error('[kv] ignoring unreadable store', file, error.message);
+      // Name only: a JSON parse message can quote queued leads (personal data).
+      if (error.code !== 'ENOENT') console.error('[kv] ignoring unreadable store', file, error.code || error.name);
     }
   }
 

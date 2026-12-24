@@ -44,7 +44,7 @@ export function Journey({ site, tone }) {
         id="journey-title"
         eyebrow="My journey"
         title="The road *so far*"
-        intro={`From my first Magento store in ${stops[0].year} to building with AI agents today.`}
+        intro={`Every step from ${stops[0].year} to building with AI agents today.`}
         align="center"
       />
       <div className={styles.track} ref={trackRef} data-ready={road ? true : undefined}>

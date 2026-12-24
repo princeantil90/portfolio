@@ -54,6 +54,26 @@ export function leadDeliveryWarning(env) {
   return 'enquiries are queued but nobody is notified: set CMS_URL, or SMTP_HOST, SMTP_USER and SMTP_PASS';
 }
 
+/**
+ * Re-send leads that were queued while WordPress was unreachable: soon after start, then every few
+ * minutes. Returns a function that stops it.
+ */
+export function startLeadRetry(flush, { firstMs = 30_000, everyMs = 5 * 60_000 } = {}) {
+  const run = () =>
+    Promise.resolve()
+      .then(flush)
+      .then(sent => sent && console.info('[lead] re-sent', sent, 'queued leads'))
+      .catch(error => console.error('[lead] retry failed', error?.message || error));
+  const first = setTimeout(run, firstMs);
+  const timer = setInterval(run, everyMs);
+  first.unref?.();
+  timer.unref?.();
+  return () => {
+    clearTimeout(first);
+    clearInterval(timer);
+  };
+}
+
 export function makeLoadContext({ env, kv }) {
   return {
     cloudflare: {
@@ -100,9 +120,10 @@ export function createApp({ clientDir, handler, trustProxy = 1, canonicalHost = 
   app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
     const [path, query] = req.originalUrl.split(/\?(.*)/s);
+    // The lookbehind below keeps the match linear on a long run of slashes.
     // Leave anything a browser could read as another host (//x, /\x) to the router's 404.
     if (path.length < 2 || !path.endsWith('/') || /^\/[/\\]/.test(path)) return next();
-    res.redirect(301, `${path.replace(/\/+$/, '')}${query !== undefined ? `?${query}` : ''}`);
+    res.redirect(301, `${path.replace(/(?<!\/)\/+$/, '')}${query !== undefined ? `?${query}` : ''}`);
   });
 
   // Uptime monitors and the host's health checks: cheap, uncached, never renders a page.

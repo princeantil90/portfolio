@@ -15,7 +15,7 @@ import { RichTitle } from '~/lib/rich-text';
 import { familyOf, filterOptions, industriesOf } from '~/lib/work-filters';
 import { BRAND_ICONS } from './brand-icons';
 import { FeaturedProject } from './featured-project';
-import { RecommendationCarousel } from './recommendations';
+import { RecommendationCarousel, isLinkedIn } from './recommendations';
 import styles from './sections.module.css';
 
 /**
@@ -665,6 +665,7 @@ export function Testimonials({ site, tone, limit, more, autoPlay }) {
   const items = site.testimonials ?? [];
   if (!items.length) return null;
   const shown = limit ? items.slice(0, limit) : items;
+  const label = shown.every(item => isLinkedIn(item.url)) ? 'LinkedIn recommendations' : 'Recommendations';
   return (
     <Section
       as="section"
@@ -674,12 +675,12 @@ export function Testimonials({ site, tone, limit, more, autoPlay }) {
     >
       <RecommendationCarousel
         items={shown}
-        label="LinkedIn recommendations"
+        label={label}
         autoPlay={autoPlay}
         header={
           <SectionHeader
             id="testimonials-title"
-            eyebrow="LinkedIn recommendations"
+            eyebrow={label}
             title={site.sections.testimonialsTitle}
           />
         }

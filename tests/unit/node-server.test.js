@@ -3,13 +3,54 @@ import { request as httpRequest } from 'node:http';
 import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createFileKV } from '../../server/kv-store.js';
-import { createApp, leadDeliveryWarning, makeLoadContext, missingSettings, nodeEnv } from '../../server/app.js';
+import {
+  createApp,
+  leadDeliveryWarning,
+  makeLoadContext,
+  missingSettings,
+  nodeEnv,
+  startLeadRetry,
+} from '../../server/app.js';
 
 const dir = () => mkdtempSync(join(tmpdir(), 'pa-node-'));
 
+describe('queued lead retry', () => {
+  it('@regression retries soon after start and then on a timer, surviving failures', async () => {
+    vi.useFakeTimers();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const flush = vi.fn().mockRejectedValueOnce(new Error('down')).mockResolvedValue(0);
+    const stop = startLeadRetry(flush, { firstMs: 10, everyMs: 100 });
+    try {
+      await vi.advanceTimersByTimeAsync(10);
+      expect(flush).toHaveBeenCalledTimes(1);
+      expect(error).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(200);
+      expect(flush).toHaveBeenCalledTimes(3);
+      stop();
+      await vi.advanceTimersByTimeAsync(500);
+      expect(flush).toHaveBeenCalledTimes(3);
+    } finally {
+      stop();
+      error.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe('file-backed KV store', () => {
+  it('@regression never logs the contents of an unreadable store (queued leads)', () => {
+    const file = join(dir(), 'kv.json');
+    writeFileSync(file, 'ada@example.com {');
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    createFileKV({ file });
+    const logged = error.mock.calls.flat().join(' ');
+    error.mockRestore();
+    expect(logged).toMatch(/ignoring unreadable store/);
+    expect(logged).not.toContain('ada@');
+  });
+
   it('stores text and JSON values like Workers KV', async () => {
     const kv = createFileKV({ file: join(dir(), 'kv.json') });
     await kv.put('cms:site', JSON.stringify({ name: 'x' }));
@@ -210,6 +251,14 @@ describe('Node HTTP app', () => {
     expect(res.location).toBe('/work?ref=nav');
     expect(seen).toHaveLength(0);
     expect((await getWithHost(base, '/', 'princeantil.com')).status).toBe(200);
+  });
+
+  it('@regression a long run of slashes does not stall the redirect', async () => {
+    const { base } = await start();
+    const began = performance.now();
+    const res = await getWithHost(base, `/a${'/'.repeat(14_000)}a/`, 'princeantil.com');
+    expect(res.status).toBe(301);
+    expect(performance.now() - began).toBeLessThan(150);
   });
 
   it('never turns the trailing-slash redirect into an open redirect', async () => {

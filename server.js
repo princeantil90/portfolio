@@ -5,7 +5,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequestHandler } from '@react-router/express';
-import { createApp, leadDeliveryWarning, makeLoadContext, missingSettings, nodeEnv } from './server/app.js';
+import { createApp, leadDeliveryWarning, makeLoadContext, missingSettings, nodeEnv, startLeadRetry } from './server/app.js';
 import { createFileKV } from './server/kv-store.js';
 import * as build from './build/server/index.js';
 
@@ -41,6 +41,8 @@ const server = app.listen(port, () => {
   const leads = leadDeliveryWarning(env);
   if (leads) console.warn(`[server] ${leads}`);
 });
+
+startLeadRetry(() => build.entry.module.flushPendingLeads({ ...env, CONTENT: kv }));
 
 async function shutdown(signal) {
   console.log(`[server] ${signal}, saving state`);
