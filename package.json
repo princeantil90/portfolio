@@ -40,7 +40,7 @@
     "@csstools/postcss-global-data": "^2.1.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
-    "@react-router/dev": "^7.18.8",
+    "@react-router/dev": "^8.5.5",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.39.5",
     "eslint-plugin-jsx-a11y": "^6.10.2",
