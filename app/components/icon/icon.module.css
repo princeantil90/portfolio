@@ -1,5 +1,54 @@
 @layer components {
+  /* --iconFill: set by a surface that needs one flat colour (e.g. white on WhatsApp green).
+     --tint1…5: set by an inverted surface, such as a solid button. */
   .icon {
     fill: currentColor;
+
+    /* Sets colour, not fill, because some icons are drawn with strokes. !important lets an icon keep
+       its own colour inside components that colour their svgs. */
+    &[data-hue] {
+      color: var(--iconFill, var(--iconHue)) !important;
+    }
+
+    &[data-hue='1'] {
+      --iconHue: var(--tint1, var(--rainbow1));
+    }
+
+    &[data-hue='2'] {
+      --iconHue: var(--tint2, var(--rainbow2));
+    }
+
+    &[data-hue='3'] {
+      --iconHue: var(--tint3, var(--rainbow3));
+    }
+
+    &[data-hue='4'] {
+      --iconHue: var(--tint4, var(--rainbow4));
+    }
+
+    &[data-hue='5'] {
+      --iconHue: var(--tint5, var(--rainbow5));
+    }
+
+    &[data-hue='error'] {
+      --iconHue: var(--error);
+    }
+
+    /* Brand colours, tuned to stay above 3:1 on both the light and the dark theme. */
+    &[data-hue='linkedin'] {
+      --iconHue: #2d7fd3;
+    }
+
+    &[data-hue='whatsapp'] {
+      --iconHue: #16a34a;
+    }
+
+    &[data-hue='youtube'] {
+      --iconHue: #f0232b;
+    }
+
+    &[data-hue='instagram'] {
+      --iconHue: #e1306c;
+    }
   }
 }

@@ -34,6 +34,8 @@ The site runs on Hostinger as a Node.js web app (`server.js`), deployed from Git
 - Application type: Express, entry file `server.js`
 - Build command: `npm run build`, Node 22
 - Environment variables: the same settings as `.dev.vars.example` (`CMS_URL`, `PA_SHARED_SECRET`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, ...), plus optional `TRUST_PROXY` (proxy hops in front of Node, default `1`) and `KV_FILE` (where the content cache and queued leads are stored, default `~/.pa-portfolio/kv.json`)
+- Optional tracking IDs (also editable in WordPress): `GA4_ID`, `GTM_ID`, `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`, `CLARITY_ID`, `LINKEDIN_PARTNER_ID`, `LINKEDIN_CONVERSION_ID`, `META_PIXEL_ID`, `META_DOMAIN_VERIFICATION`
+- Lead emails while WordPress is not connected (Node hosting only; any SMTP service): `SMTP_HOST`, `SMTP_PORT` (465 TLS, or 587 STARTTLS), `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` (defaults to `SMTP_USER`), `LEAD_NOTIFY_EMAIL` (defaults to the site's public email) and `LEAD_AUTOREPLY=1` to also send the visitor a confirmation (one per address per day). Once WordPress is connected it sends these emails instead, and skips leads the site already emailed.
 
 Run the production server locally with `npm run preview`. The Cloudflare Pages setup still works: `npm run deploy:cloudflare`.
 

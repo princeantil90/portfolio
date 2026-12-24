@@ -2,6 +2,7 @@ import { Link as RouterLink } from 'react-router';
 import { Icon } from '~/components/icon';
 import { Image } from '~/components/image';
 import { imageProps } from '~/lib/image';
+import { coverFor } from '~/lib/post-covers';
 import { classes } from '~/utils/style';
 import { formatShortDate } from '~/utils/date';
 import styles from './post-card.module.css';
@@ -14,12 +15,13 @@ function hueFor(text = '') {
 }
 
 export function PostCover({ post, sizes, className, priority }) {
-  const props = imageProps(post.image, sizes);
+  const props = imageProps(coverFor(post), sizes);
   if (props) {
     return (
       <Image
-        className={classes(styles.cover, className)}
+        className={classes(styles.cover, styles.photo, className)}
         {...props}
+        cover
         alt=""
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : undefined}

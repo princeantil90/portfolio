@@ -125,7 +125,7 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--spaceL);
+  gap: 28px;
 }
 
 .row {
@@ -142,7 +142,7 @@
 .fieldset {
   display: flex;
   flex-direction: column;
-  gap: var(--spaceS);
+  gap: 12px;
   min-width: 0;
 }
 
@@ -150,6 +150,11 @@
   margin: 0;
   padding: 0;
   border: 0;
+
+  /* A <legend> ignores its fieldset's flex gap, so it needs its own space below. */
+  & > .label {
+    margin-bottom: var(--spaceM);
+  }
 }
 
 .label {
@@ -268,7 +273,7 @@ textarea.input {
   & input:checked + span {
     border-color: transparent;
     background: var(--gradient);
-    color: #fff;
+    color: var(--onAccent);
   }
 
   & input:focus-visible + span {
@@ -296,6 +301,8 @@ textarea.input {
     width: 20px;
     height: 20px;
     margin-top: 2px;
+    /* The site reset hides native controls; this one has no custom design, so show it. */
+    appearance: auto;
     accent-color: var(--accent);
   }
 
@@ -351,7 +358,8 @@ textarea.input {
   height: 64px;
   border-radius: 50%;
   background: var(--gradient);
-  color: #fff;
+  color: var(--onAccent);
+  --iconFill: var(--onAccent);
   box-shadow: var(--shadowGlow);
 }
 

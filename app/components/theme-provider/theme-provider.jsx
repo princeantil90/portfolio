@@ -9,11 +9,12 @@ export const ThemeContext = createContext({});
 
 /**
  * Resolve 'system' to the visitor's OS preference. On the server (and the first client render,
- * to keep hydration identical) 'system' resolves to 'dark'; CSS handles the actual colours
- * via prefers-color-scheme so there is never a flash of the wrong theme.
+ * to keep hydration identical) 'system' reports 'dark' with known=false; CSS handles the actual
+ * colours via prefers-color-scheme so there is never a flash of the wrong theme.
  */
 function useResolvedTheme(preference) {
-  const [systemTheme, setSystemTheme] = useState('dark');
+  // null until the OS preference has been read in the browser.
+  const [systemTheme, setSystemTheme] = useState(null);
 
   useEffect(() => {
     if (preference !== 'system') return;
@@ -24,7 +25,8 @@ function useResolvedTheme(preference) {
     return () => query.removeEventListener('change', update);
   }, [preference]);
 
-  return preference === 'system' ? systemTheme : preference;
+  if (preference !== 'system') return { theme: preference, known: true };
+  return { theme: systemTheme ?? 'dark', known: systemTheme !== null };
 }
 
 export const ThemeProvider = ({
@@ -37,12 +39,14 @@ export const ThemeProvider = ({
 }) => {
   const parentTheme = useTheme();
   const isRootProvider = !parentTheme.theme;
-  const theme = useResolvedTheme(preference);
+  const { theme, known } = useResolvedTheme(preference);
 
   // Mirror the resolved theme onto <body> after hydration so theme-specific selectors match.
+  // Until the OS preference is read, <body data-theme="system"> lets CSS pick the colours;
+  // writing the placeholder 'dark' first made light-mode visitors' pages flash dark.
   useEffect(() => {
-    if (isRootProvider) document.body.dataset.theme = theme;
-  }, [isRootProvider, theme]);
+    if (isRootProvider && known) document.body.dataset.theme = theme;
+  }, [isRootProvider, theme, known]);
 
   return (
     <ThemeContext.Provider

@@ -165,7 +165,7 @@
       padding: 12px 22px;
       border-radius: 999px;
       background: var(--gradient);
-      color: #fff;
+      color: var(--onAccent);
       text-decoration: none;
       font-weight: var(--fontWeightMedium);
     }

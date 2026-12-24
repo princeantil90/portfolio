@@ -5,7 +5,7 @@ const PAGES = [
   '/insights',
   '/insights/agentic-ai-ecommerce-where-it-pays-off',
   '/contact',
-  '/ai-readiness',
+  '/ai',
   '/projects/headless-pwa-lab-equipment',
   '/privacy',
 ];
@@ -95,6 +95,27 @@ test('mobile menu opens, traps focus and closes with Escape', async ({
   await expect(toggle).toBeFocused();
 });
 
+test('@regression a menu tap before the page is interactive still opens the menu', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'mobile only');
+  // Hold the scripts back, as a slow phone or connection would.
+  let release;
+  const held = new Promise(resolve => (release = resolve));
+  await page.route(/\/assets\/.*\.js$/, async route => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  const toggle = page.getByRole('button', { name: 'Menu', exact: true });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  release();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('navigation', { name: 'Mobile' })).toBeVisible();
+  // From here on it is a normal toggle.
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('client showcase links open the live stores safely', async ({ page }) => {
   await page.goto('/work');
   const links = page.locator('#clients a[target="_blank"]');
@@ -125,7 +146,10 @@ test('blog filters by topic and articles have a table of contents', async ({
 test('AI readiness quiz produces a score and a prefilled contact link', async ({
   page,
 }) => {
+  // The check is a section of the AI page; its old address leads there.
   await page.goto('/ai-readiness');
+  await expect(page).toHaveURL(/\/ai#readiness$/);
+  await expect(page.locator('#readiness')).toBeInViewport();
   for (let i = 0; i < 12; i++) {
     const answer = page.locator('fieldset button').filter({ hasNotText: 'Back' }).last();
     if (!(await answer.isVisible().catch(() => false))) break;
@@ -143,6 +167,16 @@ test.describe('contact form', () => {
     await expect(page.getByText('Please tell me your name.')).toBeVisible();
     await expect(page.getByText('Please enter a valid email address.')).toBeVisible();
     await expect(page.getByLabel('Your name')).toBeFocused();
+  });
+
+  test('each error is announced with its field (aria-describedby)', async ({ page }) => {
+    await page.goto('/contact');
+    await page.getByLabel(/store url/i).fill('not a url !!');
+    await page.getByRole('button', { name: /send project details/i }).click();
+    await expect(page.getByLabel('Your name')).toHaveAccessibleDescription(/tell me your name/i);
+    await expect(page.getByLabel('Work email')).toHaveAccessibleDescription(/valid email/i);
+    await expect(page.getByLabel(/store url/i)).toHaveAccessibleDescription(/valid store url/i);
+    await expect(page.getByLabel(/store url/i)).toHaveAttribute('aria-invalid', 'true');
   });
 
   test('a real person can send an enquiry', async ({ page }, info) => {
@@ -346,8 +380,8 @@ test('homepage banner: giant first name, portrait, latest project and contact ca
   await expect(portrait).toHaveAttribute('fetchpriority', 'high');
   await expect(portrait).toHaveAttribute('alt', /prince antil/i);
   if (isMobile) {
-    // Phones hide the banner cards; the menu bar keeps a compact "Let's talk shop" arrow on the first screen.
-    const cta = page.getByRole('banner').getByRole('link', { name: /let's talk shop/i });
+    // Phones hide the banner cards; the menu bar keeps a compact "Let's talk" arrow on the first screen.
+    const cta = page.getByRole('banner').getByRole('link', { name: /let's talk$/i });
     await expect(cta).toBeVisible();
     await expect(cta).toHaveAttribute('href', '/contact');
   } else {
@@ -356,6 +390,93 @@ test('homepage banner: giant first name, portrait, latest project and contact ca
   }
   // Black & white: the portrait has no colour in it.
   expect(await portrait.evaluate(img => getComputedStyle(img).filter)).toMatch(/grayscale|none/);
+});
+
+test('a light-mode visitor never sees the dark theme flash in after load', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.addInitScript(() => {
+    window.__themes = [];
+    new MutationObserver(() => window.__themes.push(document.body.dataset.theme)).observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  });
+  await page.goto('/labs');
+  await page.waitForLoadState('networkidle');
+  expect(await page.evaluate(() => window.__themes)).not.toContain('dark');
+  await expect(page.locator('body')).toHaveAttribute('data-theme', 'light');
+});
+
+test('the hero project card loads a card-sized screenshot, not the full-width one', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'device pixel ratio 1 gives a fixed expectation');
+  await page.goto('/');
+  const img = page.locator('a[href="/work"] img').first();
+  await expect(img).toHaveJSProperty('complete', true);
+  expect(await img.evaluate(el => el.currentSrc)).toMatch(/-720\.webp$/);
+});
+
+test('footer profile links declare they belong to the site owner (rel=me)', async ({ page }) => {
+  await page.goto('/');
+  const linkedin = page.getByRole('contentinfo').getByRole('link', { name: /LinkedIn/ }).first();
+  await expect(linkedin).toHaveAttribute('rel', /\bme\b/);
+  await expect(linkedin).toHaveAttribute('rel', /noopener/);
+});
+
+test('articles offer the device share sheet where the browser supports it', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__shared = [];
+    navigator.share = data => {
+      window.__shared.push(data);
+      return Promise.resolve();
+    };
+  });
+  await page.goto('/insights/agentic-ai-ecommerce-where-it-pays-off');
+  await page.getByRole('button', { name: 'Share via your device' }).click();
+  const [shared] = await page.evaluate(() => window.__shared);
+  expect(shared.url).toMatch(/\/insights\/agentic-ai-ecommerce-where-it-pays-off$/);
+  expect(shared.title).toBeTruthy();
+});
+
+test('every inner page template publishes breadcrumb structured data', async ({ request }) => {
+  const pages = ['/services', '/ai', '/work', '/labs', '/about', '/certifications', '/contact', '/insights', '/insights/agentic-ai-ecommerce-where-it-pays-off', '/projects/nikarch-architecture-studio', '/privacy', '/accessibility'];
+  for (const path of pages) {
+    const html = await (await request.get(path)).text();
+    const types = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .flatMap(([, json]) => JSON.parse(json)['@graph'] ?? [])
+      .map(node => node['@type']);
+    expect(types, path).toContain('BreadcrumbList');
+  }
+});
+
+test('accessibility statement is published and linked from every footer', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Accessibility' }).click();
+  await expect(page).toHaveURL(/\/accessibility$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/accessibility statement/i);
+  await expect(page.getByText(/WCAG\)? 2\.2/).first()).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: /contact/i }).first()).toHaveAttribute('href', '/contact');
+});
+
+test('one control pauses every moving part of the homepage banner (WCAG 2.2.2)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.waitForLoadState('networkidle'); // the button works once React has hydrated
+  const toggle = page.getByRole('button', { name: 'Pause animations' });
+  await toggle.click();
+  await expect(page.getByRole('button', { name: 'Play animations' })).toHaveAttribute('aria-pressed', 'true');
+
+  const playState = selector => page.locator(selector).first().evaluate(el => getComputedStyle(el).animationPlayState);
+  await expect.poll(() => playState('[class*="_ticker_"] [class*="_track_"]')).toBe('paused');
+  await expect.poll(() => playState('#intro [class*="_live_"]')).toBe('paused');
+
+  // The latest-project card is hidden on narrow screens; where it shows, it must stop rotating.
+  const latest = page.getByRole('link', { name: /latest project/i });
+  if (await latest.isVisible()) {
+    const before = await latest.textContent();
+    await page.waitForTimeout(4000); // longer than one 3.2 s rotation
+    expect(await latest.textContent()).toBe(before);
+  }
 });
 
 test('scroll-to-top button appears after scrolling and returns to the top', async ({
@@ -371,18 +492,32 @@ test('scroll-to-top button appears after scrolling and returns to the top', asyn
     .toBeLessThan(10);
 });
 
-test('homepage is a short highlights page linking to the detail pages', async ({ page }) => {
+test('homepage is about Prince: intro, journey, work and recommendations', async ({ page }) => {
   await page.goto('/');
   const result = await page.evaluate(() => ({
-    sections: document.querySelectorAll('main section[id]').length,
-    text: document.querySelector('main').innerText.length,
+    sections: [...document.querySelectorAll('main section[id]')].map(el => el.id),
+    // Recommendations are folded in a carousel, so they don't make the page longer to read.
+    text:
+      document.querySelector('main').innerText.length - document.querySelector('#testimonials').innerText.length,
+    smallCards: document.querySelectorAll('#work a[class*="_moreCard_"]').length,
     links: [...document.querySelectorAll('main a')].map(a => a.getAttribute('href')),
   }));
-  // Banner, services, AI, work, clients, labs, LinkedIn posts, process, about, closing call.
-  expect(result.sections).toBeLessThanOrEqual(10);
+  // Services, AI, labs, process and LinkedIn notes live on their own pages.
+  expect(result.sections).toEqual([
+    'intro',
+    'journey',
+    'work',
+    'clients',
+    'certifications',
+    'testimonials',
+    'about',
+    'why',
+    'cta',
+  ]);
+  expect(result.smallCards).toBe(3); // one row above "Industries I’ve built for"
   // Before the redesign the homepage had 20,629 characters of text.
   expect(result.text).toBeLessThan(20629 * 0.6);
-  for (const href of ['/services', '/work', '/ai', '/labs', '/about']) expect(result.links).toContain(href);
+  for (const href of ['/work', '/about', '/certifications', '/contact']) expect(result.links).toContain(href);
 });
 
 test('menu marks the current page', async ({ page, isMobile }) => {
@@ -394,7 +529,7 @@ test('menu marks the current page', async ({ page, isMobile }) => {
   const hrefs = await nav.locator('a').evaluateAll(els => els.map(e => e.getAttribute('href')));
   expect(hrefs).toEqual(['/work', '/services', '/ai', '/about', '/insights', '/contact']);
   await expect(nav.locator('a').first()).toHaveText(/^projects/i);
-  await expect(page.getByRole('banner').getByRole('link', { name: /let's talk shop/i })).toHaveAttribute('href', '/contact');
+  await expect(page.getByRole('banner').getByRole('link', { name: /let's talk$/i })).toHaveAttribute('href', '/contact');
 });
 
 test('header logo is the pa seal with the full name', async ({ page }) => {
@@ -505,4 +640,149 @@ test('links with a spoken label include their visible text (voice control can sa
     );
     expect(mismatches, path).toEqual([]);
   }
+});
+
+test('@regression images that load before JavaScript starts are still revealed', async ({ page }) => {
+  // The <img> is in the server HTML, so it can finish loading before React attaches onLoad.
+  let release;
+  const gate = new Promise(resolve => (release = resolve));
+  await page.route(/\/assets\/.*\.js$/, async route => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto('/work', { waitUntil: 'commit' });
+  await page.waitForSelector('img[data-loaded]', { state: 'attached' });
+  // Scroll the cards into view so their lazy images load while scripts are still held.
+  await page.evaluate(() => document.querySelector('img[data-loaded]').scrollIntoView({ block: 'center' }));
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('img[data-loaded]')].some(img => img.complete && img.naturalWidth > 0)
+  );
+  release();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('img[data-loaded]')]
+          .filter(img => img.complete && img.naturalWidth > 0)
+          .every(img => img.dataset.loaded === 'true')
+      )
+    , { timeout: 10_000 })
+    .toBe(true);
+});
+
+test('LinkedIn recommendations carousel moves one card at a time with its buttons', async ({ page }) => {
+  await page.goto('/');
+  const carousel = page.getByRole('region', { name: 'LinkedIn recommendations', exact: true });
+  await carousel.scrollIntoViewIfNeeded();
+  const prev = carousel.getByRole('button', { name: 'Previous recommendation' });
+  const next = carousel.getByRole('button', { name: 'Next recommendation' });
+  await expect(prev).toBeDisabled();
+  await expect(carousel.getByText('1 of 11', { exact: true }).first()).toBeVisible();
+  await next.click();
+  await expect(prev).toBeEnabled();
+  await expect(carousel.locator('p[aria-live]')).toHaveText('2 of 11');
+  await prev.click();
+  await expect(carousel.locator('p[aria-live]')).toHaveText('1 of 11');
+  // At the far end the counter reaches the last card, however many fit side by side.
+  for (let i = 0; i < 11 && (await next.isEnabled()); i++) {
+    const before = await carousel.locator('p[aria-live]').textContent();
+    await next.click();
+    await expect(carousel.locator('p[aria-live]')).not.toHaveText(before);
+    await page.waitForTimeout(500); // let the smooth scroll settle
+  }
+  await expect(carousel.locator('p[aria-live]')).toHaveText('11 of 11');
+  const more = carousel.getByRole('button', { name: 'Read more' }).first();
+  await more.click();
+  await expect(carousel.getByRole('button', { name: 'Show less' }).first()).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('recommendations move by themselves on the homepage until paused (WCAG 2.2.2)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const carousel = page.getByRole('region', { name: 'LinkedIn recommendations', exact: true });
+  const count = carousel.locator('p[aria-live]');
+  await count.evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await expect(count).toHaveText('2 of 11', { timeout: 12_000 });
+  await carousel.getByRole('button', { name: 'Pause recommendations' }).click();
+  await expect(count).toHaveAttribute('aria-live', 'polite');
+  const paused = await count.textContent();
+  await page.waitForTimeout(6000); // longer than one 5 s turn
+  expect(await count.textContent()).toBe(paused);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(carousel.getByRole('button', { name: 'Play recommendations' })).toBeVisible();
+});
+
+test('the résumé on the about page fills in as the visitor scrolls', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/about');
+  const line = page.locator('[class*="_timeline_"]').first();
+  const filled = () => line.evaluate(el => new DOMMatrix(getComputedStyle(el, '::after').transform).d);
+  expect(await filled()).toBeLessThan(0.1);
+  await line.locator('li').last().evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await expect.poll(filled).toBeGreaterThan(0.6);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(filled).toBe(1);
+});
+
+test('contact form: choices have room under their question and the consent box is visible', async ({ page }) => {
+  await page.goto('/contact');
+  const gaps = await page.locator('fieldset').evaluateAll(sets =>
+    sets.map(set => set.children[1].getBoundingClientRect().top - set.querySelector('legend').getBoundingClientRect().bottom)
+  );
+  expect(gaps.length).toBeGreaterThan(0);
+  for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(12);
+  expect(await page.locator('[name="consent"]').evaluate(el => getComputedStyle(el).appearance)).not.toBe('none');
+});
+
+test('work page filters case studies by platform', async ({ page }) => {
+  await page.goto('/work');
+  const group = page.getByRole('group', { name: 'Filter case studies by platform' });
+  const all = group.getByRole('button', { name: /^All/ });
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
+  const studies = page.locator('#work a[href^="/projects/"]');
+  const total = await studies.count();
+  const bigcommerce = group.getByRole('button', { name: /^BigCommerce/ });
+  const expected = Number(await bigcommerce.locator('span').textContent());
+  await bigcommerce.click();
+  await expect(bigcommerce).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#work').getByText(/^Showing \d+ case stud/)).toHaveText(`Showing ${expected} case ${expected === 1 ? 'study' : 'studies'}`);
+  expect(await studies.count()).toBeLessThan(total);
+  await all.click();
+  await expect(studies).toHaveCount(total);
+});
+
+test('the journey title stays on one line, down to the smallest phones', async ({ page }) => {
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const { lines, right } = await page.locator('#journey-title').evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return {
+        lines: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)),
+        right: range.getBoundingClientRect().right,
+      };
+    });
+    expect(lines, `${width}px`).toBe(1);
+    expect(right, `${width}px`).toBeLessThanOrEqual(width);
+  }
+});
+
+test('the journey road is drawn as the visitor scrolls, and is complete with reduced motion', async ({ page }) => {
+  const offset = () =>
+    page.locator('#journey [class*="_drawn_"]').evaluate(el => parseFloat(getComputedStyle(el).strokeDashoffset) || 0);
+  const scrollTo = place =>
+    page.locator('#journey [data-pin]')[place]().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await scrollTo('first');
+  await expect.poll(offset).toBeGreaterThan(0.7);
+  await scrollTo('last');
+  await expect.poll(offset).toBeLessThan(0.1);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await scrollTo('first');
+  await expect.poll(offset).toBe(0);
 });

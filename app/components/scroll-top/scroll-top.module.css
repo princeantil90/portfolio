@@ -95,4 +95,9 @@
     stroke-linejoin: round;
     transition: transform var(--durationS) var(--bezierSpring);
   }
+
+  /* One fixed bar at a time: hidden while the cookie banner is open, back after a choice. */
+  :global(html[data-consent-open]) .button {
+    display: none;
+  }
 }

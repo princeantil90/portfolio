@@ -402,7 +402,9 @@
 /* ---------- ticker ---------- */
 .ticker {
   overflow: hidden;
-  padding-block: 20px;
+  display: grid;
+  gap: 14px;
+  padding-block: 22px;
   border-block: 1px solid var(--border);
   background: var(--background);
 }
@@ -428,6 +430,15 @@
     letter-spacing: -0.04em;
     text-transform: uppercase;
     white-space: nowrap;
+  }
+
+  /* The second row runs the other way, lighter, so the two don't compete. */
+  &[data-row='1'] li {
+    font-size: clamp(17px, 1.7vw, 21px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    color: var(--textLight);
   }
 
   & li span {
@@ -479,10 +490,17 @@
   }
 
   .track {
-    animation: tick 32s linear infinite;
+    animation: tick var(--tick, 32s) linear infinite;
   }
 
-  .ticker:hover .track {
+  .track[data-row='1'] {
+    animation-direction: reverse;
+  }
+
+  .ticker:hover .track,
+  /* The banner's "Pause animations" button (the ticker is the banner's next sibling). */
+  .hero[data-paused] + .ticker .track,
+  .hero[data-paused] .live {
     animation-play-state: paused;
   }
 
@@ -534,9 +552,9 @@
   }
 }
 
+/* Slide only, no fade: a half-transparent card fails text contrast while it animates. */
 @keyframes float {
   from {
-    opacity: 0;
     transform: translateY(30px);
   }
 }

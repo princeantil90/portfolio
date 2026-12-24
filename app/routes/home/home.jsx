@@ -1,17 +1,15 @@
 import { useLoaderData } from 'react-router';
-import { Footer } from '~/components/footer';
 import { serializeJsonLd } from '~/lib/seo';
 import { Hero, Ticker } from './hero';
+import { Journey } from './journey';
 import {
   About,
-  AiSolutions,
+  Certifications,
   ClientShowcase,
   FinalCta,
-  Labs,
-  LinkedInPosts,
-  Process,
+  Promises,
   SectionStack,
-  Services,
+  Testimonials,
   Work,
 } from './sections';
 
@@ -26,23 +24,23 @@ export function Home() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <Hero id="intro" site={site} />
-      <Ticker />
-      {/* The 18 December order, as short teasers: each links to its detail page. */}
+      <Ticker site={site} />
+      {/* About Prince only: proof first (journey, work, certifications, recommendations),
+          then who he is and what clients can count on.
+          Services, AI, labs and LinkedIn notes live on their own pages. */}
       <SectionStack
         site={site}
         items={[
-          [Services, { limit: 3, more: more('/services', 'services') }],
-          [AiSolutions, { limit: 2, more: more('/ai', 'ai') }],
-          [Work, { more: more('/work', 'work') }],
+          [Journey],
+          [Work, { moreLimit: 3, more: more('/work', 'work') }],
           [ClientShowcase, { limit: 3, more: more('/work', 'work') }],
-          [Labs, { limit: 3, more: more('/labs', 'labs') }],
-          [LinkedInPosts, { limit: 2 }],
-          [Process],
+          [Certifications, { limit: 6, more: more('/certifications', 'certifications') }],
+          [Testimonials, { autoPlay: true }],
           [About, { more: more('/about', 'about') }],
+          [Promises],
           [FinalCta],
         ]}
       />
-      <Footer site={site} />
     </>
   );
 }

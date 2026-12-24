@@ -18,7 +18,7 @@
     "hero_primary_label": "Start a project",
     "hero_primary_url": "/contact",
     "hero_secondary_label": "Check your AI readiness",
-    "hero_secondary_url": "/ai-readiness",
+    "hero_secondary_url": "/ai#readiness",
     "stats": "14+ | Years building eCommerce\n+40% | eCommerce sales from optimized Magento modules\n55% | Faster load times with Hyvä\n20+ | Large-scale projects shipped in 6 months, on budget\n7 | Platform certifications (Adobe & BigCommerce)\n100+ | Developers trained in Magento",
     "about_heading": "Engineer first. Partner always.",
     "about_body": "<p>I’m Prince, a senior eCommerce engineer based in Chandigarh, India. Since 2012 I’ve built, rescued and scaled stores on Magento, Adobe Commerce, BigCommerce and Shopify, including six years delivering for US merchants as part of a fully remote agency team.</p><p>I’ve led divisions, trained 100+ developers in Magento and shipped everything from core-level modules to headless PWAs and B2B buyer portals. For the last 1.5 years I’ve run my delivery through agentic AI with Claude: skills, plugins and multi-step agents that take care of the repetitive work, with a senior engineer reviewing every line.</p><p>In 2020 I founded <strong>SharpMonks</strong>, so when a project needs a full team, I can bring one.</p>",
@@ -33,7 +33,7 @@
     "process_title": "How we’ll work together",
     "experience_title": "Experience",
     "certs_title": "Certified expertise",
-    "testimonials_title": "What clients say",
+    "testimonials_title": "Recommended by the people I’ve worked with",
     "faq_title": "Questions merchants ask",
     "blog_title": "Insights for *growing* stores",
     "blog_intro": "Practical notes on Magento, BigCommerce, performance and putting AI to work in eCommerce.",
@@ -125,7 +125,9 @@
     "page_insights_more": "All insights",
     "certs_intro": "Twelve years of certifications across Adobe Commerce, Magento, BigCommerce and Shopify, kept current as the platforms change.",
     "linkedin_title": "Notes from *my LinkedIn*",
-    "linkedin_intro": "Short, practical reads on what is changing in Adobe Commerce, BigCommerce and agentic commerce, and what it means for your store."
+    "linkedin_intro": "Short, practical reads on what is changing in Adobe Commerce, BigCommerce and agentic commerce, and what it means for your store.",
+    "promises_title": "Why work with me",
+    "promises": "Reply within one working day | Every enquiry gets a real answer from me within one working day.\nFixed-price quotes | You get a fixed quote agreed before work starts, so there are no surprise bills.\n30 days of support after launch | Fixes and small tweaks are covered for 30 days after go-live.\nYou work with me directly | No account managers or outsourcing: the person you brief is the person who builds it."
   },
   "settings_files": {
     "avatar": {
@@ -268,7 +270,8 @@
         "tech": "Next.js, React, TypeScript, Tailwind CSS, Sanity, GitHub Actions, PHP, Hostinger",
         "live_url": "https://nikarch.in/",
         "device": "laptop",
-        "featured": 1
+        "featured": 1,
+        "seo_title": "NIKARCH: website for an architecture studio"
       },
       "menu_order": 0,
       "slug": "nikarch-architecture-studio"
@@ -308,7 +311,8 @@
         "results": "B2C + B2B | One platform for consumers and dealers\nCatalyst | Composable Next.js storefront\nCustom | Compliance-aware checkout",
         "tech": "BigCommerce, Catalyst, Next.js, B2B Edition, Cloudflare, TypeScript",
         "device": "laptop",
-        "featured": 1
+        "featured": 1,
+        "seo_title": "Catalyst B2B storefront for a firearms maker"
       },
       "menu_order": 2,
       "slug": "catalyst-b2b-firearms-manufacturer"
@@ -404,7 +408,8 @@
         "solution": "Contributed to a standardized Magento 2 platform with reusable modules and configuration that regional businesses roll out on top of one codebase.",
         "results": "One | Codebase across regions\nReusable | Modules for every regional rollout\nConsistent | Brand and buying experience",
         "tech": "Magento 2, PHP, MySQL, Vue",
-        "device": "laptop"
+        "device": "laptop",
+        "seo_title": "Global Magento 2 platform for an industrial-safety group"
       },
       "menu_order": 7,
       "slug": "global-magento-platform-industrial-safety"
@@ -588,11 +593,156 @@
       "menu_order": 7
     }
   ],
+  "pa_testimonial": [
+    {
+      "title": "Gabriel Guarino",
+      "content": "I had the pleasure of working with Prince on Adobe Commerce projects. He was a dedicated engineer who communicated clearly about what he was working on and where he needed input. I especially appreciated the positive attitude he brought to our conversations, even when we were working through difficult technical questions. Prince was a great teammate, and I would gladly work with him again.",
+      "meta": {
+        "author": "Gabriel Guarino",
+        "author_role": "Technical Team Lead & Senior Software Engineer",
+        "relationship": "Managed Prince directly",
+        "date": "2026-12-09",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 0
+    },
+    {
+      "title": "Jon Guess",
+      "content": "I've worked with Prince at SwiftOtter across several client engagements. He's a good developer who takes ownership of his work.\n\nWhen something isn't working, Prince takes the time to understand why before he changes anything. He doesn't stop at the first fix. He checks whether the problem shows up anywhere else and whether his fix will hold.\n\nHe also communicates well. He asks questions when requirements aren't clear, and he raises concerns early instead of waiting for them to turn into problems later. That makes him easy to work with for project managers, QA, and solutions consultants.\n\nPrince works across BigCommerce, Shopify, and Magento. He's comfortable with the details of each platform and willing to dig in when something doesn't behave the way it should.\n\nI'd be glad to work with him again.",
+      "meta": {
+        "author": "Jon Guess",
+        "author_role": "Head of Solutions Consulting, SwiftOtter",
+        "relationship": "Senior colleague",
+        "date": "2026-12-07",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 1
+    },
+    {
+      "title": "Jesse Maxwell",
+      "content": "I worked with Prince for six years at SwiftOtter, where he built and supported ecommerce sites on Adobe Commerce, BigCommerce and Shopify. He writes good code, learns new platforms quickly, and was always willing to take on whatever we needed, from leading a client build to security work. He's steady and easy to work with. Any team looking for a capable ecommerce developer would be glad to have him.",
+      "meta": {
+        "author": "Jesse Maxwell",
+        "author_role": "Technology Executive, Software Engineering & AI",
+        "relationship": "Senior colleague",
+        "date": "2026-11-30",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 2
+    },
+    {
+      "title": "Anastasia Ponomarenko",
+      "content": "I had the pleasure of working alongside Prince at SwiftOtter. We didn't get to collaborate closely day to day, but it was clear he was a great part of the team and brought a lot to how the group worked together.\n\nWhat stood out most to me was his calm and positive approach to everything. I appreciated that kind of steadiness and I genuinely feel that it made a real difference for the team. Any team would be lucky to have him!",
+      "meta": {
+        "author": "Anastasia Ponomarenko",
+        "author_role": "Senior Technical Lead, SwiftOtter",
+        "relationship": "Same team",
+        "date": "2026-11-29",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 3
+    },
+    {
+      "title": "Michal Biarda",
+      "content": "I worked with Prince for almost 5 years, and I really appreciate his personality and professionalism. He's a great guy with a lot of skills around e-commerce development area.",
+      "meta": {
+        "author": "Michal Biarda",
+        "author_role": "Certified Magento expert, Architect at Swift Otter",
+        "relationship": "Same team",
+        "date": "2026-11-27",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 4
+    },
+    {
+      "title": "Janusz Janczy",
+      "content": "I had the opportunity to work with Prince on many eCommerce projects. He has great experience with Adobe Commerce and BigCommerce and is always open to learning new technologies and taking on new challenges.\n\nI appreciated his positive attitude and approach to teamwork. He was always willing to help other team members and share his knowledge.\n\nIt was a pleasure working with him, and I would be happy to work with him again in the future.",
+      "meta": {
+        "author": "Janusz Janczy",
+        "author_role": "eCommerce Frontend Developer",
+        "relationship": "Same team",
+        "date": "2026-11-26",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 5
+    },
+    {
+      "title": "Audrey Adkins, A-CSM",
+      "content": "I had the pleasure of working with Prince during his time at SwiftOtter. Prince was not only a dedicated and high-performing individual, he also brought a wealth of positivity and kindness to our team. Prince's ability to navigate between multiple e-commerce platforms with ease was also impressive!",
+      "meta": {
+        "author": "Audrey Adkins, A-CSM",
+        "author_role": "Director of Project Management",
+        "relationship": "Senior colleague",
+        "date": "2026-11-25",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 6
+    },
+    {
+      "title": "Christopher Maxwell",
+      "content": "I had the pleasure of working with Prince for several years and delighted to recommend him as a skilled full-stack Senior Magento developer. During our time working together, Prince consistently demonstrated his knowledge of Magento and his ability to solve complex problems efficiently (which made my life, as Project Manager, much easier).\n\nI also appreciated Prince's documentation, his dedication to keeping his Jira ticket status updated on Kanban, and his responsiveness to any questions I had. Our daily standup tended to be a bit late in the day for Prince, yet he was always upbeat and positive.\n\nI am happy to recommend Prince as a credentialed and well-rounded Magento/Adobe Commerce developer. His technical expertise, creative problem-solving abilities, and friendly personality make him an asset to any team or organization.",
+      "meta": {
+        "author": "Christopher Maxwell",
+        "author_role": "Agile Coach, PNC Federal Solutions",
+        "relationship": "Same team",
+        "date": "2023-02-27",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 7
+    },
+    {
+      "title": "Parveen Kumar",
+      "content": "Prince is a motivated, forward-thinking and also intelligent web developer who has lots of knowledge in his field. He understands complicated matters even when outside of his direct area of expertise. For Prince the job is always the most important thing to do. I would recommend him with any project that requires the very best in development execution. Whenever I had a problem, there has never been a time he has left me without a solution. Eager professional. No matter how complex the problem is, he will always come up with a brilliant, elegant, and cost-effective solution. I enjoyed working with him on the various projects we took on.",
+      "meta": {
+        "author": "Parveen Kumar",
+        "author_role": "Senior Shopify Developer",
+        "relationship": "Reported to Prince",
+        "date": "2023-01-20",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 8
+    },
+    {
+      "title": "Maksym Uroda",
+      "content": "Prince is an excellent Magento developer with solid knowledge of every part of the system. He always provides outstanding solutions for any type of issue. It was a pleasure working with Prince on multiple Magento projects and I highly recommend him as a certified professional.",
+      "meta": {
+        "author": "Maksym Uroda",
+        "author_role": "Senior Software Engineer & Team Lead, AI & Agents",
+        "relationship": "Same team",
+        "date": "2022-06-27",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 9
+    },
+    {
+      "title": "Kamil Pathan",
+      "content": "Prince demonstrated a deep knowledge of his development skills and a natural ability to share his expertise in a pleasant and comprehensible manner. His outgoing yet firm approach to handling conflicts in the team is worthy to be praised. I highly recommend Prince as a professional programmer whose work in the team makes other team members strive for better results.",
+      "meta": {
+        "author": "Kamil Pathan",
+        "author_role": "Sr. DevOps Engineer, Futforce",
+        "relationship": "Same team",
+        "date": "2020-06-23",
+        "source_url": "https://www.linkedin.com/in/prince-antil-4b2914a9/details/recommendations/"
+      },
+      "menu_order": 10
+    }
+  ],
   "page": [
     {
       "title": "Privacy Policy",
       "slug": "privacy",
-      "content": "<p><em>Please review this policy with a legal advisor before publishing.</em></p><h2>Who I am</h2><p>This website is operated by Prince Antil, Chandigarh, India. Contact: antil.prince@gmail.com.</p><h2>What I collect</h2><p>When you submit the contact form I collect the details you enter (such as your name, email, company, store URL and message) so I can reply to your enquiry. If you accept analytics cookies, Google Analytics collects anonymized usage data about how the site is used.</p><h2>How I use it</h2><p>Only to respond to you, to prepare proposals you ask for, and to improve this website. I never sell your data.</p><h2>Spam protection</h2><p>Forms are protected by Cloudflare Turnstile, which processes limited technical data to tell humans and bots apart.</p><h2>Retention</h2><p>Enquiries are kept for up to 24 months, unless we start working together.</p><h2>Your rights</h2><p>You can ask to access, correct or delete your data at any time by emailing me.</p>"
+      "content": "<p><em>Please review this policy with a legal advisor before publishing.</em></p><h2>Who I am</h2><p>This website is operated by Prince Antil, Chandigarh, India. Contact: antil.prince@gmail.com.</p><h2>What I collect</h2><p>When you submit the contact form I collect the details you enter (such as your name, email, company, store URL and message) so I can reply to your enquiry. If you accept analytics cookies, Google Analytics collects anonymized usage data about how the site is used.</p><h2>How I use it</h2><p>Only to respond to you, to prepare proposals you ask for, and to improve this website. I never sell your data.</p><h2>Spam protection</h2><p>Forms are protected by Cloudflare Turnstile, which processes limited technical data to tell humans and bots apart.</p><h2>Retention</h2><p>Enquiries are kept for up to 24 months, unless we start working together.</p><h2>Your rights</h2><p>You can ask to access, correct or delete your data at any time by emailing me.</p>",
+      "meta": {
+        "seo_description": "How princeantil.com handles your data: what the contact form collects, how it is used, spam protection, how long it is kept and your rights."
+      }
+    },
+    {
+      "title": "Accessibility statement",
+      "slug": "accessibility",
+      "content": "<p>I want everyone to be able to use princeantil.com, including people who use a screen reader, a keyboard, voice control, screen magnification or high-contrast settings.</p><h2>Standard</h2><p>This site aims to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA.</p><h2>What I have done</h2><ul><li>Every page is checked on each release with automated tools (axe-core and HTML_CodeSniffer), in light and dark mode, on desktop, tablet and phone.</li><li>Keyboard use, focus visibility, zoom to 400&nbsp;%, text spacing, forced colours and reduced motion were tested by hand.</li><li>Moving content on the homepage can be paused with one button, and stays still if your device asks for reduced motion.</li><li>Forms have visible labels, announce errors with the field they belong to, and support autofill.</li></ul><h2>Known limitations</h2><ul><li>Booking calendars (Cal.com, Calendly) and the spam check on the contact form (Cloudflare Turnstile) are provided by other companies. I test them but cannot change them. If one blocks you, use the contact form or the email address on the contact page instead.</li><li>Screenshots of client stores show those stores as they looked; their text is described in the project write-ups.</li></ul><h2>Feedback</h2><p>If something on this site is hard to use, please tell me through the <a href=\"/contact\">contact page</a>. Say which page and what happened, and I will reply within 5 working days.</p><h2>About this statement</h2><p>Prepared on 23 December 2026 from a self-assessment. It is reviewed whenever the site changes significantly.</p>",
+      "meta": {
+        "seo_description": "Accessibility statement for princeantil.com: the WCAG 2.2 AA standard it aims for, how it is tested, known limitations and how to report a problem."
+      }
     }
   ],
   "pa_lab": [
@@ -685,7 +835,7 @@
         "AI for eCommerce"
       ],
       "excerpt": "Skip the chatbot hype. These are the five places AI agents earn their keep on a real store, and the guardrails that keep them safe.",
-      "content": "<p>Most store owners I speak to have tried “AI” once: a chatbot widget that answered nothing useful and got switched off a month later. The problem was never the model. It was giving a general-purpose tool a vague job with no access to the data that matters.</p>\n<p>Agentic AI is different. An agent gets a narrow goal, a set of tools it is allowed to use (your catalog API, your order history, your help-centre articles), and a human checkpoint before anything customer-facing goes live.</p>\n<h2>1. Catalog enrichment</h2>\n<p>Thin product pages cost you rankings and conversions. An agent can read specs, supplier PDFs and reviews, then draft descriptions, attributes and alt text in your brand voice. Your team approves in bulk. This is usually the fastest payback I see, often within the first month.</p>\n<h2>2. Customer service triage</h2>\n<p>“Where is my order?” is still the top ticket for most stores. An agent with read-only order access can answer it instantly, and hand anything unusual to a person with a summary already written.</p>\n<h2>3. Merchandising and search tuning</h2>\n<p>Agents can review zero-result searches every night, propose synonyms and redirects, and flag products that get clicks but no add-to-carts.</p>\n<h2>4. Operations reporting</h2>\n<p>Instead of another dashboard nobody opens, a weekly agent-written brief: what changed, why, and what to do next, grounded in your actual numbers.</p>\n<h2>5. Developer workflows</h2>\n<p>This is where I spend most of my own time. With Claude Code and well-built skills, routine Magento and BigCommerce work such as module scaffolding, upgrade fixes, test coverage and code review happens faster and more consistently, with an engineer approving every change.</p>\n<h2>The guardrails that matter</h2>\n<ul>\n<li><strong>Least privilege:</strong> read-only by default, writes behind explicit scopes.</li>\n<li><strong>Human approval</strong> for anything a customer will see.</li>\n<li><strong>Audit logs</strong> for every action an agent takes.</li>\n<li><strong>Clear success metrics</strong> agreed before you build, not after.</li>\n</ul>\n<p>If you want to know where your store would benefit first, take the <a href=\"/ai-readiness\">60-second AI readiness check</a> or <a href=\"/contact\">tell me about your store</a>.</p>"
+      "content": "<p>Most store owners I speak to have tried “AI” once: a chatbot widget that answered nothing useful and got switched off a month later. The problem was never the model. It was giving a general-purpose tool a vague job with no access to the data that matters.</p>\n<p>Agentic AI is different. An agent gets a narrow goal, a set of tools it is allowed to use (your catalog API, your order history, your help-centre articles), and a human checkpoint before anything customer-facing goes live.</p>\n<h2>1. Catalog enrichment</h2>\n<p>Thin product pages cost you rankings and conversions. An agent can read specs, supplier PDFs and reviews, then draft descriptions, attributes and alt text in your brand voice. Your team approves in bulk. This is usually the fastest payback I see, often within the first month.</p>\n<h2>2. Customer service triage</h2>\n<p>“Where is my order?” is still the top ticket for most stores. An agent with read-only order access can answer it instantly, and hand anything unusual to a person with a summary already written.</p>\n<h2>3. Merchandising and search tuning</h2>\n<p>Agents can review zero-result searches every night, propose synonyms and redirects, and flag products that get clicks but no add-to-carts.</p>\n<h2>4. Operations reporting</h2>\n<p>Instead of another dashboard nobody opens, a weekly agent-written brief: what changed, why, and what to do next, grounded in your actual numbers.</p>\n<h2>5. Developer workflows</h2>\n<p>This is where I spend most of my own time. With Claude Code and well-built skills, routine Magento and BigCommerce work such as module scaffolding, upgrade fixes, test coverage and code review happens faster and more consistently, with an engineer approving every change.</p>\n<h2>The guardrails that matter</h2>\n<ul>\n<li><strong>Least privilege:</strong> read-only by default, writes behind explicit scopes.</li>\n<li><strong>Human approval</strong> for anything a customer will see.</li>\n<li><strong>Audit logs</strong> for every action an agent takes.</li>\n<li><strong>Clear success metrics</strong> agreed before you build, not after.</li>\n</ul>\n<p>If you want to know where your store would benefit first, take the <a href=\"/ai#readiness\">60-second AI readiness check</a> or <a href=\"/contact\">tell me about your store</a>.</p>"
     },
     {
       "title": "Hyvä vs Luma in 2027: is the migration worth it?",
@@ -708,6 +858,50 @@
       ],
       "excerpt": "Moving from Magento to BigCommerce, or Shopify to Magento? This is the checklist I use to keep rankings and revenue intact through launch.",
       "content": "<p>Every replatform carries one big risk that has nothing to do with code: losing the organic traffic you spent years building. Here is the checklist I run on every migration.</p>\n<h2>Before you build</h2>\n<ol>\n<li>Crawl the old site and export every indexable URL, with traffic and revenue per URL from analytics.</li>\n<li>Export backlinks so high-authority URLs get priority in the redirect map.</li>\n<li>Record baseline rankings, Core Web Vitals and conversion rate.</li>\n</ol>\n<h2>During the build</h2>\n<ol>\n<li>Map every old URL to its closest new equivalent. No blanket redirects to the homepage.</li>\n<li>Carry over titles, meta descriptions, headings and structured data.</li>\n<li>Keep URL structures where the new platform allows it.</li>\n</ol>\n<h2>Launch week</h2>\n<ol>\n<li>Serve 301s at the edge so they are instant and survive platform quirks.</li>\n<li>Submit the new XML sitemap and keep the old one available for a few weeks.</li>\n<li>Watch 404s daily and add redirects as they appear.</li>\n</ol>\n<h2>After launch</h2>\n<p>Compare rankings and revenue per landing page against the baseline at weeks 1, 4 and 12. A short dip is normal. A lasting drop means something was missed, and the data will tell you where.</p>\n<p>Planning a move? <a href=\"/contact?type=Replatform\">Let’s talk about your migration</a>.</p>"
+    },
+    {
+      "title": "Adobe Commerce security updates go monthly in January 2027: how to prepare",
+      "slug": "adobe-commerce-monthly-security-updates-2027",
+      "date": "2026-12-24T00:30:00Z",
+      "featured": false,
+      "categories": [
+        "Magento & Adobe Commerce"
+      ],
+      "excerpt": "Security fixes are moving to a monthly rhythm. Here is what changes, what it means for your running costs, and four things to set up now.",
+      "content": "<p>From January 2027, Adobe is changing how security fixes reach most Adobe Commerce stores. Supported release lines move to monthly, cumulative security releases installed through Composer. Isolated patch files stay only for some older lines during their transition period.</p>\n<p>The details depend on the version you run, so check <a href=\"https://experienceleague.adobe.com/en/docs/commerce-operations/release/planning/security-patching-policy\">Adobe’s security patching policy</a> for your release line before you plan around it.</p>\n<h2>What that means in practice</h2>\n<p>A single patch file is a small change. A cumulative release updates your lock file, so it needs a build, a deploy and a regression pass. If that happens every month, it stops being an emergency and becomes a running cost.</p>\n<h2>Four things to set up now</h2>\n<ol>\n<li><strong>Find out where you are.</strong> Write down your exact version, including the -p number. If you are behind, catching up is the first job.</li>\n<li><strong>Time one update from start to finish.</strong> Count the hours from the Composer change to live. That number is your monthly cost from now on.</li>\n<li><strong>List what breaks.</strong> Overridden core classes and unmaintained extensions are the usual suspects. Each one you remove makes every future month cheaper.</li>\n<li><strong>Automate the boring checks.</strong> Search, product page, cart, checkout and login should be tested by a script, not by someone clicking through on a Friday.</li>\n</ol>\n<h2>Questions to ask your agency or developer</h2>\n<ul>\n<li>Who watches for new releases, and how soon after one is it on staging?</li>\n<li>What is tested before it goes live, and how do we roll back?</li>\n<li>Is this covered by our retainer, or billed each time?</li>\n</ul>\n<p>If nobody can answer those yet, January is a good deadline. <a href=\"/contact?type=Magento\">Ask me to review your update process</a>.</p>"
+    },
+    {
+      "title": "Slow Magento store? Check these six things, in this order",
+      "slug": "slow-magento-store-what-to-check-first",
+      "date": "2026-12-24T00:20:00Z",
+      "featured": false,
+      "categories": [
+        "Magento & Adobe Commerce"
+      ],
+      "excerpt": "Before you pay for a rebuild or a bigger server, work through this list. The cheap fixes come first.",
+      "content": "<p>“The site is slow” can mean six different problems, and each has a different fix. Working in the right order saves money, because the cheap checks come first.</p>\n<h2>1. Measure real visitors, not just a lab score</h2>\n<p>Open the Core Web Vitals report in Google Search Console. The targets are a Largest Contentful Paint of 2.5 seconds or less, an Interaction to Next Paint of 200 milliseconds or less, and a Cumulative Layout Shift of 0.1 or less. Google looks at the 75th percentile, so most of your visitors need to get a good experience, not just the ones on fast phones.</p>\n<h2>2. Is full page cache doing its job?</h2>\n<p>Load a category page twice while logged out. If the second visit is not clearly faster, something is stopping the page from being cached. One block marked as uncacheable in the layout is enough to do it for the whole page.</p>\n<h2>3. Look at your images</h2>\n<p>The main image on a page is often the largest thing on it. Serve it at the size it is shown, in a modern format, and do not lazy-load the one at the top.</p>\n<h2>4. Count your third-party scripts</h2>\n<p>Chat, reviews, heatmaps, tags for campaigns that ended last year. Each one competes with your store for the visitor’s phone. Remove what nobody uses, then delay the rest.</p>\n<h2>5. Audit your extensions</h2>\n<p>Turn on a profiler in staging and see which modules run the most queries on a product page. One badly written extension can cost more than your whole theme.</p>\n<h2>6. Only then, look at the theme</h2>\n<p>If the back end is quick and the page still feels heavy, the front end is the problem. That is when <a href=\"/insights/hyva-vs-luma-migration-worth-it\">moving from Luma to Hyvä</a> is worth pricing.</p>\n<p>Not sure which of the six is yours? <a href=\"/contact?type=Performance\">Send me your store URL</a> and I will tell you where I would start.</p>"
+    },
+    {
+      "title": "BigCommerce Stencil or Catalyst: which storefront fits your store?",
+      "slug": "bigcommerce-stencil-or-catalyst",
+      "date": "2026-12-24T00:10:00Z",
+      "featured": false,
+      "categories": [
+        "BigCommerce"
+      ],
+      "excerpt": "One is a theme that BigCommerce hosts. The other is a Next.js app that your team runs. How to choose without over-buying.",
+      "content": "<p>BigCommerce gives you two main ways to build a storefront. Both use the same catalog, orders and checkout. The difference is who runs the front end, and how much freedom you need there.</p>\n<h2>Stencil in short</h2>\n<p>Stencil is the theme framework. Pages are Handlebars templates, BigCommerce hosts them, and your team can change a lot from the theme editor and Page Builder. There is no separate front end to deploy or monitor.</p>\n<h2>Catalyst in short</h2>\n<p>Catalyst is a Next.js and React storefront that talks to BigCommerce through the GraphQL Storefront API. You host it yourself, for example on Vercel or any host that runs Node.js. You get full control of the experience, and you also own the build, the deploys and the upgrades.</p>\n<h2>Choose Stencil when</h2>\n<ul>\n<li>your design fits a theme with some custom work</li>\n<li>marketing needs to change pages without a developer</li>\n<li>you do not have, or want, a front-end team</li>\n</ul>\n<h2>Choose Catalyst when</h2>\n<ul>\n<li>you mix content, commerce and other systems on the same page</li>\n<li>you run several storefronts that should share components</li>\n<li>you have React developers in-house, or a partner on call</li>\n</ul>\n<h2>The cost people forget</h2>\n<p>Compare the second year, not just the build. With Catalyst, add hosting, dependency updates and a developer’s time to your yearly budget. If that number makes you wince, a well-built Stencil theme is the better store, not the lesser one.</p>\n<p>I am certified in both. <a href=\"/contact?type=BigCommerce\">Tell me about your store</a> and I will give you a straight answer.</p>"
+    },
+    {
+      "title": "How to brief an eCommerce developer and get a quote you can trust",
+      "slug": "how-to-brief-an-ecommerce-developer",
+      "date": "2026-12-24T00:00:00Z",
+      "featured": false,
+      "categories": [
+        "Planning a project"
+      ],
+      "excerpt": "A one-page brief gets you better quotes, faster. Here are the seven things to put in it, and what to leave out.",
+      "content": "<p>When three developers send you three wildly different quotes, the brief is usually the reason. Each of them filled the gaps with a different guess. One page is enough to fix that.</p>\n<h2>The seven things to include</h2>\n<ol>\n<li><strong>The problem, in business terms.</strong> “Mobile checkout loses people at the shipping step” is better than “we need a new checkout”.</li>\n<li><strong>Your platform and version.</strong> Add your theme and the extensions you could not live without.</li>\n<li><strong>What must connect.</strong> ERP, stock, shipping, accounting, email. Integrations are where estimates go wrong.</li>\n<li><strong>Size.</strong> Number of products, orders per month and countries you sell to.</li>\n<li><strong>A deadline, and the reason for it.</strong> A trade show is a real date. “As soon as possible” is not.</li>\n<li><strong>A budget range.</strong> It does not weaken your position. It tells the developer which solution to propose.</li>\n<li><strong>How you will judge success.</strong> Pick one or two numbers you already track.</li>\n</ol>\n<h2>What to leave out</h2>\n<p>Leave out the technical solution, unless you are sure of it. Describe the outcome and let the developer explain how they would get there. Their answer tells you a lot about how they think.</p>\n<h2>What a good quote looks like</h2>\n<ul>\n<li>it lists what is included and what is not</li>\n<li>it names its assumptions</li>\n<li>it says what happens after launch</li>\n</ul>\n<p>Ready to try it? My <a href=\"/contact\">project form</a> asks for most of this list, and you will hear back within one business day.</p>"
     }
   ],
   "pa_client": [

@@ -91,3 +91,62 @@ describe('reads', () => {
     expect(bad.category).toBeNull();
   });
 });
+
+describe('tracking and verification IDs from server settings', () => {
+  beforeEach(() => clearMemory());
+
+  it('fills empty IDs from environment variables when WordPress has none', async () => {
+    const { getSite } = await import('~/lib/cms.server');
+    const site = await getSite({
+      CMS_ALLOW_SEED: 'true',
+      GA4_ID: 'G-ABC123XYZ',
+      GTM_ID: 'GTM-K7Q2P9',
+      GOOGLE_SITE_VERIFICATION: 'abc_DEF-123',
+      BING_SITE_VERIFICATION: '0123456789ABCDEF',
+    });
+    expect(site.tracking.ga4).toBe('G-ABC123XYZ');
+    expect(site.tracking.gtm).toBe('GTM-K7Q2P9');
+    expect(site.seo.googleVerification).toBe('abc_DEF-123');
+    expect(site.seo.bingVerification).toBe('0123456789ABCDEF');
+  });
+
+  it('ignores malformed IDs rather than injecting them into the page', async () => {
+    const { getSite } = await import('~/lib/cms.server');
+    const site = await getSite({ CMS_ALLOW_SEED: 'true', GA4_ID: 'G-1"><script>', GTM_ID: 'nope' });
+    expect(site.tracking.ga4).toBe('');
+    expect(site.tracking.gtm).toBe('');
+  });
+});
+
+describe('social pixel IDs', () => {
+  beforeEach(() => clearMemory());
+
+  it('reads pixel IDs and Meta domain verification from environment variables', async () => {
+    const { getSite } = await import('~/lib/cms.server');
+    const site = await getSite({
+      CMS_ALLOW_SEED: 'true',
+      LINKEDIN_PARTNER_ID: '1234567',
+      LINKEDIN_CONVERSION_ID: '7654321',
+      META_PIXEL_ID: '123456789012345',
+      CLARITY_ID: 'abcde12345',
+      META_DOMAIN_VERIFICATION: 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5',
+    });
+    expect(site.tracking).toMatchObject({
+      linkedin: '1234567',
+      linkedinConversion: '7654321',
+      metaPixel: '123456789012345',
+      clarity: 'abcde12345',
+    });
+    expect(site.seo.metaVerification).toBe('a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5');
+  });
+
+  it('uses the IDs saved in WordPress settings when present', async () => {
+    const { seedToSite } = await import('~/lib/seed-adapter');
+    const { default: seed } = await import('../../wordpress/pa-headless/seed/seed.json');
+    const site = seedToSite({
+      ...seed,
+      settings: { ...seed.settings, ga4_id: 'G-FROMWP123', meta_pixel_id: '999999999999999', linkedin_partner_id: '111' },
+    });
+    expect(site.tracking).toMatchObject({ ga4: 'G-FROMWP123', metaPixel: '999999999999999', linkedin: '111' });
+  });
+});

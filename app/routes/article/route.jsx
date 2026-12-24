@@ -1,5 +1,4 @@
 import { data, useLoaderData } from 'react-router';
-import { Footer } from '~/components/footer';
 import { getPost, getSite } from '~/lib/cms.server';
 import { addHeadingIds, extractToc } from '~/components/prose';
 import { articleSchema, breadcrumbSchema, buildMeta, graph, siteFromMatches } from '~/lib/seo';
@@ -63,7 +62,6 @@ export default function ArticleRoute() {
   return (
     <>
       <Article {...loaderData} />
-      <Footer />
     </>
   );
 }

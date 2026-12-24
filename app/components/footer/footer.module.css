@@ -144,12 +144,25 @@
     color: var(--textLight);
   }
 
-  .legal {
+  .legalLinks {
+    display: flex;
+    gap: var(--spaceL);
     margin-inline-start: auto;
-    color: inherit;
 
     @media (--mediaMobile) {
       margin-inline-start: 0;
     }
+  }
+
+  .legal {
+    color: inherit;
+  }
+
+  button.legal {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
   }
 }

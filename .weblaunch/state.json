@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "site": {
+    "name": "princeantil.com",
+    "prodUrl": "https://princeantil.com",
+    "stagingUrl": "",
+    "localUrl": "http://localhost:3000",
+    "stack": "React Router 7 SSR + Express on Hostinger Node.js, headless WordPress"
+  },
+  "skills": {
+    "code-review": {
+      "status": "passed-with-backlog",
+      "runAt": "2026-12-22T23:43:48",
+      "report": ".weblaunch/reports/01-code-review.md",
+      "blockers": []
+    },
+    "vuln-fix": {
+      "status": "passed-with-backlog",
+      "runAt": "2026-12-22T23:50:34",
+      "report": ".weblaunch/reports/02-vuln-fix.md",
+      "blockers": []
+    },
+    "test-suite": {
+      "status": "passed-with-backlog",
+      "runAt": "2026-12-22T23:53:17",
+      "report": ".weblaunch/reports/03-test-suite.md",
+      "blockers": []
+    },
+    "security-suite": {
+      "status": "passed-with-backlog",
+      "runAt": "",
+      "report": ".weblaunch/reports/09-security-suite.md",
+      "blockers": []
+    },
+    "accessibility-suite": {
+      "status": "passed-with-backlog",
+      "runAt": "2026-12-23T00:46:06",
+      "report": ".weblaunch/reports/06-accessibility-suite.md",
+      "blockers": []
+    },
+    "seo-suite": {
+      "status": "passed-with-backlog",
+      "runAt": "",
+      "report": ".weblaunch/reports/04-seo-suite.md",
+      "blockers": []
+    },
+    "analytics-setup": {
+      "status": "passed-with-backlog",
+      "runAt": "",
+      "report": ".weblaunch/reports/10-analytics-setup.md",
+      "blockers": [],
+      "blocked": "Google property creation needs user sign-in"
+    },
+    "social-setup": {
+      "status": "passed-with-backlog",
+      "runAt": "",
+      "report": ".weblaunch/reports/11-social-setup.md",
+      "blockers": [],
+      "blocked": "Profile edits and pixel creation need user sign-in"
+    },
+    "marketing-email": {
+      "status": "passed-with-backlog",
+      "runAt": "",
+      "report": ".weblaunch/reports/12-marketing-email.md",
+      "blockers": [],
+      "blocked": "Email provider, DNS records and live test send need the user"
+    },
+    "performance-suite": {
+      "status": "passed-with-backlog",
+      "runAt": "",
+      "report": ".weblaunch/reports/05-performance-suite.md",
+      "blockers": []
+    },
+    "best-practices": {
+      "status": "passed-with-backlog",
+      "runAt": "",
+      "report": ".weblaunch/reports/07-best-practices.md",
+      "blockers": []
+    },
+    "load-test": {
+      "status": "passed-with-backlog",
+      "runAt": "",
+      "report": ".weblaunch/reports/08-load-test.md",
+      "blockers": [],
+      "note": "local build only"
+    },
+    "final-qa": {
+      "status": "passed-with-backlog",
+      "runAt": "",
+      "report": ".weblaunch/reports/13-final-qa.md",
+      "blockers": [],
+      "verdict": "NO-GO until lead delivery configured; then GO-WITH-CONDITIONS"
+    }
+  }
+}

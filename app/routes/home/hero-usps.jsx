@@ -64,10 +64,29 @@ export function HeroStats({ items }) {
   );
 }
 
+/**
+ * Pauses every moving part of the banner (WCAG 2.2.2). The banner owns the state, so this one
+ * button stops the highlights, the latest-project cycle, the platforms ticker and the live dot.
+ */
+export function MotionToggle({ paused, onToggle }) {
+  return (
+    <button
+      type="button"
+      className={styles.pause}
+      aria-label={paused ? 'Play animations' : 'Pause animations'}
+      aria-pressed={paused}
+      onClick={onToggle}
+    >
+      <svg viewBox="0 0 16 16" aria-hidden>
+        {paused ? <path d="M5 3.5v9l7-4.5z" /> : <path d="M5 3.5h2v9H5zM9 3.5h2v9H9z" />}
+      </svg>
+    </button>
+  );
+}
+
 /** Option C: one large line that flips to the next skill, with its logos. Pauses on hover and on request. */
-export function HeroReel({ items }) {
+export function HeroReel({ items, paused = false, onTogglePause }) {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
@@ -94,19 +113,7 @@ export function HeroReel({ items }) {
           </li>
         ))}
       </ul>
-      {items.length > 1 && (
-        <button
-          type="button"
-          className={styles.pause}
-          aria-label={paused ? 'Play highlights' : 'Pause highlights'}
-          aria-pressed={paused}
-          onClick={() => setPaused(p => !p)}
-        >
-          <svg viewBox="0 0 16 16" aria-hidden>
-            {paused ? <path d="M5 3.5v9l7-4.5z" /> : <path d="M5 3.5h2v9H5zM9 3.5h2v9H9z" />}
-          </svg>
-        </button>
-      )}
+      {onTogglePause && <MotionToggle paused={paused} onToggle={onTogglePause} />}
       <div className={styles.line} data-reel aria-hidden>
         <span className={styles.chip}>
           {current.logos.length ? (

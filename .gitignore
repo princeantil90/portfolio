@@ -21,3 +21,6 @@ playwright-report
 # Generated route types and editor settings
 .react-router/
 .idea/
+
+# WebLaunch raw evidence
+.weblaunch/evidence/

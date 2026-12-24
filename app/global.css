@@ -31,7 +31,9 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    padding-inline-end: 0.04em;
+    /* Gradient text is only painted inside its box: leave room for tails (g, y) and slants. */
+    padding: 0.15em 0.08em 0.25em;
+    margin: -0.15em -0.04em -0.25em -0.08em;
     background-size: 200% 100%;
   }
 
@@ -63,6 +65,15 @@
 
   :root {
     --mobileNavOffset: calc(var(--spaceOuter) * 2 + var(--space2XL));
+  }
+
+  /* --consentOffset: height of the open cookie banner (set by the banner), so nothing hides behind it. */
+  html {
+    scroll-padding-bottom: var(--consentOffset, 0px);
+  }
+
+  body {
+    padding-bottom: var(--consentOffset, 0px);
   }
 
   html, body {

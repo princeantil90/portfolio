@@ -48,6 +48,18 @@ function TableOfContents({ toc, active }) {
 
 function Share({ url, title }) {
   const [copied, setCopied] = useState(false);
+  // The device share sheet (phones, some desktops). Checked after hydration so server and client match.
+  const [canShare, setCanShare] = useState(false);
+  useEffect(() => setCanShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function'), []);
+
+  const shareNative = async () => {
+    try {
+      await navigator.share({ title, url });
+      track('share', { method: 'device', content_type: 'article' });
+    } catch {
+      // Dismissed by the visitor: nothing to do.
+    }
+  };
   const text = encodeURIComponent(title);
   const link = encodeURIComponent(url);
   const targets = [
@@ -84,6 +96,11 @@ function Share({ url, title }) {
           <Icon icon={target.icon} size={18} />
         </a>
       ))}
+      {canShare && (
+        <button type="button" className={styles.shareButton} onClick={shareNative} aria-label="Share via your device">
+          <Icon icon="share" size={18} />
+        </button>
+      )}
       <button type="button" className={styles.shareButton} onClick={copy} aria-label="Copy link">
         <Icon icon={copied ? 'check' : 'link'} size={18} />
       </button>

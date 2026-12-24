@@ -2,7 +2,7 @@ import { data } from 'react-router';
 import { getSite } from '~/lib/cms.server';
 import { serviceSchema } from '~/lib/seo';
 import { DedicatedPage, pageData, pageMeta } from '~/routes/home/dedicated-page';
-import { FinalCta, Process, Services } from '~/routes/home/sections';
+import { FinalCta, Process, Promises, Services } from '~/routes/home/sections';
 
 export async function loader({ context }) {
   const site = await getSite(context.cloudflare.env);
@@ -16,5 +16,5 @@ export function headers() {
 }
 
 export default function Page() {
-  return <DedicatedPage items={[[Services], [Process], [FinalCta]]} />;
+  return <DedicatedPage items={[[Services], [Process], [Promises], [FinalCta]]} />;
 }

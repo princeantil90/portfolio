@@ -1,0 +1,5 @@
+# Found a security issue on princeantil.com? Please report it privately via the contact form.
+Contact: https://princeantil.com/contact
+Expires: 2027-12-23T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://princeantil.com/.well-known/security.txt

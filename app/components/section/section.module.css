@@ -10,16 +10,17 @@
       outline: none;
     }
 
+    /* The one place that sets the space between sections. */
     &[data-tone] {
-      padding-block: 160px;
+      --sectionPad: clamp(52px, 5.8vw, 96px);
 
-      @media (--mediaTablet) {
-        padding-block: 120px;
-      }
+      padding-block: var(--sectionPad);
+      scroll-margin-top: 72px;
+    }
 
-      @media (--mediaMobile) {
-        padding-block: 96px;
-      }
+    /* The first section of a page also clears the fixed header. */
+    &[data-lead] {
+      padding-top: calc(72px + var(--sectionPad));
     }
 
     /* Full-bleed flat surface without extra wrappers: paint the band via a huge spread shadow,

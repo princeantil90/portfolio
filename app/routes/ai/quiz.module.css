@@ -3,14 +3,10 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: var(--space4XL);
   align-items: start;
-  padding-top: calc(140px + env(safe-area-inset-top));
-  padding-bottom: var(--space4XL);
-  min-height: 90svh;
 
   @media (--mediaTablet) {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space2XL);
-    padding-top: calc(112px + env(safe-area-inset-top));
   }
 }
 
@@ -32,7 +28,7 @@
 }
 
 .title {
-  font-size: clamp(2.4rem, 1.4rem + 3vw, 4.2rem);
+  font-size: clamp(2.2rem, 1.4rem + 2.4vw, 3.6rem);
   letter-spacing: -0.045em;
 }
 

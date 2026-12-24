@@ -4,6 +4,9 @@ import { ServerRouter } from 'react-router';
 import { NonceContext } from '~/lib/nonce';
 import { securityHeaders } from '~/lib/headers.server';
 
+// server.js retries queued leads on a timer through the built bundle.
+export { flushPendingLeads } from '~/lib/leads.server';
+
 const STREAM_TIMEOUT = 5_000;
 export const streamTimeout = STREAM_TIMEOUT;
 

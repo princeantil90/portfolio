@@ -1,8 +1,8 @@
+import { serializeJsonLd } from '~/lib/seo';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Form, useActionData, useLoaderData, useNavigation, useRouteLoaderData } from 'react-router';
 import { getAttribution, track } from '~/components/analytics';
 import { Button } from '~/components/button';
-import { Footer } from '~/components/footer';
 import { Heading } from '~/components/heading';
 import { Icon } from '~/components/icon';
 import { Section } from '~/components/section';
@@ -57,11 +57,12 @@ function ChoiceGroup({ legend, name, options, type = 'radio', defaultValue = [],
 }
 
 export function Contact() {
-  const { leads, identity, token, prefill } = useLoaderData();
+  const { leads, identity, token, prefill, jsonLd } = useLoaderData();
   const root = useRouteLoaderData('root');
   const actionData = useActionData();
   const navigation = useNavigation();
   const formRef = useRef();
+  const started = useRef(false);
   const [clientErrors, setClientErrors] = useState({});
   const [utm, setUtm] = useState('{}');
   const [source, setSource] = useState('');
@@ -115,6 +116,7 @@ export function Contact() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <Section className={styles.contact}>
         <div className={styles.aside}>
           <p className={styles.eyebrow}>Start a project</p>
@@ -199,7 +201,18 @@ export function Contact() {
               </div>
             </div>
           ) : (
-            <Form method="post" className={styles.form} ref={formRef} onSubmit={handleSubmit} noValidate>
+            <Form
+              method="post"
+              className={styles.form}
+              ref={formRef}
+              onSubmit={handleSubmit}
+              onInput={() => {
+                if (started.current) return;
+                started.current = true;
+                track('form_start', { form: 'contact' });
+              }}
+              noValidate
+            >
               {/* Honeypot: hidden from people and assistive tech, irresistible to bots. */}
               <div className={styles.trap} aria-hidden="true">
                 <label htmlFor={`${id}-fax`}>Fax</label>
@@ -216,6 +229,7 @@ export function Contact() {
                     className={styles.input}
                     id={`${id}-name`}
                     name="name"
+                    type="text"
                     autoComplete="name"
                     required
                     maxLength={LIMITS.name}
@@ -245,6 +259,7 @@ export function Contact() {
                     className={styles.input}
                     id={`${id}-company`}
                     name="company"
+                    type="text"
                     autoComplete="organization"
                     maxLength={LIMITS.company}
                   />
@@ -254,11 +269,14 @@ export function Contact() {
                     className={styles.input}
                     id={`${id}-website`}
                     name="website"
+                    // type="text", not "url": visitors type "yourstore.com" without https://.
+                    type="text"
                     inputMode="url"
                     autoComplete="url"
                     placeholder="yourstore.com"
                     maxLength={LIMITS.website}
                     aria-invalid={Boolean(errors.website)}
+                    aria-describedby={errors.website ? `${id}-website-error` : undefined}
                   />
                 </Field>
               </div>
@@ -361,7 +379,6 @@ export function Contact() {
           )}
         </div>
       </Section>
-      <Footer />
     </>
   );
 }

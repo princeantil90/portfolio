@@ -3,6 +3,7 @@ import { getSite } from '~/lib/cms.server';
 
 import { DedicatedPage, pageData, pageMeta } from '~/routes/home/dedicated-page';
 import { AiSolutions, FinalCta } from '~/routes/home/sections';
+import { AiReadiness } from './quiz';
 
 export async function loader({ context }) {
   const site = await getSite(context.cloudflare.env);
@@ -16,5 +17,5 @@ export function headers() {
 }
 
 export default function Page() {
-  return <DedicatedPage items={[[AiSolutions], [FinalCta]]} />;
+  return <DedicatedPage items={[[AiSolutions], [AiReadiness], [FinalCta]]} />;
 }

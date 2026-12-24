@@ -9,7 +9,7 @@ export function MobileCta({ site }) {
   const { pathname } = useLocation();
   const [visible, setVisible] = useState(false);
   const whatsapp = site?.identity?.whatsapp;
-  const hidden = pathname === '/contact' || pathname === '/ai-readiness';
+  const hidden = pathname === '/contact';
 
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > 480);
@@ -28,7 +28,7 @@ export function MobileCta({ site }) {
         data-track="cta_mobile_bar"
         tabIndex={visible ? 0 : -1}
       >
-        Let&apos;s talk shop
+        Let&apos;s talk
       </Button>
       {whatsapp && (
         <a

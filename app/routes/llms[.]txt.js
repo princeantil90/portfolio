@@ -37,7 +37,7 @@ export async function loader({ request, context }) {
     '',
     '## Contact',
     `- [Start a project](${origin}/contact)`,
-    `- [AI readiness check](${origin}/ai-readiness)`,
+    `- [AI readiness check](${origin}/ai#readiness)`,
     site.company?.url ? `- Company: [${site.company.name}](${site.company.url})` : '',
   ]
     .filter(line => line !== null)

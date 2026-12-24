@@ -15,6 +15,7 @@ import { useEffect } from 'react';
 import { ThemeProvider, themeStyles } from '~/components/theme-provider';
 import { fontPreloads } from '~/components/theme-provider/theme-provider';
 import { Error as ErrorLayout } from '~/layouts/error';
+import { Footer } from '~/components/footer';
 import { VisuallyHidden } from '~/components/visually-hidden';
 import { Navbar } from '~/layouts/navbar';
 import { Progress } from '~/components/progress';
@@ -22,6 +23,7 @@ import { Analytics, captureAttribution } from '~/components/analytics';
 import { MobileCta } from '~/components/mobile-cta';
 import { getSite } from '~/lib/cms.server';
 import { pickLayout } from '~/lib/layout';
+import { earlyMenuScript } from '~/layouts/navbar/early-menu';
 import { useNonce } from '~/lib/nonce';
 import { readTheme } from '~/lib/theme.server';
 import { ScrollTop } from '~/components/scroll-top';
@@ -100,6 +102,9 @@ export function Layout({ children }) {
         {site?.seo?.googleVerification && (
           <meta name="google-site-verification" content={site.seo.googleVerification} />
         )}
+        {site?.seo?.metaVerification && (
+          <meta name="facebook-domain-verification" content={site.seo.metaVerification} />
+        )}
         {site?.seo?.bingVerification && (
           <meta name="msvalidate.01" content={site.seo.bingVerification} />
         )}
@@ -109,6 +114,7 @@ export function Layout({ children }) {
         <Links nonce={nonce} />
       </head>
       <body data-theme={theme}>
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: earlyMenuScript }} />
         {children}
         <ScrollRestoration nonce={nonce} />
         <Scripts nonce={nonce} />
@@ -147,6 +153,8 @@ export default function App() {
       >
         <Outlet />
       </main>
+      {/* Outside <main> so it is the page's contentinfo landmark. */}
+      <Footer site={site} />
       <MobileCta site={site} />
       <ScrollTop />
       <Analytics tracking={site.tracking} consentRequired={consentRequired} />
@@ -161,7 +169,10 @@ export function ErrorBoundary() {
 
   return (
     <ThemeProvider theme={rootData?.theme ?? 'system'}>
-      <ErrorLayout error={error} site={rootData?.site} />
+      <main id="main-content" tabIndex={-1}>
+        <ErrorLayout error={error} site={rootData?.site} />
+      </main>
+      <Footer site={rootData?.site} />
     </ThemeProvider>
   );
 }

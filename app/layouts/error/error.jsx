@@ -1,6 +1,5 @@
 import { isRouteErrorResponse, useRouteError, useRouteLoaderData } from 'react-router';
 import { Button } from '~/components/button';
-import { Footer } from '~/components/footer';
 import { Heading } from '~/components/heading';
 import { Icon } from '~/components/icon';
 import { Text } from '~/components/text';
@@ -66,13 +65,12 @@ export function Error({ error, site }) {
             <a href="/insights">
               <Icon icon="chat" size={18} /> Insights
             </a>
-            <a href="/ai-readiness">
+            <a href="/ai#readiness">
               <Icon icon="chart" size={18} /> AI readiness check
             </a>
           </nav>
         )}
       </section>
-      <Footer site={site} />
     </>
   );
 }

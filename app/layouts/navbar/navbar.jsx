@@ -7,6 +7,7 @@ import { Transition } from '~/components/transition';
 import { VisuallyHidden } from '~/components/visually-hidden';
 import { useScrollToHash } from '~/hooks';
 import { cssProps, msToNum, numToMs } from '~/utils/style';
+import { takeEarlyMenu } from './early-menu';
 import { NavToggle } from './nav-toggle';
 import { ThemeToggle } from './theme-toggle';
 import { socialIcon } from './nav-data';
@@ -72,6 +73,11 @@ export const Navbar = ({ site }) => {
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname]);
+
+  // Open it if the visitor tapped the button before React was ready (after the reset above).
+  useEffect(() => {
+    if (takeEarlyMenu()) setMenuOpen(true);
+  }, []);
 
   const getCurrent = (url = '') => {
     const value =
@@ -142,7 +148,7 @@ export const Navbar = ({ site }) => {
             className={styles.cta}
             data-track="cta_nav"
           >
-            <span className={styles.ctaLabel}>Let&apos;s talk shop</span>
+            <span className={styles.ctaLabel}>Let&apos;s talk</span>
             <span className={styles.ctaIcon} aria-hidden>
               <svg viewBox="0 0 24 24">
                 <path
@@ -197,7 +203,7 @@ export const Navbar = ({ site }) => {
                 className={styles.mobileCta}
                 data-track="cta_mobile_menu"
               >
-                Let&apos;s talk shop
+                Let&apos;s talk
               </Button>
               <div className={styles.socials}>
                 {(site?.social ?? []).map(({ label, url }) => (

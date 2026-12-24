@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 import { VisuallyHidden } from '~/components/visually-hidden';
+import { srcSetOf } from '~/lib/image';
 import { plainTitle, RichTitle } from '~/lib/rich-text';
-import { HeroReel, HeroStats, splitUsps } from './hero-usps';
+import { HeroReel, HeroStats, MotionToggle, splitUsps } from './hero-usps';
 import styles from './hero.module.css';
 
 const PLATFORMS = [
@@ -53,15 +54,15 @@ function Resume({ href, place }) {
 }
 
 /** Rotates through a few client storefronts; holds still for people who prefer less motion. */
-function LatestProject({ clients }) {
+function LatestProject({ clients, paused = false }) {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
-    if (clients.length < 2) return;
+    if (clients.length < 2 || paused) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = setInterval(() => setIndex(i => (i + 1) % clients.length), 3200);
     return () => clearInterval(id);
-  }, [clients.length]);
+  }, [clients.length, paused]);
 
   if (!clients.length) return null;
   const current = clients[index];
@@ -78,6 +79,10 @@ function LatestProject({ clients }) {
           <img
             key={client.name}
             src={client.screenshot.srcset?.[0]?.url ?? client.screenshot.url}
+            srcSet={srcSetOf(client.screenshot)}
+            // The square card crops a 16:10 shot with object-fit: cover, so the image is drawn
+            // 1.6× wider than the card (210px, 260px on tablets and phones).
+            sizes="(max-width: 1040px) 416px, 336px"
             alt=""
             width="420"
             height="263"
@@ -106,13 +111,21 @@ export function Hero({ id, site }) {
   const surname = rest.join(' ') || first;
   const titleId = `${id}-title`;
   const usps = splitUsps(hero.story);
+  const [paused, setPaused] = useState(false);
+  const togglePause = () => setPaused(p => !p);
   const showcase = [...clients]
     .filter(client => client.screenshot)
     .sort((a, b) => Number(b.featured) - Number(a.featured))
     .slice(0, 3);
 
   return (
-    <section className={styles.hero} id={id} aria-labelledby={titleId} tabIndex={-1}>
+    <section
+      className={styles.hero}
+      id={id}
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      data-paused={paused || undefined}
+    >
       <span className={styles.ghost} aria-hidden>
         {surname}
       </span>
@@ -174,9 +187,12 @@ export function Hero({ id, site }) {
 
       <div className={styles.name}>
         {usps.reel.length ? (
-          <HeroReel items={usps.reel} />
+          <HeroReel items={usps.reel} paused={paused} onTogglePause={togglePause} />
         ) : (
-          hero.eyebrow && <p className={styles.proof}>{hero.eyebrow}</p>
+          <>
+            <MotionToggle paused={paused} onToggle={togglePause} />
+            {hero.eyebrow && <p className={styles.proof}>{hero.eyebrow}</p>}
+          </>
         )}
         <h1 id={titleId} className={styles.title}>
           <span className={styles.giant} data-giant aria-hidden>
@@ -192,7 +208,7 @@ export function Hero({ id, site }) {
         </h1>
       </div>
 
-      <LatestProject clients={showcase} />
+      <LatestProject clients={showcase} paused={paused} />
 
       {identity.resumeUrl && <Resume href={identity.resumeUrl} place="card" />}
 
@@ -205,7 +221,7 @@ export function Hero({ id, site }) {
         <span className={styles.live} aria-hidden />
         <img src="/portrait/mono-face-160.webp" alt="" width="74" height="74" />
         <span className={styles.talkText}>
-          <small>{identity.availability || "Let's talk shop"}</small>
+          <small>{identity.availability || "Let's talk"}</small>
           <span>
             <strong>{name}</strong>
             <em>{identity.role}</em>
@@ -219,29 +235,41 @@ export function Hero({ id, site }) {
   );
 }
 
-/** Platforms ticker under the banner. The list is read once; the moving copy is hidden from screen readers. */
-export function Ticker() {
+/**
+ * Two marquee rows: the headline platforms plus every skill from the CMS, each shown once.
+ * Skill groups alternate between the rows so both mix commerce, code and AI.
+ */
+export function tickerRows(skills = []) {
+  const seen = new Set();
+  const unique = items =>
+    items.filter(item => {
+      const key = item.toLowerCase();
+      return seen.has(key) ? false : seen.add(key);
+    });
+  const groups = parity => skills.filter((_, i) => i % 2 === parity).flatMap(group => group.items);
+  return [unique([...PLATFORMS, ...groups(1)]), unique(groups(0))].filter(row => row.length);
+}
+
+/** Skills ticker under the banner. The list is read once; the moving copy is hidden from screen readers. */
+export function Ticker({ site }) {
   return (
     <div className={styles.ticker}>
-      <VisuallyHidden as="h2">Platforms I build on</VisuallyHidden>
-      <div className={styles.track}>
-        <ul>
-          {PLATFORMS.map(item => (
-            <li key={item}>
-              {item}
-              <span aria-hidden>✳</span>
-            </li>
+      <VisuallyHidden as="h2">Platforms and skills I work with</VisuallyHidden>
+      {tickerRows(site.skills).map((items, row) => (
+        // The duration follows the number of skills, so the rows keep the same calm speed.
+        <div key={row} className={styles.track} data-row={row} style={{ '--tick': `${items.length * 4.5}s` }}>
+          {[false, true].map(copy => (
+            <ul key={String(copy)} aria-hidden={copy || undefined}>
+              {items.map(item => (
+                <li key={item}>
+                  {item}
+                  <span aria-hidden>✳</span>
+                </li>
+              ))}
+            </ul>
           ))}
-        </ul>
-        <ul aria-hidden>
-          {PLATFORMS.map(item => (
-            <li key={item}>
-              {item}
-              <span>✳</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+        </div>
+      ))}
     </div>
   );
 }

@@ -4,7 +4,7 @@
  */
 import { syncAll } from '~/lib/cms.server';
 import { flushPendingLeads } from '~/lib/leads.server';
-import { clientIp, rateLimit, verify } from '~/lib/security.server';
+import { clientIp, hash, rateLimit, verify } from '~/lib/security.server';
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -18,11 +18,14 @@ export async function action({ request, context }) {
   if (!env.PA_SHARED_SECRET || !env.CONTENT) return json({ ok: false }, 503);
 
   const { allowed } = await rateLimit(env.CONTENT, {
-    key: `revalidate:${clientIp(request)}`,
+    key: `revalidate:${await hash(`${clientIp(request)}:${env.PA_SHARED_SECRET}`)}`,
     limit: 30,
     windowSeconds: 300,
   });
-  if (!allowed) return json({ ok: false }, 429);
+  if (!allowed) {
+    console.warn('[revalidate] rejected: rate limit');
+    return json({ ok: false }, 429);
+  }
 
   const body = await request.text();
   if (body.length > 10_000) return json({ ok: false }, 413);
@@ -32,7 +35,11 @@ export async function action({ request, context }) {
     body,
     request.headers.get('X-PA-Signature')
   );
-  if (!valid) return json({ ok: false }, 401);
+  if (!valid) {
+    // Logged so forged webhook attempts show in the host's runtime logs.
+    console.warn('[revalidate] rejected: bad signature');
+    return json({ ok: false }, 401);
+  }
 
   const work = (async () => {
     try {

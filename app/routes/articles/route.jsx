@@ -1,6 +1,5 @@
 import { data, Link as RouterLink, redirect, useLoaderData } from 'react-router';
 import { Button } from '~/components/button';
-import { Footer } from '~/components/footer';
 import { Heading } from '~/components/heading';
 import { Icon } from '~/components/icon';
 import { PostCard } from '~/components/post-card';
@@ -8,6 +7,7 @@ import { Reveal } from '~/components/reveal';
 import { Section } from '~/components/section';
 import { Text } from '~/components/text';
 import { getPosts, getSite } from '~/lib/cms.server';
+import { LinkedInPosts } from '~/routes/home/sections';
 import { RichTitle, plainTitle } from '~/lib/rich-text';
 import { absoluteUrl, breadcrumbSchema, buildMeta, graph, serializeJsonLd, siteFromMatches } from '~/lib/seo';
 import styles from './articles.module.css';
@@ -42,6 +42,15 @@ export async function loader({ request, context }) {
     path,
     title: site.sections.blogTitle,
     intro: site.sections.blogIntro,
+    // LinkedIn notes close the first page of the full listing.
+    linkedin:
+      result.page === 1 && !result.category
+        ? {
+            linkedinPosts: site.linkedinPosts,
+            social: site.social,
+            sections: { linkedinTitle: site.sections.linkedinTitle, linkedinIntro: site.sections.linkedinIntro },
+          }
+        : null,
     jsonLd: graph(
       {
         '@type': 'Blog',
@@ -76,7 +85,7 @@ export const meta = ({ data: loaderData, matches }) => {
 };
 
 export default function Articles() {
-  const { posts, page, totalPages, allTotal, categories, category, title, intro, jsonLd } = useLoaderData();
+  const { posts, page, totalPages, allTotal, categories, category, title, intro, linkedin, jsonLd } = useLoaderData();
   const showFeatured = page === 1 && !category && posts.length > 0;
   const featured = showFeatured ? (posts.find(post => post.featured) ?? posts[0]) : null;
   const rest = featured ? posts.filter(post => post !== featured) : posts;
@@ -197,7 +206,7 @@ export default function Articles() {
           </Button>
         </Reveal>
       </Section>
-      <Footer />
+      {linkedin && <LinkedInPosts site={linkedin} tone="raised" />}
     </>
   );
 }
