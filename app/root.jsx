@@ -23,6 +23,7 @@ import { Analytics, captureAttribution } from '~/components/analytics';
 import { MobileCta } from '~/components/mobile-cta';
 import { getSite } from '~/lib/cms.server';
 import { pickLayout } from '~/lib/layout';
+import { earlyMenuScript } from '~/layouts/navbar/early-menu';
 import { useNonce } from '~/lib/nonce';
 import { readTheme } from '~/lib/theme.server';
 import { ScrollTop } from '~/components/scroll-top';
@@ -113,6 +114,7 @@ export function Layout({ children }) {
         <Links nonce={nonce} />
       </head>
       <body data-theme={theme}>
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: earlyMenuScript }} />
         {children}
         <ScrollRestoration nonce={nonce} />
         <Scripts nonce={nonce} />

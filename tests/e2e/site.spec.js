@@ -95,6 +95,27 @@ test('mobile menu opens, traps focus and closes with Escape', async ({
   await expect(toggle).toBeFocused();
 });
 
+test('@regression a menu tap before the page is interactive still opens the menu', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'mobile only');
+  // Hold the scripts back, as a slow phone or connection would.
+  let release;
+  const held = new Promise(resolve => (release = resolve));
+  await page.route(/\/assets\/.*\.js$/, async route => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  const toggle = page.getByRole('button', { name: 'Menu', exact: true });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  release();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('navigation', { name: 'Mobile' })).toBeVisible();
+  // From here on it is a normal toggle.
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('client showcase links open the live stores safely', async ({ page }) => {
   await page.goto('/work');
   const links = page.locator('#clients a[target="_blank"]');
