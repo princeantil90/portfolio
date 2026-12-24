@@ -10,7 +10,7 @@ import {
   seedToSite,
 } from '~/lib/seed-adapter';
 import { buildMeta, serializeJsonLd } from '~/lib/seo';
-import { pickResult, scoreQuiz } from '~/routes/ai-readiness/quiz';
+import { pickResult, scoreQuiz } from '~/routes/ai/quiz';
 
 describe('serializeJsonLd', () => {
   it('cannot break out of the <script> tag', () => {

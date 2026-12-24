@@ -1,26 +1,68 @@
 /* ------------------------------------------------------------------ Layout */
 
-.section {
-  padding-block: clamp(80px, 10vw, 160px);
-  scroll-margin-top: 72px;
-}
-
-.header {
+.header,
+.headerMain,
+.headerAside {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--spaceL);
+  gap: var(--spaceM);
+}
+
+.header {
   max-width: 760px;
-  margin-bottom: var(--space3XL);
+  margin-bottom: var(--space2XL);
 
   &[data-align='center'] {
     align-items: center;
     text-align: center;
     margin-inline: auto;
+
+    & > .headerMain {
+      align-items: center;
+    }
+
+    & > .intro {
+      max-width: none;
+      text-wrap: balance;
+    }
+
+    /* Content below is a single left-aligned column on small screens, so the title follows it. */
+    @media (--mediaTablet) {
+      align-items: flex-start;
+      text-align: start;
+      margin-inline: 0;
+
+      & > .headerMain {
+        align-items: flex-start;
+      }
+    }
+  }
+
+  /* Title on the left, supporting copy and link on the right, starting level with the title. */
+  &[data-split] {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: var(--spaceM) var(--space4XL);
+    max-width: none;
+
+    @media (--mediaTablet) {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 760px;
+    }
+
+    & > .headerAside {
+      padding-top: 40px;
+
+      @media (--mediaTablet) {
+        padding-top: 0;
+      }
+    }
   }
 
   @media (--mediaMobile) {
-    margin-bottom: var(--space2XL);
+    margin-bottom: var(--spaceXL);
   }
 }
 
@@ -159,7 +201,7 @@
 
   &[data-accent] {
     background: var(--gradient);
-    color: #fff;
+    color: var(--onAccent);
     border: 0;
     box-shadow: var(--shadowGlow);
   }
@@ -346,17 +388,26 @@
 .featuredList {
   display: flex;
   flex-direction: column;
-  gap: clamp(80px, 9vw, 140px);
+  gap: clamp(40px, 4vw, 64px);
 }
 
 .moreGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--spaceL);
-  margin-top: clamp(64px, 8vw, 120px);
+  margin-top: clamp(32px, 3.6vw, 56px);
 
   @media (--mediaLaptop) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Three cards stay on one row, then stack: never two and a leftover. */
+  &[data-row] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    @media (--mediaTablet) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   @media (--mediaMobile) {
@@ -502,21 +553,6 @@
   aspect-ratio: 4 / 5;
 }
 
-.avatarFallback {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 5;
-  border-radius: var(--radiusXL);
-  border: 1px solid var(--border);
-  background: radial-gradient(70% 60% at 30% 20%, var(--glow), transparent 70%),
-    radial-gradient(60% 50% at 80% 90%, var(--glow), transparent 70%),
-    var(--backgroundLight);
-}
-
-.avatarMark {
-  --size: clamp(120px, 40%, 220px);
-}
-
 .aboutCard {
   position: absolute;
   left: var(--spaceL);
@@ -543,7 +579,8 @@
   align-items: center;
   gap: 6px;
   font-size: var(--fontSizeBodyXS);
-  color: var(--textLight);
+  /* Full-strength text: the card floats over a photo. */
+  color: var(--textBody);
 }
 
 .aboutBody .header {
@@ -579,7 +616,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: var(--spaceL) var(--space2XL);
-  margin-top: var(--space4XL);
+  margin-top: var(--space3XL);
   padding-top: var(--space2XL);
   border-top: 1px solid var(--border);
 }
@@ -614,7 +651,7 @@
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: var(--space4XL);
-  margin-top: var(--space4XL);
+  margin-top: var(--space3XL);
 
   @media (--mediaTablet) {
     grid-template-columns: minmax(0, 1fr);
@@ -635,31 +672,61 @@
   gap: var(--space2XL);
   padding: 0 0 0 var(--spaceXL);
   list-style: none;
+  view-timeline: --resume block;
+  /* Progress is a line 60% down the screen, as on the homepage road. */
+  view-timeline-inset: 59% 40%;
 
-  &::before {
+  &::before,
+  &::after {
     content: '';
     position: absolute;
-    left: 5px;
+    left: 4px;
     top: 8px;
     bottom: 8px;
-    width: 1px;
-    background: linear-gradient(var(--accent), var(--border));
+    width: 3px;
+    border-radius: 3px;
+    background: var(--border);
+  }
+
+  &::after {
+    background: var(--rainbowVertical);
+    transform-origin: top;
   }
 }
 
 .timelineItem {
+  --stop: var(--rainbow1);
+
   position: relative;
+
+  &:nth-child(5n + 2) {
+    --stop: var(--rainbow2);
+  }
+
+  &:nth-child(5n + 3) {
+    --stop: var(--rainbow3);
+  }
+
+  &:nth-child(5n + 4) {
+    --stop: var(--rainbow4);
+  }
+
+  &:nth-child(5n + 5) {
+    --stop: var(--rainbow5);
+  }
 }
 
 .timelineDot {
   position: absolute;
-  left: calc(var(--spaceXL) * -1);
-  top: 6px;
-  width: 11px;
-  height: 11px;
+  z-index: 1;
+  left: calc(var(--spaceXL) * -1 - 2px);
+  top: 4px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
-  background: var(--background);
-  border: 2px solid var(--accent);
+  background: var(--stop);
+  border: 3px solid var(--background);
+  box-shadow: 0 0 0 2px var(--stop);
 }
 
 .timelineDates {
@@ -676,7 +743,7 @@
 .tag {
   padding: 2px 8px;
   border-radius: 999px;
-  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  background: color-mix(in oklab, var(--stop, var(--accent)) 16%, transparent);
   color: var(--accentText);
 }
 
@@ -726,26 +793,48 @@
 .cert {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 4px var(--spaceM);
-  align-items: baseline;
+  gap: 6px var(--spaceM);
+  align-items: center;
   padding: var(--spaceM);
   border: 1px solid var(--border);
   border-radius: var(--radiusM);
   background: color-mix(in oklab, var(--backgroundLight) 40%, transparent);
+
+  & > .issuerMark {
+    grid-row: span 2;
+  }
 }
 
 .certIssuer {
-  grid-row: span 2;
-  min-width: 92px;
-  padding: 4px 8px;
-  border-radius: var(--radiusS);
-  font-size: 11px;
+  margin-inline-end: var(--spaceS);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
   font-weight: var(--fontWeightMedium);
-  letter-spacing: 0.04em;
-  text-align: center;
-  text-transform: uppercase;
   color: var(--textTitle);
-  background: var(--surfaceStrong);
+  background: color-mix(in oklab, var(--brand) 18%, transparent);
+}
+
+/* Issuer colours, shared by the logo tiles and the name badges. */
+.issuerMark,
+.certIssuer {
+  --brand: #6d28d9;
+
+  &[data-brand='adobe'] {
+    --brand: #eb1000;
+  }
+
+  &[data-brand='magento'] {
+    --brand: #d9531e;
+  }
+
+  &[data-brand='bigcommerce'] {
+    --brand: #3c64f4;
+  }
+
+  &[data-brand='shopify'] {
+    --brand: #4f7f35;
+  }
 }
 
 .certTitle {
@@ -919,7 +1008,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--spaceL);
-  padding: clamp(48px, 8vw, 120px) clamp(24px, 6vw, 96px);
+  padding: clamp(40px, 5vw, 80px) clamp(24px, 6vw, 96px);
   border-radius: var(--radiusXL);
   border: 1px solid var(--borderStrong);
   overflow: hidden;
@@ -1363,7 +1452,7 @@
 
 .certGroups {
   display: grid;
-  gap: clamp(40px, 5vw, 72px);
+  gap: var(--space2XL);
 }
 
 .certGroupTitle {
@@ -1378,20 +1467,19 @@
 }
 
 .issuerMark {
+  flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border-radius: var(--radiusM);
-  background: var(--surfaceStrong);
-  font-size: 14px;
-  font-weight: var(--fontWeightBold);
-  color: var(--textTitle);
-  box-shadow: var(--shadowGlow);
+  background: var(--brand);
+  color: #fff;
+  --iconFill: #fff;
 
   & svg {
-    width: 20px;
-    height: 20px;
+    width: 26px;
+    height: 26px;
   }
 }
 
@@ -1420,9 +1508,8 @@
 
 .certCard {
   display: flex;
-  flex-direction: column;
-  gap: var(--spaceS);
-  min-height: 132px;
+  align-items: flex-start;
+  gap: var(--spaceM);
   padding: var(--spaceL);
   border: 1px solid var(--border);
   border-radius: var(--radiusL);
@@ -1439,8 +1526,15 @@
 
   & .cardLink {
     margin-inline-start: 0;
-    margin-top: auto;
   }
+}
+
+.certCardBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spaceS);
+  min-width: 0;
 }
 
 .certCardTitle {
@@ -1510,8 +1604,8 @@
 }
 
 .filterCount {
-  font-family: var(--monoFontStack);
   font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
   opacity: 0.75;
 }
 
@@ -1533,12 +1627,10 @@
 
 .industriesTitle {
   margin: 0;
-  font-family: var(--monoFontStack);
-  font-size: var(--fontSizeBodyS);
-  font-weight: var(--fontWeightRegular, 400);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--textLight);
+  font-size: var(--fontSizeH5);
+  font-weight: var(--fontWeightMedium);
+  letter-spacing: -0.02em;
+  color: var(--textTitle);
 }
 
 .industryList {
@@ -1562,15 +1654,11 @@
 
 .promises {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--spaceL);
   margin: 0;
   padding: 0;
   list-style: none;
-
-  @media (--mediaLaptop) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 
   @media (--mediaMobile) {
     grid-template-columns: minmax(0, 1fr);
@@ -1587,11 +1675,85 @@
 }
 
 .promiseIcon {
+  --tile: var(--rainbow1);
+
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: color-mix(in oklab, var(--accentText) 14%, transparent);
-  color: var(--accentText);
+  background: color-mix(in oklab, var(--tile) 16%, transparent);
+
+  &[data-hue='2'] {
+    --tile: var(--rainbow2);
+  }
+
+  &[data-hue='3'] {
+    --tile: var(--rainbow3);
+  }
+
+  &[data-hue='4'] {
+    --tile: var(--rainbow4);
+  }
+
+  &[data-hue='5'] {
+    --tile: var(--rainbow5);
+  }
+}
+
+/* ---------------------------------------------------------------- Scroll motion */
+
+/* The résumé line fills as you scroll, jobs slide in beside it, and issuer logos turn from grey to
+   their own colour. Without scroll timelines, or with reduced motion, everything is simply finished. */
+@supports (animation-timeline: view()) {
+  @media (--mediaUseMotion) {
+    .timeline::after {
+      animation: resume-line linear both;
+      animation-timeline: --resume;
+    }
+
+    .timelineItem {
+      animation: resume-job linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    .timelineDot {
+      animation: resume-dot linear both;
+      animation-timeline: view(block 59% 40%);
+    }
+
+    .issuerMark {
+      animation: badge-colour linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 38%;
+    }
+  }
+}
+
+@keyframes resume-line {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes resume-job {
+  from {
+    transform: translate3d(40px, 24px, 0);
+  }
+}
+
+@keyframes resume-dot {
+  from {
+    background: var(--background);
+    box-shadow: 0 0 0 2px var(--textLight);
+    scale: 0.7;
+  }
+}
+
+@keyframes badge-colour {
+  from {
+    filter: grayscale(1);
+    transform: rotate(-14deg) scale(0.8);
+  }
 }

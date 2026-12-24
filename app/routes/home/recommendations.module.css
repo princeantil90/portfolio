@@ -4,8 +4,28 @@
   gap: var(--spaceL);
 }
 
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spaceL) var(--space2XL);
+  margin-bottom: var(--spaceM);
+
+  /* The row sets the space below the title here. */
+  & > :first-child:not(:only-child) {
+    margin-bottom: 0;
+  }
+
+  @media (--mediaMobile) {
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: 0;
+  }
+}
+
 .controls {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: flex-end;
   gap: var(--spaceS);
@@ -13,7 +33,8 @@
 
 .count {
   margin: 0 var(--spaceS) 0 0;
-  font-family: var(--monoFontStack);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   font-size: var(--fontSizeBodyS);
   color: var(--textLight);
 }
@@ -157,7 +178,7 @@
   height: 44px;
   border-radius: 50%;
   background: var(--gradient);
-  color: #fff;
+  color: var(--onAccent);
   font-weight: var(--fontWeightMedium);
   font-size: var(--fontSizeBodyS);
   letter-spacing: 0.02em;

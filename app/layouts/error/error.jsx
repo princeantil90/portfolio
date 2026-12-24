@@ -65,7 +65,7 @@ export function Error({ error, site }) {
             <a href="/insights">
               <Icon icon="chat" size={18} /> Insights
             </a>
-            <a href="/ai-readiness">
+            <a href="/ai#readiness">
               <Icon icon="chart" size={18} /> AI readiness check
             </a>
           </nav>

@@ -39,7 +39,7 @@ const JOURNEYS = [
   [0.4, ['/', '/work', '/projects/nikarch-architecture-studio']],
   [0.3, ['/insights/agentic-ai-ecommerce-where-it-pays-off', '/insights']],
   [0.2, ['/services', '/about']],
-  [0.1, ['/ai-readiness', '/contact']],
+  [0.1, ['/ai', '/contact']],
 ];
 
 function pick() {

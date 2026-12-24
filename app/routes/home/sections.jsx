@@ -5,7 +5,6 @@ import { Heading } from '~/components/heading';
 import { Icon } from '~/components/icon';
 import { PostCard } from '~/components/post-card';
 import { Image } from '~/components/image';
-import { Monogram } from '~/components/monogram';
 import { Reveal } from '~/components/reveal';
 import { Section } from '~/components/section';
 import { Text } from '~/components/text';
@@ -19,6 +18,10 @@ import { FeaturedProject } from './featured-project';
 import { RecommendationCarousel } from './recommendations';
 import styles from './sections.module.css';
 
+/**
+ * Section title. When there is supporting copy, it sits in a second column beside the title on
+ * wide screens (title left, intro and link right) and stacks under it on small ones.
+ */
 export function SectionHeader({
   id,
   eyebrow,
@@ -26,25 +29,40 @@ export function SectionHeader({
   intro,
   align = 'start',
   headingLevel = 2,
+  split = true,
+  more,
   children,
 }) {
-  return (
-    <Reveal className={styles.header} data-align={align}>
-      {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
-      <Heading
-        level={2}
-        as={headingLevel === 1 ? 'h1' : 'h2'}
-        id={id}
-        className={styles.title}
-      >
-        <RichTitle text={title} />
-      </Heading>
+  const aside = (
+    <>
       {intro && (
         <Text as="p" size="l" className={styles.intro}>
           {intro}
         </Text>
       )}
       {children}
+      {more?.href && (
+        <Button secondary href={more.href} iconEnd="arrow-right" iconHoverShift>
+          {more.label}
+        </Button>
+      )}
+    </>
+  );
+  const isSplit = split && align === 'start' && Boolean(intro || children || more?.href);
+  return (
+    <Reveal className={styles.header} data-align={align} data-split={isSplit || undefined}>
+      <div className={styles.headerMain}>
+        {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
+        <Heading
+          level={2}
+          as={headingLevel === 1 ? 'h1' : 'h2'}
+          id={id}
+          className={styles.title}
+        >
+          <RichTitle text={title} />
+        </Heading>
+      </div>
+      {isSplit ? <div className={styles.headerAside}>{aside}</div> : aside}
     </Reveal>
   );
 }
@@ -74,7 +92,6 @@ export function Services({ site, tone, limit, more, headingLevel }) {
       tone={tone}
       data-lead={headingLevel === 1 || undefined}
       id="services"
-      className={styles.section}
       aria-labelledby="services-title"
     >
       <SectionHeader
@@ -143,7 +160,6 @@ export function AiSolutions({ site, tone, limit, more, headingLevel }) {
       id="ai"
       tone={tone}
       data-lead={headingLevel === 1 || undefined}
-      className={styles.section}
       aria-labelledby="ai-title"
     >
       <SectionHeader
@@ -154,7 +170,7 @@ export function AiSolutions({ site, tone, limit, more, headingLevel }) {
         intro={site.sections.aiIntro}
       >
         <div className={styles.headerActions}>
-          <Button href="/ai-readiness" icon="sparkle" data-track="cta_ai_quiz">
+          <Button href="#readiness" icon="sparkle" data-track="cta_ai_quiz">
             Take the 60-second AI readiness check
           </Button>
           <Button
@@ -220,7 +236,7 @@ export function AiSolutions({ site, tone, limit, more, headingLevel }) {
 
 /* ---------------------------------------------------------------- Work */
 
-export function Work({ site, tone, more, headingLevel, filters = false }) {
+export function Work({ site, tone, more, moreLimit, headingLevel, filters = false }) {
   // As the page lead (title is the h1), inner headings move up a level so none is skipped.
   const Sub = headingLevel === 1 ? 'h2' : 'h3';
   const all = site.projects ?? [];
@@ -231,7 +247,7 @@ export function Work({ site, tone, more, headingLevel, filters = false }) {
   const industries = industriesOf(site);
   const featured = projects.filter(p => p.featured);
   const lead = featured.length ? featured : projects.slice(0, 3);
-  const rest = projects.filter(p => !lead.includes(p));
+  const rest = projects.filter(p => !lead.includes(p)).slice(0, moreLimit);
 
   return (
     <Section
@@ -239,7 +255,6 @@ export function Work({ site, tone, more, headingLevel, filters = false }) {
       tone={tone}
       data-lead={headingLevel === 1 || undefined}
       id="work"
-      className={styles.section}
       aria-labelledby="work-title"
     >
       <SectionHeader
@@ -248,6 +263,7 @@ export function Work({ site, tone, more, headingLevel, filters = false }) {
         eyebrow="Case studies"
         title={site.sections.projectsTitle}
         intro={site.sections.projectsIntro}
+        more={more}
       />
       {options.length > 2 && (
         <div className={styles.filters}>
@@ -283,7 +299,7 @@ export function Work({ site, tone, more, headingLevel, filters = false }) {
         ))}
       </div>
       {rest.length > 0 && (
-        <div className={styles.moreGrid}>
+        <div className={styles.moreGrid} data-row={rest.length === 3 || undefined}>
           {rest.map((project, index) => (
             <Reveal key={project.slug} delay={(index % 3) * 4}>
               <RouterLink
@@ -315,7 +331,6 @@ export function Work({ site, tone, more, headingLevel, filters = false }) {
           </ul>
         </div>
       )}
-      <More more={more} />
     </Section>
   );
 }
@@ -329,29 +344,35 @@ export function Promises({ site, tone }) {
       as="section"
       tone={tone}
       id="why"
-      className={styles.section}
       aria-labelledby="why-title"
     >
-      <SectionHeader
-        id="why-title"
-        eyebrow="Why work with me"
-        title={site.sections.promisesTitle || 'Why work with me'}
-      />
-      <ul className={styles.promises}>
-        {site.promises.map((promise, index) => (
-          <Reveal as="li" key={promise.title} className={styles.promise} delay={index * 3}>
-            <span className={styles.promiseIcon} aria-hidden>
-              <Icon icon="check" size={20} />
-            </span>
-            <Heading level={5} as="h3" className={styles.processTitle}>
-              {promise.title}
-            </Heading>
-            <Text as="p" size="s" className={styles.cardText}>
-              {promise.body}
-            </Text>
-          </Reveal>
-        ))}
-      </ul>
+      <div className={styles.faqLayout}>
+        <SectionHeader
+          split={false}
+          id="why-title"
+          eyebrow="What you can count on"
+          title={site.sections.promisesTitle || 'Why work with me'}
+        >
+          <Button href="/contact" iconEnd="arrow-right" iconHoverShift data-track="cta_promises">
+            Start a project
+          </Button>
+        </SectionHeader>
+        <ul className={styles.promises}>
+          {site.promises.map((promise, index) => (
+            <Reveal as="li" key={promise.title} className={styles.promise} delay={index * 3}>
+              <span className={styles.promiseIcon} data-hue={(index % 5) + 1} aria-hidden>
+                <Icon icon="check" hue={(index % 5) + 1} size={20} />
+              </span>
+              <Heading level={5} as="h3" className={styles.processTitle}>
+                {promise.title}
+              </Heading>
+              <Text as="p" size="s" className={styles.cardText}>
+                {promise.body}
+              </Text>
+            </Reveal>
+          ))}
+        </ul>
+      </div>
     </Section>
   );
 }
@@ -365,7 +386,6 @@ export function Process({ site, tone }) {
       as="section"
       tone={tone}
       id="process"
-      className={styles.section}
       aria-labelledby="process-title"
     >
       <SectionHeader
@@ -399,11 +419,24 @@ export function Process({ site, tone }) {
 
 /* ---------------------------------------------------------------- About */
 
+/** Shown in the About card until a photo is set in WordPress. */
+const portraitOf = name => ({
+  url: '/portrait/about-625.webp',
+  width: 625,
+  height: 782,
+  alt: `${name} in a navy polo shirt, smiling and looking up`,
+  srcset: [420, 625].map(width => ({ url: `/portrait/about-${width}.webp`, width })),
+  placeholder: '/portrait/about-32.webp',
+});
+
 export function About({ site, tone, more, headingLevel }) {
   // As the page lead (title is the h1), inner headings move up a level so none is skipped.
   const Sub = headingLevel === 1 ? 'h2' : 'h3';
   const SubSub = headingLevel === 1 ? 'h3' : 'h4';
-  const avatar = imageProps(site.identity.avatar, '(max-width: 1040px) 90vw, 480px');
+  const avatar = imageProps(
+    site.identity.avatar || portraitOf(site.identity.name),
+    '(max-width: 560px) 90vw, 480px'
+  );
   const exp = site.experience ?? [];
   const certs = site.certifications ?? [];
 
@@ -413,18 +446,11 @@ export function About({ site, tone, more, headingLevel }) {
       tone={tone}
       data-lead={headingLevel === 1 || undefined}
       id="about"
-      className={styles.section}
       aria-labelledby="about-title"
     >
       <div className={styles.about}>
         <Reveal className={styles.aboutMedia}>
-          {avatar ? (
-            <Image className={styles.avatar} reveal cover {...avatar} />
-          ) : (
-            <div className={styles.avatarFallback} aria-hidden>
-              <Monogram className={styles.avatarMark} />
-            </div>
-          )}
+          <Image className={styles.avatar} reveal cover {...avatar} />
           <div className={styles.aboutCard}>
             <span className={styles.aboutCardName}>{site.identity.name}</span>
             <span className={styles.aboutCardMeta}>
@@ -465,14 +491,17 @@ export function About({ site, tone, more, headingLevel }) {
                 Download résumé
               </Button>
             )}
+            {more?.href && (
+              <Button secondary href={more.href} iconEnd="arrow-right" iconHoverShift>
+                {more.label}
+              </Button>
+            )}
           </Reveal>
         </div>
       </div>
 
       {/* On the homepage (with a link to /about) only the bio shows; the full page has the rest. */}
-      {more ? (
-        <More more={more} />
-      ) : (
+      {!more && (
         <>
           {site.skills?.length > 0 && (
             <div className={styles.skills}>
@@ -545,9 +574,7 @@ export function About({ site, tone, more, headingLevel }) {
                 <ul className={styles.certs}>
                   {certs.map(cert => (
                     <Reveal as="li" key={cert.title} className={styles.cert}>
-                      <span className={styles.certIssuer} data-issuer={cert.issuer}>
-                        {cert.issuer}
-                      </span>
+                      <IssuerMark cert={cert} />
                       <span className={styles.certTitle}>
                         {cert.url ? (
                           <a href={cert.url} target="_blank" rel="noopener noreferrer">
@@ -557,12 +584,13 @@ export function About({ site, tone, more, headingLevel }) {
                           cert.title
                         )}
                       </span>
-                      {(cert.issued || cert.expires) && (
-                        <span className={styles.certDates}>
-                          {cert.issued && formatMonth(cert.issued)}
-                          {cert.expires && ` · valid to ${formatMonth(cert.expires)}`}
+                      <span className={styles.certDates}>
+                        <span className={styles.certIssuer} data-brand={brandOf(cert)}>
+                          {cert.issuer}
                         </span>
-                      )}
+                        {cert.issued && formatMonth(cert.issued)}
+                        {cert.expires && ` · valid to ${formatMonth(cert.expires)}`}
+                      </span>
                     </Reveal>
                   ))}
                 </ul>
@@ -589,7 +617,6 @@ export function Company({ site, tone }) {
       as="section"
       tone={tone}
       id="company"
-      className={styles.section}
       aria-labelledby="company-title"
     >
       <Reveal className={styles.company}>
@@ -634,7 +661,7 @@ export function Company({ site, tone }) {
 
 /* ---------------------------------------------------------------- Testimonials */
 
-export function Testimonials({ site, tone, limit, more }) {
+export function Testimonials({ site, tone, limit, more, autoPlay }) {
   const items = site.testimonials ?? [];
   if (!items.length) return null;
   const shown = limit ? items.slice(0, limit) : items;
@@ -643,15 +670,20 @@ export function Testimonials({ site, tone, limit, more }) {
       as="section"
       tone={tone}
       id="testimonials"
-      className={styles.section}
       aria-labelledby="testimonials-title"
     >
-      <SectionHeader
-        id="testimonials-title"
-        eyebrow="LinkedIn recommendations"
-        title={site.sections.testimonialsTitle}
+      <RecommendationCarousel
+        items={shown}
+        label="LinkedIn recommendations"
+        autoPlay={autoPlay}
+        header={
+          <SectionHeader
+            id="testimonials-title"
+            eyebrow="LinkedIn recommendations"
+            title={site.sections.testimonialsTitle}
+          />
+        }
       />
-      <RecommendationCarousel items={shown} label="LinkedIn recommendations" />
       {site.local?.reviewUrl && (
         <p className={styles.reviewLink}>
           <a
@@ -679,11 +711,10 @@ export function Faq({ site, tone }) {
       as="section"
       tone={tone}
       id="faq"
-      className={styles.section}
       aria-labelledby="faq-title"
     >
       <div className={styles.faqLayout}>
-        <SectionHeader id="faq-title" eyebrow="FAQ" title={site.sections.faqTitle}>
+        <SectionHeader split={false} id="faq-title" eyebrow="FAQ" title={site.sections.faqTitle}>
           <Text as="p" className={styles.intro}>
             Something else on your mind?{' '}
             <RouterLink to="/contact" className={styles.inlineLink}>
@@ -721,7 +752,6 @@ export function LatestPosts({ site, tone, limit, more }) {
       as="section"
       tone={tone}
       id="insights"
-      className={styles.section}
       aria-labelledby="insights-title"
     >
       <SectionHeader
@@ -756,7 +786,6 @@ export function FinalCta({ site, tone }) {
       as="section"
       tone={tone}
       id="cta"
-      className={styles.section}
       aria-labelledby="cta-title"
     >
       <Reveal className={styles.cta}>
@@ -833,7 +862,6 @@ export function Labs({ site, tone, limit, more, headingLevel }) {
       tone={tone}
       data-lead={headingLevel === 1 || undefined}
       id="labs"
-      className={styles.section}
       aria-labelledby="labs-title"
     >
       <SectionHeader
@@ -1016,7 +1044,6 @@ export function ClientShowcase({ site, tone, limit, more, headingLevel }) {
       as="section"
       tone={tone}
       id="clients"
-      className={styles.section}
       aria-labelledby="clients-title"
     >
       <SectionHeader
@@ -1025,6 +1052,7 @@ export function ClientShowcase({ site, tone, limit, more, headingLevel }) {
         eyebrow="Client showcase · live stores"
         title={site.sections.clientsTitle}
         intro={site.sections.clientsIntro}
+        more={more}
       />
       {!limit && (
         <ul className={styles.clientStats} aria-label="Showcase at a glance">
@@ -1055,7 +1083,6 @@ export function ClientShowcase({ site, tone, limit, more, headingLevel }) {
           </Reveal>
         ))}
       </div>
-      <More more={more} />
     </Section>
   );
 }
@@ -1063,29 +1090,67 @@ export function ClientShowcase({ site, tone, limit, more, headingLevel }) {
 /* ---------------------------------------------------------------- Certifications */
 
 const ISSUERS = {
-  Adobe: { label: 'Adobe / Magento', icon: null },
-  BigCommerce: { label: 'BigCommerce', icon: 'bigcommerce' },
-  Shopify: { label: 'Shopify', icon: 'shopify' },
-  Other: { label: 'Other', icon: null },
+  Adobe: 'Adobe / Magento',
+  BigCommerce: 'BigCommerce',
+  Shopify: 'Shopify',
 };
 
-function IssuerMark({ issuer }) {
-  const icon = BRAND_ICONS[ISSUERS[issuer]?.icon];
+/** Which logo a certification carries: Adobe's Magento-era credentials keep the Magento mark. */
+export function brandOf({ issuer = '', title = '' }) {
+  if (issuer === 'Adobe' && /magento/i.test(title) && !/^adobe/i.test(title)) return 'magento';
+  const brand = issuer.toLowerCase();
+  return BRAND_ICONS[brand] ? brand : 'other';
+}
+
+/** The issuer's logo on its brand colour. Decorative: the issuer is always named in text as well. */
+function IssuerMark({ cert }) {
+  const brand = brandOf(cert);
   return (
-    <span className={styles.issuerMark} aria-hidden>
-      {icon ? (
+    <span className={styles.issuerMark} data-brand={brand} aria-hidden>
+      {BRAND_ICONS[brand] ? (
         <svg viewBox="0 0 24 24">
-          <path d={icon.path} fill="currentColor" />
+          <path d={BRAND_ICONS[brand].path} fill="currentColor" />
         </svg>
       ) : (
-        <Icon icon="award" size={20} />
+        <Icon icon="award" size={22} />
       )}
     </span>
   );
 }
 
-/** Every certification, grouped by issuer, each with its dates and a verify link when there is one. */
-export function Certifications({ site, tone, headingLevel }) {
+function CertCard({ cert, headingAs: Item }) {
+  return (
+    <Reveal as="li" className={styles.certCard}>
+      <IssuerMark cert={cert} />
+      <div className={styles.certCardBody}>
+        <Item className={styles.certCardTitle}>{cert.title}</Item>
+        <p className={styles.certDates}>
+          {[
+            cert.issuer,
+            cert.issued && `Earned ${formatMonth(cert.issued)}`,
+            cert.expires && `valid to ${formatMonth(cert.expires)}`,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+        {cert.url && (
+          <a
+            className={styles.cardLink}
+            href={cert.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="credential_verify"
+          >
+            Verify credential <Icon icon="external" size={16} />
+          </a>
+        )}
+      </div>
+    </Reveal>
+  );
+}
+
+/** Certifications with their issuer's logo: all of them by issuer, or the first `limit` as a teaser. */
+export function Certifications({ site, tone, limit, more, headingLevel }) {
   const certs = site.certifications ?? [];
   if (!certs.length) return null;
   const Sub = headingLevel === 1 ? 'h2' : 'h3';
@@ -1101,7 +1166,6 @@ export function Certifications({ site, tone, headingLevel }) {
       tone={tone}
       data-lead={headingLevel === 1 || undefined}
       id="certifications"
-      className={styles.section}
       aria-labelledby="certifications-title"
     >
       <SectionHeader
@@ -1110,53 +1174,43 @@ export function Certifications({ site, tone, headingLevel }) {
         eyebrow="Certifications"
         title={site.sections.certsTitle}
         intro={site.sections.certsIntro}
+        more={more}
       />
-      <ul className={styles.clientStats} aria-label="Certifications at a glance">
-        <li>
-          <strong>{certs.length}</strong> certifications
-        </li>
-        {groups.map(group => (
-          <li key={group.issuer}>
-            <strong>{group.certs.length}</strong> {ISSUERS[group.issuer]?.label ?? group.issuer}
-          </li>
-        ))}
-      </ul>
-      <div className={styles.certGroups}>
-        {groups.map(group => (
-          <Reveal key={group.issuer} className={styles.certGroup}>
-            <Sub className={styles.certGroupTitle}>
-              <IssuerMark issuer={group.issuer} />
-              {ISSUERS[group.issuer]?.label ?? group.issuer}
-              <span className={styles.certGroupCount}>{group.certs.length}</span>
-            </Sub>
-            <ul className={styles.certCards}>
-              {group.certs.map(cert => (
-                <li key={cert.title} className={styles.certCard}>
-                  <Item className={styles.certCardTitle}>{cert.title}</Item>
-                  {(cert.issued || cert.expires) && (
-                    <p className={styles.certDates}>
-                      {cert.issued && `Earned ${formatMonth(cert.issued)}`}
-                      {cert.issued && cert.expires && ' · '}
-                      {cert.expires && `valid to ${formatMonth(cert.expires)}`}
-                    </p>
-                  )}
-                  {cert.url && (
-                    <a
-                      className={styles.cardLink}
-                      href={cert.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-track="credential_verify"
-                    >
-                      Verify credential <Icon icon="external" size={16} />
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-        ))}
-      </div>
+      {limit ? (
+        <ul className={styles.certCards}>
+          {certs.slice(0, limit).map(cert => (
+            <CertCard key={cert.title} cert={cert} headingAs="h3" />
+          ))}
+        </ul>
+      ) : (
+        <>
+          <ul className={styles.clientStats} aria-label="Certifications at a glance">
+            <li>
+              <strong>{certs.length}</strong> certifications
+            </li>
+            {groups.map(group => (
+              <li key={group.issuer}>
+                <strong>{group.certs.length}</strong> {ISSUERS[group.issuer] ?? group.issuer}
+              </li>
+            ))}
+          </ul>
+          <div className={styles.certGroups}>
+            {groups.map(group => (
+              <div key={group.issuer}>
+                <Sub className={styles.certGroupTitle}>
+                  {ISSUERS[group.issuer] ?? group.issuer}
+                  <span className={styles.certGroupCount}>{group.certs.length}</span>
+                </Sub>
+                <ul className={styles.certCards}>
+                  {group.certs.map(cert => (
+                    <CertCard key={cert.title} cert={cert} headingAs={Item} />
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </Section>
   );
 }
@@ -1175,7 +1229,6 @@ export function LinkedInPosts({ site, tone, limit }) {
       as="section"
       tone={tone}
       id="linkedin"
-      className={styles.section}
       aria-labelledby="linkedin-title"
     >
       <SectionHeader

@@ -62,6 +62,16 @@ describe('section teaser mode', () => {
     expect(html).not.toMatch(/timelineRole/);
   });
 
+  it('About shows the bundled portrait, unless WordPress has a photo', () => {
+    const html = render(<About site={site} />);
+    expect(html).toContain('/portrait/about-625.webp');
+    expect(html).toContain(`alt="${site.identity.name} in a navy polo shirt`);
+    const avatar = { url: 'https://cms.test/me.webp', width: 800, height: 1000, alt: 'Me' };
+    const own = render(<About site={{ ...site, identity: { ...site.identity, avatar } }} />);
+    expect(own).toContain('https://cms.test/me.webp');
+    expect(own).not.toContain('/portrait/about-');
+  });
+
   it('About without a link shows skills and experience', () => {
     const html = render(<About site={site} />);
     expect(html).toMatch(/skillTitle/);
@@ -134,6 +144,13 @@ describe('section teaser mode', () => {
     expect(html).toContain('Adobe Commerce');
     expect(html).toContain('BigCommerce');
     expect(count(html, /aria-pressed=/g)).toBeGreaterThan(2);
+  });
+
+  it('Work shows 3 smaller case studies when limited, and all of them otherwise', () => {
+    const cards = html => count(html, /<a[^>]*moreCard/g);
+    const others = site.projects.filter(project => !project.featured).length;
+    expect(cards(render(<Work site={site} moreLimit={3} />))).toBe(3);
+    expect(cards(render(<Work site={site} />))).toBe(others);
   });
 
   it('Work lists the industries built for', () => {

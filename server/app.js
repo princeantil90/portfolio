@@ -23,7 +23,7 @@ const STATIC_SECURITY = {
 const DAY = 'public, max-age=86400';
 const CACHE_RULES = [
   [/^\/assets\//, 'public, max-age=31536000, immutable'],
-  [/^\/showcase\//, 'public, max-age=2592000, stale-while-revalidate=86400'],
+  [/^\/(showcase|covers)\//, 'public, max-age=2592000, stale-while-revalidate=86400'],
   [/^\/(favicon\.(ico|svg)|apple-touch-icon\.png|icon-[^/]+\.png|og\.png)$/, DAY],
 ];
 

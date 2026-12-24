@@ -6,7 +6,7 @@ import seed from '../../wordpress/pa-headless/seed/seed.json';
 import { Footer } from '~/components/footer';
 import { seedToSite } from '~/lib/seed-adapter';
 import { Hero } from '~/routes/home/hero';
-import { Certifications, ClientShowcase, LinkedInPosts } from '~/routes/home/sections';
+import { brandOf, Certifications, ClientShowcase, LinkedInPosts } from '~/routes/home/sections';
 
 const site = seedToSite(seed);
 const pub = path => new URL(`../../public${path}`, import.meta.url);
@@ -78,6 +78,17 @@ describe('certifications page', () => {
     }
     expect(html).toContain('Adobe');
     expect(html).toContain('BigCommerce');
+  });
+
+  it('shows the issuer logo on every certification, and only the first ones as a teaser', () => {
+    const cards = html => html.match(/data-brand="(adobe|magento|bigcommerce|shopify)" aria-hidden/g) ?? [];
+    expect(cards(render(<Certifications site={site} />))).toHaveLength(site.certifications.length);
+    const teaser = render(<Certifications site={site} limit={6} more={{ href: '/certifications', label: 'All' }} />);
+    expect(cards(teaser)).toHaveLength(6);
+    expect(teaser).toContain('href="/certifications"');
+    expect(brandOf({ issuer: 'Adobe', title: 'Magento Certified Developer' })).toBe('magento');
+    expect(brandOf({ issuer: 'Adobe', title: 'Adobe Certified Expert – Magento Commerce Developer' })).toBe('adobe');
+    expect(brandOf({ issuer: 'Acme', title: 'Anything' })).toBe('other');
   });
 
   it('links a verifiable credential', () => {

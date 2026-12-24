@@ -3,7 +3,7 @@
 // Nothing here submits a form or writes data.
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/services', '/work', '/labs', '/about', '/certifications', '/ai', '/ai-readiness', '/insights', '/contact', '/privacy'];
+const PAGES = ['/', '/services', '/work', '/labs', '/about', '/certifications', '/ai', '/insights', '/contact', '/privacy'];
 
 test.describe('@smoke', () => {
   for (const path of PAGES) {

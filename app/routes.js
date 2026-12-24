@@ -14,7 +14,7 @@ export default [
   route('articles', 'routes/insights-redirect.js', { id: 'articles-redirect' }),
   route('articles/:slug', 'routes/insights-redirect.js', { id: 'article-redirect' }),
   route('contact', 'routes/contact/route.js'),
-  route('ai-readiness', 'routes/ai-readiness/route.jsx'),
+  route('ai-readiness', 'routes/ai-readiness-redirect.js'),
   route('api/set-theme', 'routes/api.set-theme.js'),
   route('api/revalidate', 'routes/api.revalidate.js'),
   route('sitemap.xml', 'routes/sitemap[.]xml.js'),

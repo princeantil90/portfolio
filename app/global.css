@@ -31,7 +31,9 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    padding-inline-end: 0.04em;
+    /* Gradient text is only painted inside its box: leave room for tails (g, y) and slants. */
+    padding: 0.15em 0.08em 0.25em;
+    margin: -0.15em -0.04em -0.25em -0.08em;
     background-size: 200% 100%;
   }
 

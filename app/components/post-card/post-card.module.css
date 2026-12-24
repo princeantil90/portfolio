@@ -65,6 +65,13 @@
     }
   }
 
+  /* Photos fill the cover box whatever its shape, cropped from the centre. */
+  .cover.photo > * {
+    position: absolute;
+    inset: 0;
+    grid-template-rows: 100%;
+  }
+
   .art {
     position: relative;
     display: flex;

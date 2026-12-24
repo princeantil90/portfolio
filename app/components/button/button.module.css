@@ -6,6 +6,12 @@
     --buttonTextColor: var(--onAccent);
     --buttonTextOpacity: 1;
     --buttonLoaderDelay: 0s;
+    /* Icons on the solid button use the colours of the opposite theme. */
+    --tint1: var(--rainbowInverse1);
+    --tint2: var(--rainbowInverse2);
+    --tint3: var(--rainbowInverse3);
+    --tint4: var(--rainbowInverse4);
+    --tint5: var(--rainbowInverse5);
 
     position: relative;
     isolation: isolate;
@@ -46,6 +52,14 @@
     &:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 3px;
+    }
+
+    &:is([data-ghost='true'], [data-secondary='true'], [data-icon-only='true']) {
+      --tint1: initial;
+      --tint2: initial;
+      --tint3: initial;
+      --tint4: initial;
+      --tint5: initial;
     }
 
     /* Ghost: bordered pill for secondary actions next to a primary button */

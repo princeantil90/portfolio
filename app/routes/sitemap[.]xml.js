@@ -15,7 +15,6 @@ export async function loader({ request, context }) {
     ...dedicated.slice(0, 5).map(loc => ({ loc, priority: '0.9' })),
     { loc: '/certifications', priority: '0.7' },
     { loc: '/contact', priority: '0.9' },
-    { loc: '/ai-readiness', priority: '0.8' },
     { loc: '/insights', lastmod: latest(sitemap.posts ?? []), priority: '0.8' },
     ...(sitemap.projects ?? []).map(p => ({ loc: `/projects/${p.slug}`, lastmod: p.modified, priority: '0.8' })),
     ...(sitemap.posts ?? []).map(p => ({ loc: `/insights/${p.slug}`, lastmod: p.modified, priority: '0.7' })),

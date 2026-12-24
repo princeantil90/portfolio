@@ -2,7 +2,20 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '~/components/icon';
 import styles from './recommendations.module.css';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 /** Quotes longer than this start folded, with a "Read more" button. */
 const LONG = 320;
 
@@ -27,7 +40,10 @@ function Card({ item, index, total }) {
   const [open, setOpen] = useState(false);
   const textId = useId();
   const long = item.quote.length > LONG;
-  const paragraphs = item.quote.split(/\n\s*\n/).map(part => part.trim()).filter(Boolean);
+  const paragraphs = item.quote
+    .split(/\n\s*\n/)
+    .map(part => part.trim())
+    .filter(Boolean);
   const meta = [item.relationship, monthOf(item.date)].filter(Boolean).join(' · ');
 
   return (
@@ -86,13 +102,24 @@ function Card({ item, index, total }) {
   );
 }
 
+/** Time each recommendation stays put while the carousel moves by itself. */
+const AUTO_MS = 5000;
+
 /**
- * Scroll-snap carousel of recommendations (WAI-ARIA carousel pattern, no auto-rotation).
+ * Scroll-snap carousel of recommendations (WAI-ARIA carousel pattern).
  * Works as a swipeable row without JavaScript; the buttons move one card at a time.
+ * With `autoPlay` it also moves by itself: it waits while a card is hovered or focused, or the
+ * carousel is off screen, and stops for good once the visitor takes over (WCAG 2.2.2).
  */
-export function RecommendationCarousel({ items, label }) {
+export function RecommendationCarousel({ items, label, header, autoPlay = false }) {
   const trackRef = useRef(null);
-  const [state, setState] = useState({ current: 0, atStart: true, atEnd: items.length <= 1 });
+  const waiting = useRef(false);
+  const [playing, setPlaying] = useState(autoPlay);
+  const [state, setState] = useState({
+    current: 0,
+    atStart: true,
+    atEnd: items.length <= 1,
+  });
 
   const update = useCallback(() => {
     const track = trackRef.current;
@@ -117,7 +144,7 @@ export function RecommendationCarousel({ items, label }) {
     };
   }, [update]);
 
-  const move = direction => {
+  const move = useCallback(direction => {
     const track = trackRef.current;
     const slide = track.children[0];
     const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
@@ -126,6 +153,42 @@ export function RecommendationCarousel({ items, label }) {
       left: direction * (slide.offsetWidth + gap),
       behavior: reduce ? 'auto' : 'smooth',
     });
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(false);
+  }, []);
+
+  useEffect(() => {
+    if (!playing) return;
+    const track = trackRef.current;
+    let onScreen = false;
+    const observer = new IntersectionObserver(
+      ([entry]) => (onScreen = entry.isIntersecting),
+      {
+        threshold: 0.4,
+      }
+    );
+    observer.observe(track);
+    const timer = setInterval(() => {
+      if (!onScreen || waiting.current || document.hidden) return;
+      const atEnd =
+        Math.abs(track.scrollLeft) >= track.scrollWidth - track.clientWidth - 8;
+      if (atEnd) track.scrollTo({ left: 0, behavior: 'smooth' });
+      else move(1);
+    }, AUTO_MS);
+    return () => {
+      clearInterval(timer);
+      observer.disconnect();
+    };
+  }, [playing, move]);
+
+  const step = direction => {
+    setPlaying(false);
+    move(direction);
+  };
+  const wait = value => () => {
+    waiting.current = value;
   };
 
   return (
@@ -135,30 +198,53 @@ export function RecommendationCarousel({ items, label }) {
       aria-label={label}
       className={styles.carousel}
     >
-      <div className={styles.controls}>
-        <p className={styles.count} aria-live="polite">
-          {state.current + 1} of {items.length}
-        </p>
-        <button
-          type="button"
-          className={styles.arrow}
-          aria-label="Previous recommendation"
-          disabled={state.atStart}
-          onClick={() => move(-1)}
-        >
-          <Icon icon="arrow-left" size={20} />
-        </button>
-        <button
-          type="button"
-          className={styles.arrow}
-          aria-label="Next recommendation"
-          disabled={state.atEnd}
-          onClick={() => move(1)}
-        >
-          <Icon icon="arrow-right" size={20} />
-        </button>
+      <div className={styles.top}>
+        {header}
+        <div className={styles.controls}>
+          {/* Silent while it moves by itself, so screen readers are not interrupted. */}
+          <p className={styles.count} aria-live={playing ? 'off' : 'polite'}>
+            {state.current + 1} of {items.length}
+          </p>
+          {autoPlay && (
+            <button
+              type="button"
+              className={styles.arrow}
+              aria-label={playing ? 'Pause recommendations' : 'Play recommendations'}
+              onClick={() => setPlaying(value => !value)}
+            >
+              <Icon icon={playing ? 'pause' : 'play'} size={20} />
+            </button>
+          )}
+          <button
+            type="button"
+            className={styles.arrow}
+            aria-label="Previous recommendation"
+            disabled={state.atStart}
+            onClick={() => step(-1)}
+          >
+            <Icon icon="arrow-left" size={20} />
+          </button>
+          <button
+            type="button"
+            className={styles.arrow}
+            aria-label="Next recommendation"
+            disabled={state.atEnd}
+            onClick={() => step(1)}
+          >
+            <Icon icon="arrow-right" size={20} />
+          </button>
+        </div>
       </div>
-      <div ref={trackRef} className={styles.track}>
+      <div
+        ref={trackRef}
+        className={styles.track}
+        onPointerEnter={event => event.pointerType === 'mouse' && wait(true)()}
+        onPointerLeave={wait(false)}
+        onFocus={wait(true)}
+        onBlur={wait(false)}
+        // Swiping or opening a card means the visitor has taken over.
+        onPointerDown={() => setPlaying(false)}
+      >
         {items.map((item, index) => (
           <Card
             key={`${item.author}-${index}`}

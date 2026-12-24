@@ -41,7 +41,10 @@ export const Footer = ({ className, site: siteProp }) => {
               {item.label}
             </RouterLink>
           ))}
-          <RouterLink to="/ai-readiness" className={styles.link}>
+          <RouterLink to="/labs" className={styles.link}>
+            Labs
+          </RouterLink>
+          <RouterLink to="/ai#readiness" className={styles.link}>
             AI readiness check
           </RouterLink>
           <RouterLink to="/certifications" className={styles.link}>

@@ -10,7 +10,6 @@ const PAGES = [
   '/about',
   '/certifications',
   '/ai',
-  '/ai-readiness',
   '/insights',
   '/insights/agentic-ai-ecommerce-where-it-pays-off',
   '/projects/nikarch-architecture-studio',

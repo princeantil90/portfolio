@@ -37,6 +37,7 @@
     flex-shrink: 0;
     border-radius: 999px;
     color: #fff;
+    --iconFill: #fff;
     background: oklch(68% 0.17 150);
   }
 

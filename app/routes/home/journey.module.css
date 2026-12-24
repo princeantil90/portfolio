@@ -1,0 +1,374 @@
+/* The title always stays on one line. */
+.journey h2 {
+  white-space: nowrap;
+}
+
+.track {
+  --road0: #c2410c;
+  --road1: #be185d;
+  --road2: #6d28d9;
+  --road3: #1d4ed8;
+  --road4: #0f766e;
+  --lane: 200px;
+  --start: center;
+
+  position: relative;
+  /* Progress is a line 60% down the screen: the road is drawn up to wherever that line is. */
+  view-timeline: --journey block;
+  view-timeline-inset: 59% 40%;
+
+  @media (--mediaTablet) {
+    --lane: 72px;
+    --start: first-pin;
+  }
+
+  :global([data-theme='dark']) & {
+    --road0: #ff8a65;
+    --road1: #ff6fb5;
+    --road2: #b69cff;
+    --road3: #6ec1ff;
+    --road4: #5eead4;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global([data-theme='system']) & {
+      --road0: #ff8a65;
+      --road1: #ff6fb5;
+      --road2: #b69cff;
+      --road3: #6ec1ff;
+      --road4: #5eead4;
+    }
+  }
+
+  /* Until the road is measured (or without JavaScript): a plain line behind the pins. */
+  &:not([data-ready])::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    width: 2px;
+    background: var(--borderStrong);
+
+    @media (--mediaTablet) {
+      left: calc(var(--lane) / 2 - 1px);
+    }
+  }
+}
+
+.road {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+
+  & path {
+    fill: none;
+  }
+}
+
+.surface {
+  stroke: color-mix(in lab, var(--text) 12%, var(--background));
+  stroke-width: 30px;
+  stroke-linecap: round;
+
+  @media (--mediaTablet) {
+    stroke-width: 20px;
+  }
+}
+
+.drawn {
+  stroke-width: 30px;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+
+  @media (--mediaTablet) {
+    stroke-width: 20px;
+  }
+}
+
+.lane {
+  stroke: #fff;
+  stroke-width: 2px;
+  stroke-dasharray: 12 14;
+  opacity: 0.85;
+}
+
+.traveller {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 58px;
+  height: 58px;
+  border: 3px solid var(--background);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #141414;
+  box-shadow: var(--shadowGlow);
+  offset-rotate: 0deg;
+  offset-distance: 100%;
+  pointer-events: none;
+
+  & img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (--mediaTablet) {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Each stop spans two rows and the next one starts a row later on the other side, so the two
+   sides interlock and the road stays short. */
+.stops {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--lane) minmax(0, 1fr);
+  grid-auto-rows: minmax(84px, auto);
+  gap: var(--spaceL) var(--spaceXL);
+  margin: 0;
+  padding: var(--spaceXL) 0 0;
+  list-style: none;
+
+  @media (--mediaTablet) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    gap: var(--spaceM);
+  }
+}
+
+.stop {
+  display: grid;
+  grid-row: var(--row) / span 2;
+  column-gap: var(--spaceXL);
+  align-items: center;
+
+  /* The last stop shares its row with the one before, so no empty row follows it. */
+  &:last-child {
+    grid-row: var(--row) / span 1;
+  }
+
+  &[data-side='left'] {
+    grid-column: 1 / 3;
+    grid-template-columns: minmax(0, 1fr) var(--lane);
+  }
+
+  &[data-side='right'] {
+    grid-column: 2 / 4;
+    grid-template-columns: var(--lane) minmax(0, 1fr);
+  }
+
+  @media (--mediaTablet) {
+    column-gap: var(--spaceM);
+
+    &[data-side] {
+      grid-row: auto;
+      grid-column: 1;
+      grid-template-columns: var(--lane) minmax(0, 1fr);
+    }
+  }
+}
+
+.pin {
+  grid-area: 1 / 2;
+  width: 22px;
+  height: 22px;
+  margin-inline: 4px;
+  border: 5px solid var(--textTitle);
+  border-radius: 50%;
+  background: var(--background);
+  z-index: 1;
+
+  [data-side='right'] > & {
+    grid-area: 1 / 1;
+    justify-self: end;
+  }
+
+  @media (--mediaTablet) {
+    margin-inline: 14px;
+
+    [data-side] > & {
+      grid-area: 1 / 1;
+    }
+  }
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spaceS);
+  padding: var(--spaceL);
+  border: 1px solid var(--border);
+  border-radius: var(--radiusL);
+  background: var(--background);
+  box-shadow: var(--shadowGlow);
+
+  [data-side='left'] > & {
+    grid-area: 1 / 1;
+  }
+
+  [data-side='right'] > & {
+    grid-area: 1 / 2;
+  }
+
+  @media (--mediaTablet) {
+    padding: var(--spaceL);
+
+    [data-side] > & {
+      grid-area: 1 / 2;
+    }
+  }
+}
+
+.year {
+  width: max-content;
+  padding-right: 0.1em;
+  font-family: var(--serifFontStack);
+  font-style: italic;
+  font-size: clamp(2.25rem, 1.8rem + 1.4vw, 3.25rem);
+  line-height: 1;
+  background: var(--textGradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.when {
+  font-size: var(--fontSizeBodyXS);
+  font-weight: var(--fontWeightMedium);
+  color: var(--textLight);
+}
+
+.title {
+  font-size: var(--fontSizeH5);
+  font-weight: var(--fontWeightMedium);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--textTitle);
+  text-wrap: balance;
+}
+
+.place {
+  font-size: var(--fontSizeBodyS);
+  color: var(--textBody);
+}
+
+.points {
+  display: grid;
+  gap: var(--spaceS);
+  margin: var(--spaceS) 0 0;
+  padding-left: 1.1em;
+  font-size: var(--fontSizeBodyS);
+  line-height: 1.6;
+  color: var(--textBody);
+
+  /* One highlight per job is enough on small screens; the About page has them all. */
+  @media (--mediaTablet) {
+    & li:nth-child(n + 2) {
+      display: none;
+    }
+  }
+}
+
+.earned {
+  display: flex;
+  align-items: center;
+  gap: var(--spaceS);
+  font-size: var(--fontSizeBodyS);
+  font-weight: var(--fontWeightMedium);
+  color: var(--textTitle);
+}
+
+/* Scroll-driven motion. Browsers without scroll timelines show the finished road. */
+@supports (animation-timeline: view()) {
+  @media (--mediaUseMotion) {
+    .drawn {
+      animation: draw linear both;
+      animation-timeline: --journey;
+    }
+
+    .traveller {
+      animation: travel linear both;
+      animation-timeline: --journey;
+    }
+
+    .pin {
+      animation: arrive linear both;
+      animation-timeline: view(block 59% 40%);
+    }
+
+    .card {
+      animation: from-left linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+
+      [data-side='right'] > & {
+        animation-name: from-right;
+      }
+
+      @media (--mediaTablet) {
+        [data-side] > & {
+          animation-name: from-below;
+        }
+      }
+    }
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes travel {
+  from {
+    offset-distance: 0%;
+  }
+
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes arrive {
+  from {
+    border-color: var(--textLight);
+    scale: 0.8;
+  }
+
+  to {
+    border-color: var(--textTitle);
+    scale: 1.25;
+  }
+}
+
+@keyframes from-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-56px, 24px, 0) rotate(-1.5deg);
+  }
+}
+
+@keyframes from-right {
+  from {
+    opacity: 0;
+    transform: translate3d(56px, 24px, 0) rotate(1.5deg);
+  }
+}
+
+@keyframes from-below {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+  }
+}

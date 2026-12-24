@@ -235,29 +235,41 @@ export function Hero({ id, site }) {
   );
 }
 
-/** Platforms ticker under the banner. The list is read once; the moving copy is hidden from screen readers. */
-export function Ticker() {
+/**
+ * Two marquee rows: the headline platforms plus every skill from the CMS, each shown once.
+ * Skill groups alternate between the rows so both mix commerce, code and AI.
+ */
+export function tickerRows(skills = []) {
+  const seen = new Set();
+  const unique = items =>
+    items.filter(item => {
+      const key = item.toLowerCase();
+      return seen.has(key) ? false : seen.add(key);
+    });
+  const groups = parity => skills.filter((_, i) => i % 2 === parity).flatMap(group => group.items);
+  return [unique([...PLATFORMS, ...groups(1)]), unique(groups(0))].filter(row => row.length);
+}
+
+/** Skills ticker under the banner. The list is read once; the moving copy is hidden from screen readers. */
+export function Ticker({ site }) {
   return (
     <div className={styles.ticker}>
-      <VisuallyHidden as="h2">Platforms I build on</VisuallyHidden>
-      <div className={styles.track}>
-        <ul>
-          {PLATFORMS.map(item => (
-            <li key={item}>
-              {item}
-              <span aria-hidden>✳</span>
-            </li>
+      <VisuallyHidden as="h2">Platforms and skills I work with</VisuallyHidden>
+      {tickerRows(site.skills).map((items, row) => (
+        // The duration follows the number of skills, so the rows keep the same calm speed.
+        <div key={row} className={styles.track} data-row={row} style={{ '--tick': `${items.length * 4.5}s` }}>
+          {[false, true].map(copy => (
+            <ul key={String(copy)} aria-hidden={copy || undefined}>
+              {items.map(item => (
+                <li key={item}>
+                  {item}
+                  <span aria-hidden>✳</span>
+                </li>
+              ))}
+            </ul>
           ))}
-        </ul>
-        <ul aria-hidden>
-          {PLATFORMS.map(item => (
-            <li key={item}>
-              {item}
-              <span>✳</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+        </div>
+      ))}
     </div>
   );
 }
