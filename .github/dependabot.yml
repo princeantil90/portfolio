@@ -8,6 +8,14 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    ignore:
+      # React Router 8 needs all its packages moved together plus a vite.config.js change (it dropped
+      # "@react-router/dev/vite/cloudflare"), so one-package updates can't build. Remove this when
+      # migrating. Security fixes are still proposed.
+      - dependency-name: 'react-router'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@react-router/*'
+        update-types: ['version-update:semver-major']
     groups:
       minor-and-patch:
         update-types: [minor, patch]
