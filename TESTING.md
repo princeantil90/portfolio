@@ -61,7 +61,8 @@ Some e2e tests run on one device only (`test.skip(info.project.name !== 'desktop
 ## CI (`.github/workflows/ci.yml`)
 
 - Every pull request and push to `master`: unit tests with coverage, `npm audit --audit-level=high`, lint, build, semgrep (OWASP + secrets), then the full Playwright suite against a production build. Traces upload on failure.
-- Nightly: the `@smoke` suite against https://princeantil.com.
+- Nightly: the `@smoke` suite against https://princeantil.com. If the host answers 429 (too many requests), it waits and retries; any other error fails at once.
+- Daily (`security.yml`, also on demand from the Actions tab): `node scripts/security-check.mjs`, which reads the advisories each production package's maintainers publish on GitHub, then `npm audit --audit-level=moderate`.
 
 ## Test data
 
