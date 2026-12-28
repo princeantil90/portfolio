@@ -31,7 +31,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.8",
-    "three": "^0.187.0",
+    "three": "^0.188.0",
     "three-stdlib": "^2.36.1",
     "web-vitals": "^6.2.3"
   },
@@ -55,7 +55,7 @@
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2",
     "wait-on": "8.0.5",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.176.1"
   },
   "engines": {
     "node": ">=20.19"
