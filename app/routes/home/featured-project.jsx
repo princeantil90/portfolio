@@ -1,18 +1,11 @@
-import { Suspense, lazy, useRef, useState } from 'react';
 import { Button } from '~/components/button';
 import { Heading } from '~/components/heading';
 import { Image } from '~/components/image';
-import { deviceModels } from '~/components/model/device-models';
 import { Reveal } from '~/components/reveal';
-import { SafeBoundary, supportsWebGL } from '~/components/safe-boundary';
 import { Text } from '~/components/text';
-import { useInViewport } from '~/hooks';
-import { useHydrated } from '~/hooks/useHydrated';
-import { imageProps, srcSetOf } from '~/lib/image';
+import { imageProps } from '~/lib/image';
 import { isInk, stackOf } from '~/lib/tech-stack';
 import styles from './featured-project.module.css';
-
-const VIEW_OPTIONS = { rootMargin: '200px 0px' };
 
 /** Initials for tech that has no published logo (e.g. Adobe Commerce → AC). */
 const initials = name =>
@@ -38,8 +31,6 @@ function Tile({ name, icon }) {
     </span>
   );
 }
-
-const Model = lazy(() => import('~/components/model').then(module => ({ default: module.Model })));
 
 /** Designed stand-in shown until a real screenshot is uploaded in WordPress. */
 function ScreenMock({ project }) {
@@ -69,17 +60,12 @@ function ScreenMock({ project }) {
 }
 
 export function FeaturedProject({ project, index, headingAs = 'h3' }) {
-  const previewRef = useRef();
-  const inView = useInViewport(previewRef, true, VIEW_OPTIONS);
-  const isHydrated = useHydrated();
-  const [modelReady, setModelReady] = useState(false);
   const screen = project.screen;
   const device = project.device === 'phone' ? 'phone' : project.device === 'image' ? 'image' : 'laptop';
-  const use3d = Boolean(screen && device !== 'image' && isHydrated && inView && supportsWebGL());
   const number = String(index + 1).padStart(2, '0');
   const href = `/projects/${project.slug}`;
 
-  const flat = screen ? (
+  const preview = screen ? (
     <Image
       className={styles.flat}
       {...imageProps(screen, '(max-width: 1040px) 92vw, 50vw')}
@@ -118,36 +104,9 @@ export function FeaturedProject({ project, index, headingAs = 'h3' }) {
         </Button>
       </div>
 
-      <div className={styles.preview} ref={previewRef} data-device={device}>
+      <div className={styles.preview} data-device={device}>
         <div className={styles.glow} aria-hidden />
-        {use3d ? (
-          <SafeBoundary fallback={flat}>
-            {!modelReady && <div className={styles.modelPlaceholder}>{flat}</div>}
-            <Suspense fallback={null}>
-              <div className={styles.model} data-ready={modelReady}>
-                <Model
-                  alt={screen.alt || project.title}
-                  cameraPosition={{ x: 0, y: 0, z: device === 'phone' ? 11.5 : 8 }}
-                  showDelay={300}
-                  onLoad={() => setModelReady(true)}
-                  show={inView}
-                  models={[
-                    {
-                      ...deviceModels[device],
-                      texture: {
-                        srcSet: srcSetOf(screen),
-                        placeholder: screen.placeholder || screen.srcset?.[0]?.url || screen.url,
-                        sizes: device === 'phone' ? '30vw' : '(max-width: 1040px) 80vw, 45vw',
-                      },
-                    },
-                  ]}
-                />
-              </div>
-            </Suspense>
-          </SafeBoundary>
-        ) : (
-          flat
-        )}
+        {preview}
       </div>
     </Reveal>
   );

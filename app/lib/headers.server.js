@@ -27,7 +27,7 @@ export function contentSecurityPolicy({ env = {}, nonce }) {
   const directives = {
     'default-src': ["'self'"],
     // strict-dynamic: only nonce'd scripts run, and they may load their own dependencies (gtag, Turnstile).
-    'script-src': [`'nonce-${nonce}'`, "'strict-dynamic'", "'wasm-unsafe-eval'", "'self'", 'https:'],
+    'script-src': [`'nonce-${nonce}'`, "'strict-dynamic'", "'self'", 'https:'],
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:', ...cms, ...GOOGLE, ...CLARITY, ...LINKEDIN, ...META],
     'media-src': ["'self'", 'blob:', ...cms],

@@ -30,8 +30,6 @@ for (const colorScheme of ['light', 'dark']) {
       await page.waitForLoadState('networkidle');
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
-        // The WebGL canvas has no DOM for axe to check; its wrapper carries role="img" and a label, which axe still checks.
-        .exclude('canvas')
         .analyze();
       const violations = results.violations.map(
         v => `${v.id} (${v.impact}): ${v.nodes.map(n => n.target.join(' ')).slice(0, 3).join(' | ')}`

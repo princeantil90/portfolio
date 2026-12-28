@@ -162,6 +162,19 @@ describe('section teaser mode', () => {
     expect(html).not.toContain('>Multi-industry<');
   });
 
+  it.each(['laptop', 'phone'])('a %s project with a screenshot shows it as a flat picture', device => {
+    const screen = {
+      url: '/showcase/bhappy-1440.webp',
+      width: 1440,
+      height: 900,
+      alt: 'Storefront home page',
+      srcset: [{ url: '/showcase/bhappy-1440.webp', width: 1440 }],
+    };
+    const [first, ...rest] = site.projects;
+    const html = render(<Work site={{ ...site, projects: [{ ...first, featured: true, device, screen }, ...rest] }} />);
+    expect(html).toMatch(/<img[^>]*alt="Storefront home page"/);
+  });
+
   it('headingLevel=1 renders the section title as the page h1', () => {
     const html = render(<Services site={site} headingLevel={1} />);
     expect(count(html, /<h1[\s>]/g)).toBe(1);

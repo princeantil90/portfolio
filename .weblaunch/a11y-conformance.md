@@ -8,7 +8,7 @@ Terms: **Supports**, **Partially supports**, **Does not support**, **N/A**.
 
 | SC | Name | Level | Status | Notes |
 |---|---|---|---|---|
-| 1.1.1 | Non-text content | A | Supports | Every `<img>` has `alt` (decorative = `""`); 3D model wrapper `role="img"` + label; icon buttons labelled (axe, pa11y) |
+| 1.1.1 | Non-text content | A | Supports | Every `<img>` has `alt` (decorative = `""`); icon buttons labelled (axe, pa11y) |
 | 1.2.1 | Audio-only / video-only | A | N/A | No audio or video content |
 | 1.2.2 | Captions (prerecorded) | A | N/A | No video |
 | 1.2.3 | Audio description or alternative | A | N/A | No video |

@@ -132,26 +132,6 @@
   }
 }
 
-.model,
-.modelPlaceholder {
-  position: absolute;
-  inset: 0;
-}
-
-.model {
-  opacity: 0;
-  transition: opacity var(--durationXL) ease;
-
-  &[data-ready='true'] {
-    opacity: 1;
-  }
-}
-
-.modelPlaceholder {
-  display: grid;
-  place-items: center;
-}
-
 .flat {
   width: 100%;
   border-radius: var(--radiusL);
