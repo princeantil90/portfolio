@@ -287,6 +287,42 @@ describe('Node HTTP app', () => {
     expect(seen).toHaveLength(0);
   });
 
+  const readsBody = (req, res) => {
+    let size = 0;
+    req.on('data', chunk => (size += chunk.length));
+    req.on('end', () => res.end(String(size)));
+  };
+
+  // Sends the body in pieces; with no Content-Length, Node uses chunked encoding.
+  const post = (base, { bytes, declared }) =>
+    new Promise(resolve => {
+      const { hostname, port } = new URL(base);
+      const headers = declared ? { 'Content-Length': bytes } : {};
+      const req = httpRequest({ hostname, port, path: '/api/set-theme', method: 'POST', headers }, res => {
+        let body = '';
+        res.on('data', chunk => (body += chunk));
+        res.on('end', () => resolve({ status: res.statusCode, body }));
+      });
+      // The server may close the connection while the body is still being sent.
+      req.on('error', () => resolve({ status: 'closed', body: '' }));
+      for (let left = bytes; left > 0; left -= 8192) req.write(Buffer.alloc(Math.min(left, 8192), 'a'));
+      req.end();
+    });
+
+  it('@regression passes a normal request body through, with or without a declared length', async () => {
+    const { base } = await start({ handler: readsBody });
+    for (const declared of [true, false]) {
+      expect(await post(base, { bytes: 20_000, declared })).toEqual({ status: 200, body: '20000' });
+    }
+  });
+
+  it('@regression refuses an oversized request body', async () => {
+    const { base } = await start({ handler: readsBody });
+    expect((await post(base, { bytes: 70_000, declared: true })).status).toBe(413);
+    // Without a length the app has started reading: the connection is cut and nothing more is kept.
+    expect([413, 'closed']).toContain((await post(base, { bytes: 5_000_000, declared: false })).status);
+  });
+
   it('missing static files fall through to the app (its 404 page)', async () => {
     const { base, seen } = await start();
     await fetch(`${base}/assets/nope.js`);
