@@ -20,6 +20,30 @@ const STATIC_SECURITY = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
 };
 
+// The largest body any route accepts is the contact form's 20 KB.
+const MAX_REQUEST_BODY = 64 * 1024;
+
+/**
+ * Routes read a whole body into memory before they can check its size, so cap it here. A declared
+ * length is refused up front; a body sent without one is counted as it arrives.
+ */
+function limitRequestBody(req, res, next) {
+  const tooLarge = () => res.status(413).set({ Connection: 'close', 'Cache-Control': 'no-store' }).end();
+  if (Number(req.headers['content-length']) > MAX_REQUEST_BODY) return tooLarge();
+  if (req.headers['transfer-encoding']) {
+    const push = req.push;
+    let size = req.readableLength;
+    req.push = (chunk, encoding) => {
+      size += chunk?.length ?? 0;
+      if (size <= MAX_REQUEST_BODY) return push.call(req, chunk, encoding);
+      if (!res.headersSent) tooLarge();
+      req.destroy();
+      return false;
+    };
+  }
+  next();
+}
+
 const DAY = 'public, max-age=86400';
 const CACHE_RULES = [
   [/^\/assets\//, 'public, max-age=31536000, immutable'],
@@ -99,6 +123,7 @@ export function createApp({ clientDir, handler, trustProxy = 1, canonicalHost = 
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', trustProxy);
+  app.use(limitRequestBody);
 
   // The app's rate limits and lead records read the visitor IP from CF-Connecting-IP, which
   // only Cloudflare can set. Here a client could send it, so drop any incoming value and
