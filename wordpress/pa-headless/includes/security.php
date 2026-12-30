@@ -94,7 +94,18 @@ final class PA_Security {
 	 * The WordPress theme is never shown to visitors; send them to the real site instead.
 	 */
 	public static function headless_redirect(): void {
-		if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || is_preview() || is_robots() ) {
+		if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return;
+		}
+		// Any address can carry ?robots=1 or ?preview=true, so neither may fall through to WordPress for visitors.
+		if ( is_robots() ) {
+			do_action( 'do_robots' );
+			exit;
+		}
+		if ( is_preview() ) {
+			if ( ! is_user_logged_in() ) {
+				auth_redirect();
+			}
 			return;
 		}
 		// The CMS's own home address opens the dashboard (or the login screen), not the public site.

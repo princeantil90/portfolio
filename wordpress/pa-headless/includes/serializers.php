@@ -144,6 +144,7 @@ final class PA_Serialize {
 				array(
 					'post_type'        => $post_type,
 					'post_status'      => 'publish',
+					'has_password'     => false,
 					'posts_per_page'   => 100,
 					'orderby'          => array( 'menu_order' => 'ASC', 'date' => 'DESC' ),
 					'no_found_rows'    => true,
