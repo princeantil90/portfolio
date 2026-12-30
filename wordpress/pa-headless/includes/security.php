@@ -97,6 +97,13 @@ final class PA_Security {
 		if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || is_preview() || is_robots() ) {
 			return;
 		}
+		// The CMS's own home address opens the dashboard (or the login screen), not the public site.
+		$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/', PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only compared.
+		if ( '/' === $path || '' === $path ) {
+			nocache_headers();
+			wp_safe_redirect( admin_url(), 302, 'PA Headless' );
+			exit;
+		}
 		$target = defined( 'PA_FRONTEND_URL' ) ? untrailingslashit( PA_FRONTEND_URL ) : '';
 		if ( '' === $target ) {
 			status_header( 404 );

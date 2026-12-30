@@ -89,6 +89,11 @@ final class PA_CLI {
 					'post_name'    => $item['slug'] ?? '',
 					'menu_order'   => (int) ( $item['menu_order'] ?? 0 ),
 				);
+				// Keep the original publish date of seeded posts (seed dates are UTC ISO 8601).
+				if ( ! empty( $item['date'] ) && false !== strtotime( (string) $item['date'] ) ) {
+					$postarr['post_date_gmt'] = gmdate( 'Y-m-d H:i:s', strtotime( (string) $item['date'] ) );
+					$postarr['post_date']     = get_date_from_gmt( $postarr['post_date_gmt'] );
+				}
 				$id = wp_insert_post( wp_slash( $postarr ), true );
 				if ( is_wp_error( $id ) ) {
 					WP_CLI::warning( $id->get_error_message() );
