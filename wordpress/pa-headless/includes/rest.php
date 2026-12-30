@@ -57,7 +57,9 @@ final class PA_Rest {
 
 	private static function respond( $data, int $status = 200 ): WP_REST_Response {
 		$response = new WP_REST_Response( $data, $status );
-		$response->header( 'Cache-Control', 200 === $status ? 'public, max-age=60, s-maxage=300, stale-while-revalidate=86400' : 'no-store' );
+		// Never cached by a CDN: the frontend keeps its own copy and re-syncs right after each change,
+		// so a cached answer here would hand it stale content (deleted posts stayed listed).
+		$response->header( 'Cache-Control', 'private, no-store' );
 		$response->header( 'X-Robots-Tag', 'noindex' );
 		return $response;
 	}

@@ -107,9 +107,11 @@ final class PA_Serialize {
 
 	public static function seo( int $post_id, string $post_type ): array {
 		$meta = PA_Post_Types::meta( $post_id, $post_type );
+		// Posts written by the Auto Blog Post plugin keep their search title and description in its own fields.
+		$auto = static fn( string $key ): string => 'post' === $post_type ? (string) get_post_meta( $post_id, '_autobp_' . $key, true ) : '';
 		return array(
-			'title'       => self::text( $meta['seo_title'] ?? '' ),
-			'description' => self::text( $meta['seo_description'] ?? '' ),
+			'title'       => self::text( ( $meta['seo_title'] ?? '' ) ?: $auto( 'seo_title' ) ),
+			'description' => self::text( ( $meta['seo_description'] ?? '' ) ?: $auto( 'seo_description' ) ),
 			'image'       => self::image( $meta['og_image'] ?? 0 ) ?? self::image( get_post_thumbnail_id( $post_id ) ),
 			'noindex'     => ! empty( $meta['noindex'] ),
 		);
