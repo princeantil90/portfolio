@@ -83,6 +83,7 @@ final class PA_Rest {
 				'name'           => $slug,
 				'post_type'      => $post_type,
 				'post_status'    => 'publish',
+				'has_password'   => false,
 				'posts_per_page' => 1,
 				'no_found_rows'  => true,
 			)
@@ -101,13 +102,16 @@ final class PA_Rest {
 			array(
 				'post_type'      => 'post',
 				'post_status'    => 'publish',
+				'has_password'   => false,
 				'posts_per_page' => 12,
 				'paged'          => $page,
 			)
 		);
+		// WordPress adds pinned posts with a query of its own that ignores has_password.
+		$posts = array_filter( $query->posts, static fn( $p ) => '' === $p->post_password );
 		return self::respond(
 			array(
-				'posts'      => array_map( static fn( $p ) => PA_Serialize::post( $p ), $query->posts ),
+				'posts'      => array_map( static fn( $p ) => PA_Serialize::post( $p ), array_values( $posts ) ),
 				'page'       => $page,
 				'totalPages' => (int) $query->max_num_pages,
 			)
@@ -123,6 +127,7 @@ final class PA_Rest {
 			array(
 				'post_type'      => 'post',
 				'post_status'    => 'publish',
+				'has_password'   => false,
 				'posts_per_page' => 1000,
 				'orderby'        => 'date',
 				'order'          => 'DESC',
@@ -142,6 +147,7 @@ final class PA_Rest {
 			array(
 				'post_type'      => 'post',
 				'post_status'    => 'publish',
+				'has_password'   => false,
 				'posts_per_page' => 2,
 				'post__not_in'   => array( $post->ID ),
 				'category__in'   => wp_get_post_categories( $post->ID ),
