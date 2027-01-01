@@ -27,7 +27,6 @@ import { earlyMenuScript } from '~/layouts/navbar/early-menu';
 import { useNonce } from '~/lib/nonce';
 import { readTheme } from '~/lib/theme.server';
 import { ScrollTop } from '~/components/scroll-top';
-import { SiteLoader, siteLoaderScript } from '~/components/site-loader';
 import { needsConsent } from '~/lib/consent';
 import styles from './root.module.css';
 import './reset.css';
@@ -83,8 +82,7 @@ export function Layout({ children }) {
   const site = rootData?.site;
 
   return (
-    // The site loader marks <html> before React starts, so its extra attribute is expected.
-    <html lang="en" dir="ltr" suppressHydrationWarning>
+    <html lang="en" dir="ltr">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -116,12 +114,7 @@ export function Layout({ children }) {
         <Links nonce={nonce} />
       </head>
       <body data-theme={theme}>
-        <script
-          nonce={nonce}
-          suppressHydrationWarning
-          dangerouslySetInnerHTML={{ __html: `${earlyMenuScript}${siteLoaderScript}` }}
-        />
-        <SiteLoader name={site?.identity?.name} />
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: earlyMenuScript }} />
         {children}
         <ScrollRestoration nonce={nonce} />
         <Scripts nonce={nonce} />
