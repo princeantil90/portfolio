@@ -6,10 +6,12 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequestHandler } from '@react-router/express';
 import { createApp, leadDeliveryWarning, makeLoadContext, missingSettings, nodeEnv, startLeadRetry } from './server/app.js';
+import { withInlineCss, readStylesheets } from './server/inline-css.js';
 import { createFileKV } from './server/kv-store.js';
 import * as build from './build/server/index.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
+const clientDir = join(root, 'build', 'client');
 const env = nodeEnv(process.env);
 
 // Kept outside the app folder so a redeploy (which replaces that folder) keeps the content
@@ -24,10 +26,10 @@ function trustProxySetting(value) {
 }
 
 const app = createApp({
-  clientDir: join(root, 'build', 'client'),
+  clientDir,
   trustProxy: trustProxySetting(env.TRUST_PROXY),
   handler: createRequestHandler({
-    build,
+    build: withInlineCss(build, readStylesheets(clientDir)),
     mode: 'production',
     getLoadContext: () => makeLoadContext({ env, kv }),
   }),
