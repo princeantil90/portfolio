@@ -83,6 +83,77 @@
     rotate: -360deg;
   }
 
+  /* Opening: once per full page load the seal lands in the middle of the screen and glides to its
+     place in the bar. Nothing covers the page, so it costs no speed. */
+  @media (prefers-reduced-motion: no-preference) {
+    .seal {
+      --inset: max(var(--spaceOuter), (100vw - var(--maxWidthXL)) / 2);
+      --middleX: calc(50vw - var(--inset) - 50%);
+      --middleY: calc(50svh - var(--navHeight) / 2 - env(safe-area-inset-top));
+      position: relative;
+      animation: sealIntro 1.2s both, sealTaps 1.2s both;
+    }
+
+    /* A soft rainbow glow around it while it is in the middle; the mask keeps it off the seal. */
+    .seal::after {
+      content: '';
+      position: absolute;
+      inset: -14%;
+      z-index: -1;
+      border-radius: 50%;
+      background: conic-gradient(
+        var(--rainbow1),
+        var(--rainbow2),
+        var(--rainbow3),
+        var(--rainbow4),
+        var(--rainbow5),
+        var(--rainbow1)
+      );
+      filter: blur(2px);
+      mask: radial-gradient(closest-side, transparent 77%, #000 78%, transparent);
+      animation: sealGlow 1.2s both;
+    }
+  }
+
+  @keyframes sealIntro {
+    from {
+      translate: var(--middleX) var(--middleY);
+      scale: 0;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    45% {
+      translate: var(--middleX) var(--middleY);
+      scale: 4.4;
+      animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+    }
+
+    to {
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+
+  /* Until it is home, a tap in the middle of the screen is for the page. */
+  @keyframes sealTaps {
+    from,
+    98% {
+      pointer-events: none;
+    }
+  }
+
+  @keyframes sealGlow {
+    from,
+    45% {
+      opacity: 1;
+    }
+
+    80%,
+    to {
+      opacity: 0;
+    }
+  }
+
   .wordmark {
     font-size: 18px;
     font-weight: 700;

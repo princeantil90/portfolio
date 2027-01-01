@@ -504,12 +504,6 @@
     animation-play-state: paused;
   }
 
-  /* The entrance waits behind the site loader and plays as it opens. */
-  :global(html[data-intro='']) .hero
-    :is(.photo, .grid i, .grid b, .proof, .giant span, .statement, .work, .talk) {
-    animation-play-state: paused;
-  }
-
   /* The surname drifts with the scroll, with no JavaScript. */
   @supports (animation-timeline: scroll()) {
     .ghost {

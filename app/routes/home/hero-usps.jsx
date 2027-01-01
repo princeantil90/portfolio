@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { introStanding } from '~/components/site-loader';
 import { VisuallyHidden } from '~/components/visually-hidden';
 import { isInk } from '~/lib/tech-stack';
 import { BRAND_ICONS } from './brand-icons';
@@ -29,10 +28,8 @@ function Count({ value }) {
     const [, digits, suffix] = match;
     const target = Number(digits);
     let frame;
-    let start = performance.now() + 500;
+    const start = performance.now() + 500;
     const step = now => {
-      // The count would be over before the site loader opens.
-      if (introStanding()) start = now + 500;
       const progress = Math.min(1, Math.max(0, (now - start) / 1100));
       setShown(`${Math.round(target * (1 - (1 - progress) ** 3))}${suffix}`);
       if (progress < 1) frame = requestAnimationFrame(step);

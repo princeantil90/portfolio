@@ -6,7 +6,7 @@
 | Coverage (business logic + server) | Vitest v8 | `app/lib/**`, `server/**` | `npx vitest run --coverage --coverage.provider=v8 --coverage.include='app/lib/**' --coverage.include='server/**'` |
 | End-to-end, forms, security, bot attacks, SEO | Playwright | `tests/e2e/site.spec.js` | see below |
 | Accessibility (axe, WCAG 2.2 AA, serious/critical fail) | Playwright + `@axe-core/playwright` | `tests/e2e/a11y.spec.js` | see below |
-| Opening animation (site loader) | Playwright | `tests/e2e/loader.spec.js` | see below |
+| Opening animation (menu logo) | Playwright | `tests/e2e/intro.spec.js` | see below |
 | Smoke (`@smoke`, read-only, safe on production) | Playwright | `tests/e2e/smoke.spec.js` | `E2E_BASE_URL=https://princeantil.com npx playwright test --grep @smoke --project=desktop` |
 | Links | linkinator | live site | `npx -y linkinator https://princeantil.com --recurse --skip "linkedin\.com"` |
 | UAT (business acceptance) | Manual + mapped E2E | `tests/uat/UAT.md` | Walk through before each launch |
